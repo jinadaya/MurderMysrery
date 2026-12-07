@@ -59,6 +59,9 @@ func _run(c: CaseData) -> void:
 	_walk_effects_and_conditions(c, {})
 	_check_hidden_cards_are_added()
 	_check_solution()
+	_check_triggers()
+	_check_deductions()
+	_check_questions()
 	if c.action_cards.is_empty():
 		_warn("Пул действий (action_cards) пуст — мини-игра со слотами будет без действий.")
 
@@ -292,6 +295,11 @@ func _walk_effects_and_conditions(r: Resource, visited: Dictionary) -> void:
 		_added_suspect_cards["%s:%s" % [r.suspect_id, r.suspect_card_id]] = true
 	elif r is LocationVisitedCondition and not _location_ids.has(r.location_id):
 		_err("LocationVisitedCondition: нет локации '%s'." % r.location_id)
+	elif r is AnswerRevealedCondition:
+		if not _suspect_card_ids.has(r.suspect_id):
+			_err("AnswerRevealedCondition: нет персонажа '%s'." % r.suspect_id)
+		elif not _suspect_card_ids[r.suspect_id].has(r.answer_id):
+			_err("AnswerRevealedCondition: у '%s' нет ответа '%s'." % [r.suspect_id, r.answer_id])
 	elif r is RecipeDoneCondition:
 		if not _inspectable_ids.has(r.inspectable_id):
 			_err("RecipeDoneCondition: нет объекта '%s'." % r.inspectable_id)
@@ -346,3 +354,86 @@ static func _sub_resources(r: Resource) -> Array:
 				if item is Resource:
 					out.append(item)
 	return out
+
+
+## Триггеры дела: id нужен, чтобы помнить «уже сработал»; subject должен
+## ссылаться на то, что есть в деле.
+func _check_triggers() -> void:
+	var seen := {}
+	for t in _case.triggers:
+		if t == null:
+			_err("Пустой элемент в списке триггеров.")
+			continue
+		var name := "Триггер '%s'" % t.id
+		if t.id == &"":
+			_err("Триггер без id (событие «%s»)." % TriggerData.event_name(t.event))
+		elif seen.has(t.id):
+			_err("Два триггера с id '%s'." % t.id)
+		seen[t.id] = true
+		if t.effects.is_empty():
+			_warn("%s ничего не делает: список эффектов пуст." % name)
+		if t.event == TriggerData.Event.ANY_CHANGE and t.conditions.is_empty():
+			_warn("%s: событие «Любое изменение» без условий сработает сразу в начале дела." % name)
+		if t.subject == &"":
+			continue
+		match t.event:
+			TriggerData.Event.CARD_GAINED:
+				if _case.get_card(t.subject) == null:
+					_err("%s: нет карты с id '%s'." % [name, t.subject])
+			TriggerData.Event.LOCATION_VISITED, TriggerData.Event.LOCATION_UNLOCKED:
+				if not _location_ids.has(t.subject):
+					_err("%s: нет локации с id '%s'." % [name, t.subject])
+			TriggerData.Event.SUSPECT_MET, TriggerData.Event.CONTRADICTION, TriggerData.Event.SUSPECT_SILENCED:
+				if not _suspect_ids.has(t.subject):
+					_err("%s: нет персонажа с id '%s'." % [name, t.subject])
+			TriggerData.Event.RECIPE_DONE:
+				var found := false
+				for i in _inspectable_ids.values():
+					if i.find_recipe(t.subject) != null:
+						found = true
+				if not found:
+					_err("%s: нет рецепта с id '%s'." % [name, t.subject])
+
+
+## Доска выводов: у вывода есть id, обе карты пары и карта-результат.
+func _check_deductions() -> void:
+	var seen := {}
+	for d in _case.deductions:
+		if d == null:
+			_err("Пустой элемент в списке выводов.")
+			continue
+		var name := "Вывод '%s'" % d.id
+		if d.id == &"":
+			_err("Вывод без id (%s)." % d.describe())
+		elif seen.has(d.id):
+			_err("Два вывода с id '%s'." % d.id)
+		seen[d.id] = true
+		for part in [d.first, d.second]:
+			if part == null:
+				_err("%s: не задана одна из карт пары." % name)
+			elif part.mode in [SlotCondition.Mode.EMPTY, SlotCondition.Mode.IGNORE, SlotCondition.Mode.ANY_CARD]:
+				_err("%s: карта пары должна быть конкретной картой, картой с меткой или типа." % name)
+			elif part.mode == SlotCondition.Mode.SPECIFIC_CARD and part.card == null:
+				_err("%s: не выбрана карта пары." % name)
+		if d.result_card == null and d.effects.is_empty():
+			_warn("%s ничего не даёт: нет карты-вывода и эффектов." % name)
+		elif d.result_card != null and d.result_card.type != GameTypes.CardType.DEDUCTION:
+			_warn("%s: карта-вывод «%s» не типа «Вывод» — так тоже можно, но игроку будет непривычно." % [name, d.result_card.title])
+
+
+## Блокнот: id нужен для сохранения; вопрос без условий решения висит вечно.
+func _check_questions() -> void:
+	var seen := {}
+	for q in _case.questions:
+		if q == null:
+			_err("Пустой элемент в блокноте.")
+			continue
+		if q.id == &"":
+			_err("Вопрос блокнота без id: «%s»." % q.text.left(40))
+		elif seen.has(q.id):
+			_err("Два вопроса блокнота с id '%s'." % q.id)
+		seen[q.id] = true
+		if q.text == "":
+			_err("Вопрос блокнота '%s' без текста." % q.id)
+		if q.answered_when.is_empty():
+			_warn("Вопрос блокнота '%s' никогда не закроется: «Решён, когда» пусто." % q.id)

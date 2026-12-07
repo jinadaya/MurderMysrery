@@ -193,6 +193,7 @@ func challenge(sc: SuspectCardData, card: CardData) -> PlayResult:
 			runtime.give_card(sc.contradiction_card)
 			r.gained.append(sc.contradiction_card)
 		runtime.bus.contradiction_found.emit(suspect.id, sc.contradiction_card)
+		runtime.notify_event(TriggerData.Event.CONTRADICTION, suspect.id)
 		r.line = runtime.say(suspect, &"contradiction", sc.id)
 		for child in present_cards():
 			if child.parent == sc.id and child.opened_by_contradiction and not is_revealed(child) and is_available(child):
@@ -215,6 +216,7 @@ func challenge(sc: SuspectCardData, card: CardData) -> PlayResult:
 		s.silent = true
 		r.became_silent = true
 		runtime.bus.suspect_silenced.emit(suspect.id)
+		runtime.notify_event(TriggerData.Event.SUSPECT_SILENCED, suspect.id)
 		r.line = runtime.say(suspect, &"silent")
 	else:
 		r.line = sc.defense if sc.defense != "" else runtime.say(suspect, &"miss", sc.id)
@@ -235,4 +237,5 @@ func _reveal(sc: SuspectCardData) -> Array[CardData]:
 		runtime.give_card(sc.reveals_testimony)
 		gained.append(sc.reveals_testimony)
 	EffectData.apply_all(sc.on_reveal_effects, runtime)
+	runtime.notify_event(TriggerData.Event.ANSWER_REVEALED, suspect.id)
 	return gained

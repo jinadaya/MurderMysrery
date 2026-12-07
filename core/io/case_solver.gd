@@ -92,7 +92,7 @@ func _collect(r: Dictionary, c: CaseData) -> void:
 	# Что в деле есть, но получить нельзя.
 	var unreachable: PackedStringArray = []
 	for card in c.all_cards():
-		if card.type in [GameTypes.CardType.EVIDENCE, GameTypes.CardType.TESTIMONY, GameTypes.CardType.CONTRADICTION] \
+		if card.type in [GameTypes.CardType.EVIDENCE, GameTypes.CardType.TESTIMONY, GameTypes.CardType.CONTRADICTION, GameTypes.CardType.DEDUCTION] \
 				and not obtained.has(String(card.id)):
 			unreachable.append("%s (%s)" % [card.title, card.id])
 	if not unreachable.is_empty():
@@ -130,6 +130,7 @@ static func _run(c: CaseData, mode: ModeSettings, deck_cards: Array[CardData]) -
 			for s in loc.suspects:
 				if s != null:
 					_interrogate(rt, s)
+		_try_deductions(rt)
 		progress = _fingerprint(rt) != before
 		if not progress and not use_partial:
 			use_partial = true # тупик — попробуем частичные рецепты
@@ -220,6 +221,20 @@ static func _find_combo(rt: CaseRuntime, insp: InspectableData, r: RecipeData) -
 				and not rt.state.get_inspectable(insp.id).tried.has(RecipeResolver.signature(combo)):
 			return combo
 	return []
+
+
+## Доска выводов: связать все пары карт, которые дают ещё не сделанный вывод.
+static func _try_deductions(rt: CaseRuntime) -> void:
+	for d in rt.case_data.deductions:
+		if d == null or rt.is_deduction_done(d) or not ConditionData.all_met(d.conditions, rt):
+			continue
+		var cards := rt.get_board_cards()
+		var done := false
+		for i in cards.size():
+			for j in range(i + 1, cards.size()):
+				if not done and d.matches(cards[i], cards[j]):
+					rt.try_deduce(cards[i], cards[j])
+					done = true
 
 
 static func _interrogate(rt: CaseRuntime, s: SuspectData) -> void:

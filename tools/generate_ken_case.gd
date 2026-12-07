@@ -64,18 +64,22 @@ func _make_cards() -> void:
 	card("t_barbara_juice", "«Мой пакет сока пропал»", CT.TESTIMONY, "Барбара: у Кена всегда **молоко**, а её пакет **грейпфрутового сока** пропал с полки.", ["сок", "барбара"])  # П3
 	card("t_shonny_post", "«Весь вечер был на посту»", CT.TESTIMONY, "Шонни про свой вечер.", ["шонни"])  # П4
 	card("t_shonny_rich", "«Кен хвастался, что разбогатеет»", CT.TESTIMONY, "Шонни: Кен говорил, что скоро **разбогатеет**.", ["кен"])  # П5
-	card("t_shonny_saw_devi", "«В шесть Деви выходил из раздевалки»", CT.TESTIMONY, "Шонни видел **Деви** у **раздевалки** около **18:00**.", ["деви", "раздевалка"])  # П6
+	card("t_shonny_saw_devi", "«В шесть Деви выходил из раздевалки»", CT.TESTIMONY, "Шонни видел **Деви** у **раздевалки** около **18:00**.", ["деви", "раздевалка", "деви_в_шесть"])  # П6
 	card("t_iva_docs", "«У нас всё строго по документам»", CT.TESTIMONY, "Ива про **накладные**.", ["налоги"])  # П7
 	card("t_iva_ken_asked", "«Кен расспрашивал про накладные»", CT.TESTIMONY, "Ива: Кен узнал про **двойные накладные**.", ["налоги", "кен"])  # П8
 	card("t_iva_pills", "«Деви спрашивал, чем лечится Кен»", CT.TESTIMONY, "Ива: накануне Деви расспрашивал про **таблетки** Кена.", ["таблетки", "деви"])  # П9
 	card("t_devi_not_locker", "«В раздевалку я не заходил»", CT.TESTIMONY, "Слова Деви.", ["деви"])  # П10
 	card("t_devi_raise", "«Уволил его за жадность»", CT.TESTIMONY, "Деви: Кен требовал **надбавку**.", ["деви"])  # П11
-	card("t_iva_saw_devi", "«Около шести Деви шёл от раздевалки с пакетом»", CT.TESTIMONY, "Ива видела **Деви** с **пакетом** у **раздевалки** около **18:00**.", ["деви", "раздевалка"])  # П13
+	card("t_iva_saw_devi", "«Около шести Деви шёл от раздевалки с пакетом»", CT.TESTIMONY, "Ива видела **Деви** с **пакетом** у **раздевалки** около **18:00**.", ["деви", "раздевалка", "деви_в_шесть"])  # П13
 	card("t_devi_office", "«В 19:40 Деви сидел в кабинете»", CT.TESTIMONY, "Ива: после ссоры Деви не выходил из **кабинета**.", ["деви", "кабинет"])
 	# Противоречия
-	card("c_devi_locker", "Деви был у раздевалки в 18:00", CT.CONTRADICTION, "Деви соврал: в **шесть** он был у **раздевалки**.", ["деви", "раздевалка"])  # К1
+	card("c_devi_locker", "Деви был у раздевалки в 18:00", CT.CONTRADICTION, "Деви соврал: в **шесть** он был у **раздевалки**.", ["деви", "раздевалка", "деви_в_шесть"])  # К1
 	card("c_shonny_left", "Шонни уходил с поста", CT.CONTRADICTION, "Запись в журнале подделана: в **18:00** Шонни на посту не было.", ["шонни"])  # К2
 	card("c_iva_invoices", "Ива подписывает двойные накладные", CT.CONTRADICTION, "«Строго по документам» — неправда: Ива подписывает **двойные накладные**.", ["налоги"])  # К3
+	# Выводы (доска выводов): их собирает сам игрок, связывая две карты.
+	card("ded_juice_poison", "Кена убил сок, а не сердце", CT.DEDUCTION, "Кен запил таблетки от давления **грейпфрутовым соком**, который ему налили вместо молока. Приступ — через **час**.", ["сок", "таблетки", "вывод"])
+	card("ded_motive", "Кен собирался донести на Деви", CT.DEDUCTION, "Кен узнал про **двойные накладные** и писал в налоговую. Деви это грозило тюрьмой.", ["налоги", "деви", "вывод"])
+	card("ded_swap_time", "Сок подменили около шести", CT.DEDUCTION, "Деви был у раздевалки в **18:00**, за час до смерти Кена — ровно столько нужно, чтобы сок подействовал.", ["деви", "раздевалка", "вывод"])
 	# Персоны и места
 	card("p_barbara", "Барбара", CT.PERSON, "Уборщица.", ["барбара"])
 	card("p_shonny", "Шонни Ди", CT.PERSON, "Сменщик Кена.", ["шонни"])
@@ -436,10 +440,45 @@ func _make_case(locs: Dictionary, sus: Dictionary) -> void:
 		cards["know_medicine"], cards["know_chemistry"], cards["know_gossip"]])
 	c.culprit = sus.devi
 	c.judge = sus.judge
+	c.deductions.assign(_make_deductions())
+	c.questions.assign(_make_questions())
 	c.solution.assign([
-		answer(L.MOTIVE, ["ev_double_invoices", "ev_tax_letter", "t_iva_ken_asked"]),
+		answer(L.MOTIVE, ["ev_double_invoices", "ev_tax_letter", "t_iva_ken_asked", "ded_motive"]),
 		answer(L.PLACE, ["pl_locker_room", "c_devi_locker"]),
-		answer(L.TIME, ["t_shonny_saw_devi", "t_iva_saw_devi", "c_devi_locker"]),
-		answer(L.WEAPON, ["ev_juice_bottle", "ev_juice_pack", "t_barbara_juice", "ev_fridge_shelves"]),
+		answer(L.TIME, ["t_shonny_saw_devi", "t_iva_saw_devi", "c_devi_locker", "ded_swap_time"]),
+		answer(L.WEAPON, ["ev_juice_bottle", "ev_juice_pack", "t_barbara_juice", "ev_fridge_shelves", "ded_juice_poison"]),
 	])
 	_save(c, case_root + "case.tres")
+
+
+# ------------------------------------------------------- доска и блокнот
+
+func _make_deductions() -> Array:
+	return [
+		deduction("d_juice_poison", "ev_leaflet_ken", "ev_juice_bottle", "ded_juice_poison",
+			"Вот оно! «Не запивать **грейпфрутовым** соком» — а в бутылке Кена был именно он. Кто-то знал про его **таблетки**.",
+			"Таблетки и сок. Связь очевидна."),
+		deduction("d_motive", "ev_tax_letter", "ev_double_invoices", "ded_motive",
+			"Кен писал про **двойные накладные** — и вот они, с подписью. Если письмо дойдёт, начальнику склада конец.",
+			"Письмо и накладные. Кому это выгодно?"),
+		deduction("d_swap_time", "ded_juice_poison", "#деви_в_шесть", "ded_swap_time",
+			"Сок действует через **час**. Кен умер в 19:40 — значит, сок подменили около **шести**. Как раз тогда Деви видели у раздевалки.",
+			"Час до смерти. Кто был рядом?"),
+	]
+
+
+func _make_questions() -> Array:
+	return [
+		question("q_cause", "Отчего на самом деле умер **Кен**?", [],
+			[has_card("ev_heart")], "Сердечный приступ. Рана на голове — от падения."),
+		question("q_bottle", "Куда делась **бутылка** со стола?", [has_card("ev_bottle_ring")],
+			[has_card("t_barbara_bottle")], "Барбара унесла её помыть к себе в подсобку."),
+		question("q_heart", "Почему сердце Кена не выдержало?", [has_card("ev_heart")],
+			[has_card("ded_juice_poison")], "Грейпфрутовый сок вместе с таблетками от давления."),
+		question("q_juice", "Кто налил Кену **сок** вместо молока?", [has_card("ev_juice_bottle")],
+			[has_card("ev_juice_pack"), has_card("ev_leaflet_devi")], "Пакет сока и вкладыш с подчёркнутой строкой нашлись у Деви."),
+		question("q_letter", "О чём Кен писал в **налоговую**?", [has_card("ev_tax_letter")],
+			[has_card("ev_double_invoices")], "О двойных накладных, которые подписывает Ива по указке Деви."),
+		question("q_log", "Кто подделал запись в **журнале** поста?", [has_card("ev_forged_log")],
+			[has_card("c_shonny_left")], "Шонни: в шесть его на посту не было."),
+	]

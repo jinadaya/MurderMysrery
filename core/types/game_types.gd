@@ -16,6 +16,7 @@ enum CardType {
 	CONTRADICTION, ## Противоречие: когда ложь накрыта уликой.
 	PERSON,        ## Персона: выдаётся при знакомстве с подозреваемым.
 	PLACE,         ## Место: выдаётся при первом посещении локации.
+	DEDUCTION,     ## Вывод: игрок связал две карты на доске выводов.
 }
 
 ## Звенья «вашей версии» в финале: мотив, место, время, орудие.
@@ -70,6 +71,7 @@ static func card_type_name(t: int) -> String:
 		CardType.CONTRADICTION: return "Противоречие"
 		CardType.PERSON: return "Персона"
 		CardType.PLACE: return "Место"
+		CardType.DEDUCTION: return "Вывод"
 	return "?"
 
 

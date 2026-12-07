@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="1_4brhh"]
+
+[resource]
+script = ExtResource("1_4brhh")
+id = &"ded_juice_poison"
+title = "Кена убил сок, а не сердце"
+description = "Кен запил таблетки от давления **грейпфрутовым соком**, который ему налили вместо молока. Приступ — через **час**."
+type = 8
+tags = Array[StringName]([&"сок", &"таблетки", &"вывод"])

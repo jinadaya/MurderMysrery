@@ -259,3 +259,35 @@ func answer(link: L, ids: Array) -> ChainLinkAnswer:
 	for id in ids:
 		a.accepted_cards.append(cards[id])
 	return a
+
+
+## Вывод на доске: пара карт (id карты или ["#метка"]) → карта-вывод.
+func deduction(id: String, a: String, b: String, result_id: String, text: String, vague := "") -> DeductionData:
+	var d := DeductionData.new()
+	d.id = StringName(id)
+	d.first = _pair_part(a)
+	d.second = _pair_part(b)
+	d.result_card = cards[result_id]
+	d.text = text
+	d.text_vague = vague
+	return d
+
+
+## "ev_letter" — конкретная карта, "#сад" — любая карта с меткой.
+func _pair_part(s: String) -> SlotCondition:
+	if s.begins_with("#"):
+		var c := SlotCondition.make(M.HAS_TAG)
+		c.tag = StringName(s.substr(1))
+		return c
+	return cond(s)
+
+
+## Вопрос блокнота: появляется, когда выполнены opens, решён — answered.
+func question(id: String, text: String, opens: Array, answered: Array, answer_text: String) -> QuestionData:
+	var q := QuestionData.new()
+	q.id = StringName(id)
+	q.text = text
+	q.opens_when.assign(opens)
+	q.answered_when.assign(answered)
+	q.answer = answer_text
+	return q

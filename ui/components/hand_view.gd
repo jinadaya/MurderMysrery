@@ -3,6 +3,11 @@ extends ScrollContainer
 ## Рука карт: горизонтальный ряд с прокруткой (на телефоне — свайпом).
 
 signal card_pressed(card: CardData)
+## Карту со стола (CardTable) бросили обратно в руку.
+signal card_returned(card: CardData)
+
+## Принимать карты, брошенные со стола (доска выводов).
+var accept_returns := false
 
 var _row: HBoxContainer
 var _views: Dictionary = {} # id -> CardView
@@ -13,6 +18,7 @@ func _init() -> void:
 	vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	custom_minimum_size = Vector2(0, CardView.SIZE.y + 16)
 	_row = UI.hbox(8)
+	_row.mouse_filter = Control.MOUSE_FILTER_PASS
 	add_child(_row)
 
 
@@ -23,6 +29,8 @@ func show_cards(cards: Array, footer_fn: Callable = Callable()) -> void:
 	for c in cards:
 		var cv := CardView.new().setup(c, footer_fn.call(c) if footer_fn.is_valid() else "")
 		cv.pressed.connect(func(card): card_pressed.emit(card))
+		# Карту со стола можно бросить прямо на карты руки.
+		cv.set_drag_forwarding(Callable(), _can_drop_data, _drop_data)
 		_row.add_child(cv)
 		_views[c.id] = cv
 
@@ -39,3 +47,12 @@ func set_disabled_fn(fn: Callable) -> void:
 func set_selected(card_id: StringName) -> void:
 	for id in _views:
 		_views[id].set_selected(id == card_id)
+
+
+func _can_drop_data(_at: Vector2, data: Variant) -> bool:
+	return accept_returns and data is Dictionary and data.has("from") \
+		and is_instance_valid(data.from) and data.from.has_meta(&"table_spot")
+
+
+func _drop_data(_at: Vector2, data: Variant) -> void:
+	card_returned.emit(data.card)

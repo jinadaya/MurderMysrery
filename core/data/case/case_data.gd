@@ -39,6 +39,18 @@ extends Resource
 ## (по правилу «двух путей» — минимум по 2 карты на пункт, кроме места).
 @export var solution: Array[ChainLinkAnswer] = []
 
+@export_group("Сюжет")
+## Триггеры: «когда случилось событие и выполнены условия — выполнить
+## эффекты». Сюжетные повороты без кода (см. TriggerData).
+@export var triggers: Array[TriggerData] = []
+## Доска выводов: какие пары карт рождают карту-вывод (см. DeductionData).
+@export var deductions: Array[DeductionData] = []
+## Своя сцена доски выводов (корень — CardTable, места — узлы CardSpot).
+## Пусто — res://ui/table/default_board.tscn.
+@export var board_scene: PackedScene
+## Блокнот: вопросы, которые появляются и закрываются по ходу дела.
+@export var questions: Array[QuestionData] = []
+
 @export_group("Обучение")
 ## Отметка «это обучающее дело» (меню показывает его первым).
 @export var is_tutorial: bool = false

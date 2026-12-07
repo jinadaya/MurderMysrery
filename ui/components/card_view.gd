@@ -115,10 +115,19 @@ func _gui_input(event: InputEvent) -> void:
 func _get_drag_data(_at: Vector2) -> Variant:
 	if disabled or not draggable or card == null or face_down:
 		return null
+	# Карта «в руке»: чуть наклонена и приподнята, а на месте остаётся
+	# её бледный след — так видно, откуда её взяли.
 	var preview := CardView.new().setup(card)
-	preview.modulate.a = 0.8
+	preview.rotation_degrees = -4.0
+	preview.scale = Vector2(1.06, 1.06)
+	preview.position = -SIZE / 2.0
 	var holder := Control.new()
 	holder.add_child(preview)
-	preview.position = -SIZE / 2.0
 	set_drag_preview(holder)
+	modulate.a = 0.3
 	return {"card": card, "from": self}
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_DRAG_END and card != null:
+		_refresh()

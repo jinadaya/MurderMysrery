@@ -18,6 +18,7 @@ const ATTACK_TYPES: Array[GameTypes.CardType] = [
 	GameTypes.CardType.TESTIMONY,
 	GameTypes.CardType.CONTRADICTION,
 	GameTypes.CardType.PLACE,
+	GameTypes.CardType.DEDUCTION,
 ]
 
 
@@ -33,13 +34,13 @@ static func breaks_statement(st: StoryStatementData, card: CardData, suspect: Su
 static func link_accepts_type(link: GameTypes.ChainLink, card_type: GameTypes.CardType) -> bool:
 	match link:
 		GameTypes.ChainLink.MOTIVE:
-			return card_type in [GameTypes.CardType.EVIDENCE, GameTypes.CardType.TESTIMONY, GameTypes.CardType.CONTRADICTION, GameTypes.CardType.KNOWLEDGE]
+			return card_type in [GameTypes.CardType.EVIDENCE, GameTypes.CardType.TESTIMONY, GameTypes.CardType.CONTRADICTION, GameTypes.CardType.KNOWLEDGE, GameTypes.CardType.DEDUCTION]
 		GameTypes.ChainLink.PLACE:
-			return card_type in [GameTypes.CardType.PLACE, GameTypes.CardType.TESTIMONY, GameTypes.CardType.CONTRADICTION]
+			return card_type in [GameTypes.CardType.PLACE, GameTypes.CardType.TESTIMONY, GameTypes.CardType.CONTRADICTION, GameTypes.CardType.DEDUCTION]
 		GameTypes.ChainLink.TIME:
-			return card_type in [GameTypes.CardType.EVIDENCE, GameTypes.CardType.TESTIMONY, GameTypes.CardType.CONTRADICTION]
+			return card_type in [GameTypes.CardType.EVIDENCE, GameTypes.CardType.TESTIMONY, GameTypes.CardType.CONTRADICTION, GameTypes.CardType.DEDUCTION]
 		GameTypes.ChainLink.WEAPON:
-			return card_type in [GameTypes.CardType.EVIDENCE, GameTypes.CardType.ITEM, GameTypes.CardType.TESTIMONY]
+			return card_type in [GameTypes.CardType.EVIDENCE, GameTypes.CardType.ITEM, GameTypes.CardType.TESTIMONY, GameTypes.CardType.DEDUCTION]
 	return false
 
 
