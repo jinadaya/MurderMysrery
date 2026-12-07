@@ -1,0 +1,92 @@
+[gd_resource type="Resource" script_class="CampaignData" format=3]
+
+[ext_resource type="Script" path="res://core/data/campaign/campaign_chapter.gd" id="1_jdu1k"]
+[ext_resource type="Script" path="res://core/data/campaign/taro_letter_data.gd" id="2_yr5n8"]
+[ext_resource type="Script" path="res://core/data/campaign/campaign_requirement.gd" id="3_bxkky"]
+[ext_resource type="Script" path="res://core/data/campaign/revelation_data.gd" id="4_bi5kk"]
+[ext_resource type="Script" path="res://core/data/campaign/campaign_data.gd" id="5_m5lp5"]
+[ext_resource type="Script" path="res://core/data/campaign/thread_data.gd" id="6_kvt4n"]
+
+[sub_resource type="Resource" id="Resource_nsryi"]
+script = ExtResource("1_jdu1k")
+case_id = &"fireplace"
+title = "Пролог"
+
+[sub_resource type="Resource" id="Resource_42ygq"]
+script = ExtResource("1_jdu1k")
+case_id = &"ken"
+title = "Глава 1"
+
+[sub_resource type="Resource" id="Resource_7ejba"]
+script = ExtResource("2_yr5n8")
+id = &"invitation"
+title = "Приглашение к игре"
+arcana = "0 · Шут"
+text = "Детектив, вы мне нравитесь. Давайте сыграем. Я буду оставлять вам **карты** — смотрите внимательнее. А если станет трудно, просто попросите: я подскажу. Но я всегда веду **счёт**. — Т."
+
+[sub_resource type="Resource" id="Resource_ttx5d"]
+script = ExtResource("3_bxkky")
+facts_all = Array[StringName]([&"done:fireplace", &"thread:tower"])
+
+[sub_resource type="Resource" id="Resource_8htxm"]
+script = ExtResource("2_yr5n8")
+id = &"after_fireplace_seen"
+title = "Вы заметили мою Башню"
+arcana = "XVI · Башня"
+text = "Браво. Не каждый сыщик роется в золе с лупой. Башня — это я. Повар — лишь рука. Ищите мою **руку** и дальше. — Т."
+requires = SubResource("Resource_ttx5d")
+
+[sub_resource type="Resource" id="Resource_ttt77"]
+script = ExtResource("3_bxkky")
+facts_all = Array[StringName]([&"done:fireplace"])
+facts_none = Array[StringName]([&"thread:tower"])
+
+[sub_resource type="Resource" id="Resource_4p5l6"]
+script = ExtResource("2_yr5n8")
+id = &"after_fireplace_missed"
+title = "Вы прошли мимо"
+arcana = "XVI · Башня"
+text = "Повар пойман, поздравляю. Но в золе лежала моя визитная карточка, а вы её не заметили. В следующий раз смотрите **внимательнее**. — Т."
+requires = SubResource("Resource_ttt77")
+
+[sub_resource type="Resource" id="Resource_eio2x"]
+script = ExtResource("3_bxkky")
+facts_all = Array[StringName]([&"done:ken"])
+
+[sub_resource type="Resource" id="Resource_35tit"]
+script = ExtResource("2_yr5n8")
+id = &"after_ken"
+title = "Колесница катится дальше"
+arcana = "VII · Колесница"
+text = "Склад, сок, двойные накладные… Неплохо. Но спросите себя: кто подсказал убийце про **грейпфрут**? До встречи на следующем месте. — Т."
+requires = SubResource("Resource_eio2x")
+
+[sub_resource type="Resource" id="Resource_p32ur"]
+script = ExtResource("4_bi5kk")
+id = &"organizer"
+title = "Таро не убивает сам"
+text = "Он находит человека на краю — должника, обиженного, загнанного — и подсказывает ему, **как**. Повар Гровс был не убийцей-одиночкой, а **инструментом**. А Башня в золе — подпись автора."
+threads = Array[StringName]([&"tower", &"ledger"])
+
+[sub_resource type="Resource" id="Resource_r0it1"]
+script = ExtResource("6_kvt4n")
+id = &"tower"
+title = "Башня из золы"
+arcana = "XVI · Башня"
+description = "Первая карта. Таро предупреждает: всё, что строят на долгах и лжи, **рушится**. И он хочет, чтобы вы это видели."
+case_id = &"fireplace"
+
+[sub_resource type="Resource" id="Resource_j65r6"]
+script = ExtResource("6_kvt4n")
+id = &"ledger"
+title = "Список должников «Т.»"
+description = "Чужая рука отметила повара в списке должников: «созрел». Таро **выбирает** людей в отчаянии."
+case_id = &"fireplace"
+
+[resource]
+script = ExtResource("5_m5lp5")
+intro = "Кто-то играет с вами. На местах преступлений он оставляет **карты Таро** и подсказывает загадками — но каждая его подсказка идёт ему в счёт. Ищите его нити, связывайте их и узнайте, кто такой Таро."
+chapters = Array[ExtResource("1_jdu1k")]([SubResource("Resource_nsryi"), SubResource("Resource_42ygq")])
+threads = Array[ExtResource("6_kvt4n")]([SubResource("Resource_r0it1"), SubResource("Resource_j65r6")])
+revelations = Array[ExtResource("4_bi5kk")]([SubResource("Resource_p32ur")])
+letters = Array[ExtResource("2_yr5n8")]([SubResource("Resource_7ejba"), SubResource("Resource_8htxm"), SubResource("Resource_4p5l6"), SubResource("Resource_35tit")])

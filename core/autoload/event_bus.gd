@@ -33,6 +33,16 @@ signal text_shown(text: String)
 ## Произвольное событие из EmitEventEffect: анимации, звуки, катсцены.
 signal custom_event(event_name: StringName, payload: Dictionary)
 
+# --- Таро (сквозной сюжет) -----------------------------------------------
+## В деле найдена нить кампании (карта с пометкой campaign_thread).
+signal taro_thread_found(thread_id: StringName, card: CardData)
+## Игрок вытянул подсказку Таро (text — загадка в текущем режиме).
+signal taro_hint_drawn(hint: TaroHintData, text: String)
+## Изменилось состояние кампании: дело записано, письмо прочитано,
+## откровение раскрыто. Меню и доска Таро перерисовываются.
+signal campaign_changed()
+signal revelation_found(revelation: RevelationData)
+
 # --- Объекты и локации ----------------------------------------------------
 signal inspectable_unlocked(inspectable_id: StringName)
 signal inspectable_locked(inspectable_id: StringName)

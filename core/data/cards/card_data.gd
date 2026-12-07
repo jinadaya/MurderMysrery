@@ -26,6 +26,15 @@ extends Resource
 ## Сколько раз можно использовать (только для предметов). -1 = бесконечно.
 @export var charges: int = -1
 
+@export_group("Кампания")
+## Нить кампании (id из CampaignData.threads): карта — след злодея Таро,
+## который ведёт к сквозному сюжету. Для раскрытия дела нить не нужна:
+## когда игрок её получает, движок записывает её в CaseState, а в конце
+## дела кампания забирает её себе. Пусто — обычная карта.
+## Обычно это карта типа «Аркан», но нитью может быть любая карта
+## (одинаковая визитка, слишком профессиональный яд…).
+@export var campaign_thread: StringName
+
 @export_group("Внешний вид")
 ## Иконка/арт карты. Пусто — интерфейс нарисует заглушку.
 @export var art: Texture2D
@@ -54,6 +63,10 @@ func common_tags(other_tags: Array) -> Array[StringName]:
 
 func is_deck_card() -> bool:
 	return type == GameTypes.CardType.ITEM or type == GameTypes.CardType.KNOWLEDGE
+
+
+func is_campaign_thread() -> bool:
+	return campaign_thread != &""
 
 
 func get_description(mode: ModeSettings) -> String:

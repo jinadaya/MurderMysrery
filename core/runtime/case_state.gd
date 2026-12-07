@@ -5,7 +5,7 @@ extends RefCounted
 ## JSON (to_dict / from_dict). Статичные ресурсы (CardData и т.д.) здесь
 ## НЕ хранятся, только их id.
 
-const VERSION := 2
+const VERSION := 3
 
 var case_id: String = ""
 var mode_id: String = ""
@@ -44,6 +44,16 @@ var shown_hints: Array[String] = []
 ## Журнал (тексты результатов) — для карты-журнала и отладки.
 var journal: Array[String] = []
 var accusation_attempts_used: int = 0
+## --- Кампания (с версии 3). Дело не знает кампанию: оно получает снимок
+## фактов на входе и копит находки на выходе, а кампания забирает их в конце.
+## Снимок фактов кампании на начало дела (факт -> true). Только чтение.
+var campaign_facts: Dictionary = {}
+## Факты, которые дело записало само (SetCampaignFactEffect).
+var campaign_facts_set: Array[String] = []
+## Найденные в деле нити Таро (id нитей).
+var campaign_threads: Array[String] = []
+## Вытянутые подсказки Таро (id, по порядку).
+var taro_hints_drawn: Array[String] = []
 ## "", "won", "failed", "closed"
 var case_outcome: String = ""
 
@@ -149,6 +159,8 @@ func to_dict() -> Dictionary:
 		"said_lines": said_lines, "journal": journal, "shown_hints": shown_hints,
 		"accusation_attempts_used": accusation_attempts_used,
 		"case_outcome": case_outcome,
+		"campaign_facts": campaign_facts, "campaign_facts_set": campaign_facts_set,
+		"campaign_threads": campaign_threads, "taro_hints_drawn": taro_hints_drawn,
 	}
 
 
@@ -185,4 +197,9 @@ static func from_dict(d: Dictionary) -> CaseState:
 	s.journal.assign(d.get("journal", []))
 	s.accusation_attempts_used = int(d.get("accusation_attempts_used", 0))
 	s.case_outcome = d.get("case_outcome", "")
+	# Версии 1–2 не знали кампании — пустые значения подходят.
+	s.campaign_facts = d.get("campaign_facts", {})
+	s.campaign_facts_set.assign(d.get("campaign_facts_set", []))
+	s.campaign_threads.assign(d.get("campaign_threads", []))
+	s.taro_hints_drawn.assign(d.get("taro_hints_drawn", []))
 	return s

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="1_wyn5m"]
+
+[resource]
+script = ExtResource("1_wyn5m")
+id = &"ev_taro_bookmark"
+title = "Закладка с буквой «Т.»"
+description = "В книге о займах — закладка-список должников хозяина. Против фамилии **повара** приписано чужой рукой: «созрел. — Т.»"
+tags = Array[StringName]([&"таро", &"долги"])
+campaign_thread = &"ledger"

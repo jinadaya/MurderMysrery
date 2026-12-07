@@ -37,10 +37,13 @@ func _init(p_case: CaseData, p_mode: ModeSettings, p_bus: Node, p_state: CaseSta
 
 
 ## Начать новое дело. deck — выбранные игроком предметы и знания.
-func start_new(deck: Array[CardData]) -> void:
+## campaign_facts — снимок фактов кампании (CampaignRuntime.facts_snapshot());
+## пусто — дело без кампании, и оно обязано решаться и так.
+func start_new(deck: Array[CardData], campaign_facts: Dictionary = {}) -> void:
 	state = CaseState.new()
 	state.case_id = String(case_data.id)
 	state.mode_id = String(mode.id)
+	state.campaign_facts = campaign_facts.duplicate()
 	for f in case_data.starting_flags:
 		state.flags[String(f)] = true
 	for loc in case_data.locations:
@@ -92,7 +95,7 @@ func get_inspect_cards() -> Array[CardData]:
 	var out: Array[CardData] = []
 	out.append_array(case_data.action_cards)
 	for c in get_hand():
-		if c.type in [GameTypes.CardType.ITEM, GameTypes.CardType.KNOWLEDGE, GameTypes.CardType.EVIDENCE]:
+		if c.type in [GameTypes.CardType.ITEM, GameTypes.CardType.KNOWLEDGE, GameTypes.CardType.EVIDENCE, GameTypes.CardType.TAROT]:
 			out.append(c)
 	return out
 
@@ -129,6 +132,9 @@ func give_card(card: CardData) -> void:
 	_check_reopen(card)
 	_check_unsilence(card)
 	notify_event(TriggerData.Event.CARD_GAINED, card.id)
+	if card.is_campaign_thread():
+		bus.taro_thread_found.emit(card.campaign_thread, card)
+		notify_event(TriggerData.Event.TARO_THREAD_FOUND, card.campaign_thread)
 
 
 func remove_card(card_id: StringName) -> void:
@@ -143,6 +149,8 @@ func _add_card_silent(card: CardData) -> void:
 	if card == null or has_card(card.id):
 		return
 	state.hand.append(String(card.id))
+	if card.is_campaign_thread() and not state.campaign_threads.has(String(card.campaign_thread)):
+		state.campaign_threads.append(String(card.campaign_thread))
 	if card.type == GameTypes.CardType.ITEM and card.charges >= 0:
 		state.charges[String(card.id)] = mode.scaled_charges(card.charges)
 
@@ -453,6 +461,77 @@ func ask_watson() -> String:
 	state.watson_last = mark
 	bus.watson_advised.emit(text)
 	return text
+
+
+# =========================================================================
+#  Кампания и Таро
+# =========================================================================
+## Дело не знает кампанию: оно читает снимок фактов, сделанный в начале,
+## и копит свои находки (нити, факты, подсказки Таро) в CaseState. Кампания
+## (CampaignRuntime.record_case) забирает их, когда дело завершено.
+
+## Есть ли факт кампании: из снимка на начало дела или записанный этим делом.
+func has_campaign_fact(fact: StringName) -> bool:
+	var key := String(fact)
+	return state.campaign_facts.has(key) or state.campaign_facts_set.has(key)
+
+
+func set_campaign_fact(fact: StringName) -> void:
+	var key := String(fact)
+	if key == "" or state.campaign_facts_set.has(key):
+		return
+	state.campaign_facts_set.append(key)
+	# Условия «Факт кампании» могли стать верными — как при смене флага.
+	notify_event(TriggerData.Event.ANY_CHANGE)
+
+
+## Найденные в этом деле нити Таро (id).
+func found_threads() -> Array[String]:
+	return state.campaign_threads.duplicate()
+
+
+## Подсказки Таро, которые можно вытянуть прямо сейчас.
+func available_taro_hints() -> Array[TaroHintData]:
+	var out: Array[TaroHintData] = []
+	for h in case_data.taro_hints:
+		if h != null and not state.taro_hints_drawn.has(String(h.id)) \
+				and ConditionData.all_met(h.conditions, self):
+			out.append(h)
+	return out
+
+
+func has_taro_hints() -> bool:
+	return not case_data.taro_hints.is_empty()
+
+
+## «Вытянуть карту Таро»: первая доступная подсказка. Каждая вытянутая
+## карта — очко Таро в счёте кампании. null — Таро молчит (всё вытянуто
+## или подсказки ещё закрыты условиями).
+func draw_taro_hint() -> TaroHintData:
+	var avail := available_taro_hints()
+	if avail.is_empty():
+		return null
+	var h := avail[0]
+	state.taro_hints_drawn.append(String(h.id))
+	var t := taro_hint_text(h)
+	state.journal.append("Таро: %s" % t)
+	bus.taro_hint_drawn.emit(h, t)
+	notify_event(TriggerData.Event.TARO_HINT_DRAWN, h.id)
+	return h
+
+
+func taro_hint_text(h: TaroHintData) -> String:
+	return mode.pick_text(h.text, h.text_vague)
+
+
+## Вытянутые подсказки — по порядку.
+func drawn_taro_hints() -> Array[TaroHintData]:
+	var out: Array[TaroHintData] = []
+	for id in state.taro_hints_drawn:
+		var h := case_data.find_taro_hint(StringName(id))
+		if h != null:
+			out.append(h)
+	return out
 
 
 # =========================================================================

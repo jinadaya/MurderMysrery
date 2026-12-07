@@ -51,6 +51,13 @@ extends Resource
 ## Блокнот: вопросы, которые появляются и закрываются по ходу дела.
 @export var questions: Array[QuestionData] = []
 
+@export_group("Таро")
+## Подсказки Таро: игрок «тянет карту», злодей отвечает загадкой
+## (см. TaroHintData). Пусто — кнопки «Карта Таро» в деле нет.
+## Сами карты-арканы, которые Таро оставил на месте, — обычные карты
+## типа «Аркан» с пометкой «нить кампании».
+@export var taro_hints: Array[TaroHintData] = []
+
 @export_group("Обучение")
 ## Отметка «это обучающее дело» (меню показывает его первым).
 @export var is_tutorial: bool = false
@@ -87,6 +94,22 @@ func find_inspectable(i_id: StringName) -> InspectableData:
 			if i != null and i.id == i_id:
 				return i
 	return null
+
+
+func find_taro_hint(h_id: StringName) -> TaroHintData:
+	for h in taro_hints:
+		if h != null and h.id == h_id:
+			return h
+	return null
+
+
+## Карты дела, помеченные как нити кампании.
+func campaign_thread_cards() -> Array[CardData]:
+	var out: Array[CardData] = []
+	for c in all_cards():
+		if c.is_campaign_thread():
+			out.append(c)
+	return out
 
 
 func answer_for(link: GameTypes.ChainLink) -> ChainLinkAnswer:
