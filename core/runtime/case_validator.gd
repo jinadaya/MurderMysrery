@@ -59,6 +59,7 @@ func _run(c: CaseData) -> void:
 	_walk_effects_and_conditions(c, {})
 	_check_hidden_cards_are_added()
 	_check_solution()
+	_check_triggers()
 	if c.action_cards.is_empty():
 		_warn("Пул действий (action_cards) пуст — мини-игра со слотами будет без действий.")
 
@@ -346,3 +347,42 @@ static func _sub_resources(r: Resource) -> Array:
 				if item is Resource:
 					out.append(item)
 	return out
+
+
+## Триггеры дела: id нужен, чтобы помнить «уже сработал»; subject должен
+## ссылаться на то, что есть в деле.
+func _check_triggers() -> void:
+	var seen := {}
+	for t in _case.triggers:
+		if t == null:
+			_err("Пустой элемент в списке триггеров.")
+			continue
+		var name := "Триггер '%s'" % t.id
+		if t.id == &"":
+			_err("Триггер без id (событие «%s»)." % TriggerData.event_name(t.event))
+		elif seen.has(t.id):
+			_err("Два триггера с id '%s'." % t.id)
+		seen[t.id] = true
+		if t.effects.is_empty():
+			_warn("%s ничего не делает: список эффектов пуст." % name)
+		if t.event == TriggerData.Event.ANY_CHANGE and t.conditions.is_empty():
+			_warn("%s: событие «Любое изменение» без условий сработает сразу в начале дела." % name)
+		if t.subject == &"":
+			continue
+		match t.event:
+			TriggerData.Event.CARD_GAINED:
+				if _case.get_card(t.subject) == null:
+					_err("%s: нет карты с id '%s'." % [name, t.subject])
+			TriggerData.Event.LOCATION_VISITED, TriggerData.Event.LOCATION_UNLOCKED:
+				if not _location_ids.has(t.subject):
+					_err("%s: нет локации с id '%s'." % [name, t.subject])
+			TriggerData.Event.SUSPECT_MET, TriggerData.Event.CONTRADICTION, TriggerData.Event.SUSPECT_SILENCED:
+				if not _suspect_ids.has(t.subject):
+					_err("%s: нет персонажа с id '%s'." % [name, t.subject])
+			TriggerData.Event.RECIPE_DONE:
+				var found := false
+				for i in _inspectable_ids.values():
+					if i.find_recipe(t.subject) != null:
+						found = true
+				if not found:
+					_err("%s: нет рецепта с id '%s'." % [name, t.subject])

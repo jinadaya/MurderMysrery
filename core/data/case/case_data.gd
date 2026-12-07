@@ -39,6 +39,11 @@ extends Resource
 ## (по правилу «двух путей» — минимум по 2 карты на пункт, кроме места).
 @export var solution: Array[ChainLinkAnswer] = []
 
+@export_group("Сюжет")
+## Триггеры: «когда случилось событие и выполнены условия — выполнить
+## эффекты». Сюжетные повороты без кода (см. TriggerData).
+@export var triggers: Array[TriggerData] = []
+
 @export_group("Обучение")
 ## Отметка «это обучающее дело» (меню показывает его первым).
 @export var is_tutorial: bool = false

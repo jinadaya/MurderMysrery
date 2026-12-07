@@ -22,6 +22,10 @@ var rng := RandomNumberGenerator.new()
 ## сюда, чтобы вернуть их в результате (InspectResult.texts).
 var _capture: Array = []
 var _capturing := false
+## Глубина вложенных событий: триггер может вызвать событие, которое
+## запустит другой триггер. Ограничение спасает от бесконечной петли.
+var _event_depth := 0
+const MAX_EVENT_DEPTH := 16
 
 
 func _init(p_case: CaseData, p_mode: ModeSettings, p_bus: Node, p_state: CaseState = null) -> void:
@@ -52,6 +56,7 @@ func start_new(deck: Array[CardData]) -> void:
 	for c in deck:
 		_add_card_silent(c)
 	bus.case_started.emit(case_data)
+	notify_event(TriggerData.Event.CASE_STARTED)
 
 
 # =========================================================================
@@ -122,6 +127,7 @@ func give_card(card: CardData) -> void:
 	bus.card_gained.emit(card)
 	_check_reopen(card)
 	_check_unsilence(card)
+	notify_event(TriggerData.Event.CARD_GAINED, card.id)
 
 
 func remove_card(card_id: StringName) -> void:
@@ -161,6 +167,59 @@ func set_flag(flag: StringName, value: bool = true) -> void:
 		return
 	state.flags[String(flag)] = value
 	bus.flag_changed.emit(flag, value)
+	notify_event(TriggerData.Event.FLAG_CHANGED, flag)
+
+
+# =========================================================================
+#  Счётчики
+# =========================================================================
+
+## Значение счётчика (0, если его ни разу не меняли).
+func get_counter(counter: StringName) -> int:
+	return int(state.counters.get(String(counter), 0))
+
+
+func set_counter(counter: StringName, value: int) -> void:
+	if get_counter(counter) == value and state.counters.has(String(counter)):
+		return
+	state.counters[String(counter)] = value
+	bus.counter_changed.emit(counter, value)
+	notify_event(TriggerData.Event.COUNTER_CHANGED, counter)
+
+
+func add_counter(counter: StringName, delta: int) -> void:
+	set_counter(counter, get_counter(counter) + delta)
+
+
+# =========================================================================
+#  Триггеры дела
+# =========================================================================
+
+## Сообщить движку о событии: он проверит триггеры дела (CaseData.triggers).
+## Вызывают сам CaseRuntime и сессии допроса/финала. subject — id того,
+## с чем событие случилось (карта, флаг, локация, персонаж...).
+func notify_event(event: TriggerData.Event, subject: StringName = &"") -> void:
+	if case_data.triggers.is_empty() or state == null:
+		return
+	if _event_depth >= MAX_EVENT_DEPTH:
+		push_warning("Триггеры: слишком длинная цепочка событий (петля?), остановлено на %s:%s." % [TriggerData.event_name(event), subject])
+		return
+	_event_depth += 1
+	for t in case_data.triggers:
+		if t == null or not t.matches(event, subject):
+			continue
+		var key := String(t.id)
+		if t.is_once() and state.fired_triggers.has(key):
+			continue
+		if not ConditionData.all_met(t.conditions, self):
+			continue
+		# Отмечаем ДО эффектов: если эффект вызовет то же событие,
+		# once-триггер не сработает второй раз.
+		if t.is_once():
+			state.fired_triggers.append(key)
+		bus.trigger_fired.emit(t.id)
+		EffectData.apply_all(t.effects, self)
+	_event_depth -= 1
 
 
 func show_text(text: String) -> void:
@@ -208,6 +267,7 @@ func unlock_location(loc_id: StringName) -> void:
 		return
 	state.unlocked_locations.append(String(loc_id))
 	bus.location_unlocked.emit(loc_id)
+	notify_event(TriggerData.Event.LOCATION_UNLOCKED, loc_id)
 
 
 ## Вызывать при входе в диораму. Выдаёт карту «Место» при первом визите.
@@ -220,6 +280,7 @@ func visit_location(loc_id: StringName) -> void:
 	var loc := case_data.find_location(loc_id)
 	if loc != null and loc.place_card != null:
 		give_card(loc.place_card)
+	notify_event(TriggerData.Event.LOCATION_VISITED, loc_id)
 
 
 # =========================================================================
@@ -334,7 +395,10 @@ func try_inspect(insp: InspectableData, slot_cards: Array) -> InspectResult:
 	s.completed.append(String(recipe.id))
 	s.reopened = false
 	var hand_before := state.hand.duplicate()
-	res.texts.assign(_run_effects_capturing(recipe.effects))
+	# Триггеры «Сработал рецепт» запускаем внутри захвата текстов: их
+	# тексты и карты игрок увидит в результате этого же действия.
+	res.texts.assign(_run_effects_capturing(recipe.effects,
+		notify_event.bind(TriggerData.Event.RECIPE_DONE, recipe.id)))
 	s.recipe_texts[String(recipe.id)] = res.texts.duplicate()
 	for id in state.hand:
 		if not hand_before.has(id):
@@ -350,10 +414,13 @@ func try_inspect(insp: InspectableData, slot_cards: Array) -> InspectResult:
 
 
 ## Применить эффекты и вернуть тексты, которые они показали.
-func _run_effects_capturing(effects: Array) -> Array:
+## after — что ещё сделать, пока тексты собираются (например, триггеры).
+func _run_effects_capturing(effects: Array, after := Callable()) -> Array:
 	_capture.clear()
 	_capturing = true
 	EffectData.apply_all(effects, self)
+	if after.is_valid():
+		after.call()
 	_capturing = false
 	var out := _capture.duplicate()
 	_capture.clear()
@@ -418,6 +485,7 @@ func meet_suspect(suspect: SuspectData) -> void:
 	if suspect.person_card != null:
 		give_card(suspect.person_card)
 	bus.suspect_met.emit(suspect.id)
+	notify_event(TriggerData.Event.SUSPECT_MET, suspect.id)
 
 
 ## Произнести реплику персонажа на повод trigger. Возвращает текст или "".

@@ -19,6 +19,9 @@ signal card_charges_changed(card: CardData, charges_left: int)
 
 # --- Сюжет ---------------------------------------------------------------
 signal flag_changed(flag: StringName, value: bool)
+signal counter_changed(counter: StringName, value: int)
+## Сработал триггер дела (TriggerData) — для звука, отладки, аналитики.
+signal trigger_fired(trigger_id: StringName)
 ## Показать текст игроку (результат осмотра, реплика рассказчика).
 signal text_shown(text: String)
 ## Произвольное событие из EmitEventEffect: анимации, звуки, катсцены.

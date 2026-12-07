@@ -5,7 +5,7 @@ extends RefCounted
 ## JSON (to_dict / from_dict). Статичные ресурсы (CardData и т.д.) здесь
 ## НЕ хранятся, только их id.
 
-const VERSION := 1
+const VERSION := 2
 
 var case_id: String = ""
 var mode_id: String = ""
@@ -16,6 +16,10 @@ var hand: Array[String] = []
 var charges: Dictionary = {}
 ## Флаги сюжета: имя -> bool.
 var flags: Dictionary = {}
+## Числовые счётчики: имя -> int (с версии 2).
+var counters: Dictionary = {}
+## id триггеров с once, которые уже сработали (с версии 2).
+var fired_triggers: Array[String] = []
 var unlocked_locations: Array[String] = []
 var visited_locations: Array[String] = []
 ## id объекта -> InspectableState
@@ -124,6 +128,7 @@ func to_dict() -> Dictionary:
 		"version": VERSION,
 		"case_id": case_id, "mode_id": mode_id,
 		"hand": hand, "charges": charges, "flags": flags,
+		"counters": counters, "fired_triggers": fired_triggers,
 		"unlocked_locations": unlocked_locations, "visited_locations": visited_locations,
 		"inspectables": insp, "suspects": sus,
 		"said_lines": said_lines, "journal": journal, "shown_hints": shown_hints,
@@ -141,6 +146,10 @@ static func from_dict(d: Dictionary) -> CaseState:
 	for k in d.get("charges", {}):
 		s.charges[k] = int(d["charges"][k])
 	s.flags = d.get("flags", {})
+	# Версия 1 не знала счётчиков и триггеров — пустые значения подходят.
+	for k in d.get("counters", {}):
+		s.counters[k] = int(d["counters"][k])
+	s.fired_triggers.assign(d.get("fired_triggers", []))
 	s.unlocked_locations.assign(d.get("unlocked_locations", []))
 	s.visited_locations.assign(d.get("visited_locations", []))
 	var insp: Dictionary = d.get("inspectables", {})

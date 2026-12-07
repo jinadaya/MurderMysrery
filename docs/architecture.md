@@ -107,6 +107,8 @@ flowchart TB
 | `card_gained(card)` | Игрок получил карту | Рука карт обновляется, звук |
 | `card_charges_changed(card, n)` | Потрачен заряд | Подпись на карте |
 | `flag_changed(flag, value)` | Изменился флаг сюжета | `StateReaction` в диораме |
+| `counter_changed(counter, value)` | Изменился счётчик | Часы на экране, звук |
+| `trigger_fired(id)` | Сработал триггер дела | Звук, отладка |
 | `text_shown(text)` | Эффект ShowText | Журнал |
 | `custom_event(name, payload)` | Эффект EmitEvent | Анимация двери, звук, катсцена |
 | `inspectable_unlocked / locked / reopened(id)` | Объект открылся / закрылся / снова доступен | `Interactable3D` показывает/прячет себя и значок «!» |
@@ -143,6 +145,9 @@ func _on_card_gained(card: CardData) -> void:
 * **Реакции мира.** `EmitEventEffect` + узел `StateReaction` в диораме:
   дверь открывается, свет гаснет, звучит звук.
 * **Новые темы в допросе.** `AddSuspectCardEffect` кладёт подозреваемому скрытую карту.
+* **Сюжетные повороты.** Триггеры дела (`CaseData.triggers`): «когда событие и
+  условия — эффекты». Числовые счётчики (`ChangeCounterEffect`, `CounterCondition`)
+  считают время, улики, подозрительность.
 
 Подробные рецепты — в [authoring_cases.md](authoring_cases.md).
 
