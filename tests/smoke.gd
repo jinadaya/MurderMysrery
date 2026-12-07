@@ -144,6 +144,24 @@ func _run() -> void:
 	table.select_statement(table.accusation.current[2])
 	await _shot("10b_accusation_selected")
 	_expect(table.accusation.phase == AccusationSession.Phase.STORY, "финал начинается с версии обвиняемого")
+	var rt := GameState.runtime
+	for id in ["c_cook_lied", "ev_footprint", "ev_receipt", "pl_living_room", "ev_ash_knife"]:
+		rt.give_card(c.get_card(id))
+	table._on_card(c.get_card(&"c_cook_lied"))
+	await _shot("10c_accusation_retreat")
+	table.select_statement(table.accusation.current[2])
+	table._on_card(c.get_card(&"ev_footprint"))
+	await _shot("10d_version_phase")
+	_expect(table.accusation.phase == AccusationSession.Phase.VERSION, "защита рухнула — ваша версия")
+	for pair in [[GameTypes.ChainLink.MOTIVE, "ev_receipt"], [GameTypes.ChainLink.PLACE, "pl_living_room"],
+			[GameTypes.ChainLink.TIME, "c_cook_lied"], [GameTypes.ChainLink.WEAPON, "ev_ash_knife"]]:
+		table.select_link(pair[0])
+		table._on_card(c.get_card(pair[1]))
+	await _shot("10e_version_filled")
+	table._present()
+	await _shot("10f_confession")
+	_expect(table.accusation.status == AccusationSession.Status.CONFESSION, "признание через интерфейс")
+	_expect("Признание" in table.chat_text(), "признание видно в переписке")
 	EventBus.screen_requested.emit(&"accusation", {"judge": true})
 	await _shot("11_judge")
 	table = main.get_child(main.get_child_count() - 1)
