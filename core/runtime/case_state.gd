@@ -23,6 +23,8 @@ var fired_triggers: Array[String] = []
 ## Доска выводов: id сделанных выводов и пробованные пары (сигнатура -> id вывода или "").
 var deductions_done: Array[String] = []
 var deduction_tried: Dictionary = {}
+## Раскладка карт на доске (только для интерфейса): место -> [id карт снизу вверх].
+var board_layout: Dictionary = {}
 ## Блокнот: появившиеся и решённые вопросы (id).
 var opened_questions: Array[String] = []
 var answered_questions: Array[String] = []
@@ -139,6 +141,7 @@ func to_dict() -> Dictionary:
 		"hand": hand, "charges": charges, "flags": flags,
 		"counters": counters, "fired_triggers": fired_triggers,
 		"deductions_done": deductions_done, "deduction_tried": deduction_tried,
+		"board_layout": board_layout,
 		"opened_questions": opened_questions, "answered_questions": answered_questions,
 		"watson_used": watson_used, "watson_last": watson_last,
 		"unlocked_locations": unlocked_locations, "visited_locations": visited_locations,
@@ -164,6 +167,7 @@ static func from_dict(d: Dictionary) -> CaseState:
 	s.fired_triggers.assign(d.get("fired_triggers", []))
 	s.deductions_done.assign(d.get("deductions_done", []))
 	s.deduction_tried = d.get("deduction_tried", {})
+	s.board_layout = d.get("board_layout", {})
 	s.opened_questions.assign(d.get("opened_questions", []))
 	s.answered_questions.assign(d.get("answered_questions", []))
 	s.watson_used = int(d.get("watson_used", 0))

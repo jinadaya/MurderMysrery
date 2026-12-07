@@ -45,6 +45,9 @@ extends Resource
 @export var triggers: Array[TriggerData] = []
 ## Доска выводов: какие пары карт рождают карту-вывод (см. DeductionData).
 @export var deductions: Array[DeductionData] = []
+## Своя сцена доски выводов (корень — CardTable, места — узлы CardSpot).
+## Пусто — res://ui/table/default_board.tscn.
+@export var board_scene: PackedScene
 ## Блокнот: вопросы, которые появляются и закрываются по ходу дела.
 @export var questions: Array[QuestionData] = []
 

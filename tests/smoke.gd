@@ -55,6 +55,43 @@ func _shot(name: String) -> void:
 	print("SMOKE: снимок ", ProjectSettings.globalize_path("user://smoke/%s.png" % name))
 
 
+## Перетащить контрол мышью в точку (настоящие события ввода).
+func _drag(from: Control, to: Vector2) -> void:
+	for h in get_tree().root.find_children("*", "HintOverlay", true, false):
+		h.dismiss_all()
+	var start := from.get_global_rect().get_center()
+	var hover := InputEventMouseMotion.new()
+	hover.position = start
+	hover.global_position = start
+	get_viewport().push_input(hover, true)
+	await get_tree().process_frame
+	var press := InputEventMouseButton.new()
+	press.button_mask = MOUSE_BUTTON_MASK_LEFT
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.position = start
+	press.global_position = start
+	get_viewport().push_input(press, true)
+	await get_tree().process_frame
+	for i in 8:
+		var m := InputEventMouseMotion.new()
+		var p := start.lerp(to, (i + 1) / 8.0)
+		m.position = p
+		m.global_position = p
+		m.relative = (to - start) / 8.0
+		m.button_mask = MOUSE_BUTTON_MASK_LEFT
+		get_viewport().push_input(m, true)
+		await get_tree().process_frame
+	var rel := InputEventMouseButton.new()
+	rel.button_index = MOUSE_BUTTON_LEFT
+	rel.pressed = false
+	rel.position = to
+	rel.global_position = to
+	get_viewport().push_input(rel, true)
+	for i in 4:
+		await get_tree().process_frame
+
+
 func _run() -> void:
 	var main: Control = load("res://ui/screens/main.tscn").instantiate()
 	add_child(main)
@@ -207,9 +244,35 @@ func _run() -> void:
 	EventBus.screen_requested.emit(&"board", {})
 	await get_tree().process_frame
 	var board: Control = main.get_child(main.get_child_count() - 1)
-	board._on_hand_card(ken.get_card(&"ev_leaflet_ken"))
-	board._on_hand_card(ken.get_card(&"ev_juice_bottle"))
-	board._on_link()
-	await _shot("17_ken_board")
+	var spot1: CardSpot = board.table.get_spot("Spot1")
+	board._on_dropped(ken.get_card(&"ev_heart"), board.table.get_spot("Spot3"), null, "")
+	board._on_dropped(ken.get_card(&"ev_leaflet_ken"), spot1, null, "")
+	board._on_dropped(ken.get_card(&"ev_juice_bottle"), spot1, ken.get_card(&"ev_leaflet_ken"), "")
+	_expect(board.table.stack_at("Spot1").size() == 3, "стопка: вкладыш, сок и вывод сверху")
+	_expect(board.table.top_card("Spot1").id == &"ded_juice_poison", "вывод лёг поверх стопки")
+	# Неверная пара: карта не ложится, остаётся в руке.
+	board._on_dropped(ken.get_card(&"item_lamp"), board.table.get_spot("Spot3"), ken.get_card(&"ev_heart"), "")
+	_expect(not board.table.has_card(ken.get_card(&"item_lamp")), "неверная пара — карта вернулась в руку")
 	_expect(krt.has_card(&"ded_juice_poison"), "на доске сделан вывод «сок»")
-	_expect(board._result.text.contains("Эврика"), "доска показала «Эврика»")
+	_expect(board._result.text.contains("Не сходится") or board._result.text.contains("Тепло"), "доска ответила на неверную пару")
+	EventBus.screen_requested.emit(&"map", {})
+	await get_tree().process_frame
+	EventBus.screen_requested.emit(&"board", {})
+	await get_tree().process_frame
+	board = main.get_child(main.get_child_count() - 1)
+	_expect(board.table.stack_at("Spot1").size() == 3 and board.table.has_card(ken.get_card(&"ev_heart")), "раскладка доски сохранилась")
+	# Настоящее перетаскивание мышью: карта из руки — на пустое место 5.
+	krt.give_card(ken.get_card(&"ev_blister"))
+	board._refresh_hand()
+	await get_tree().process_frame
+	var hv: CardView = board._hand.get_view(&"ev_blister")
+	board._hand.ensure_control_visible(hv)
+	await get_tree().process_frame
+	var spot5: CardSpot = board.table.get_spot("Spot5")
+	await _drag(hv, spot5.get_global_rect().get_center())
+	_expect(board.table.top_card("Spot5") != null and board.table.top_card("Spot5").id == &"ev_blister", "карту перетащили мышью на место")
+	# И обратно в руку.
+	var tv: CardView = board.table._views[&"ev_blister"]
+	await _drag(tv, board._hand.get_global_rect().get_center())
+	_expect(not board.table.has_card(ken.get_card(&"ev_blister")), "карту унесли со стола в руку")
+	await _shot("17_ken_board")
