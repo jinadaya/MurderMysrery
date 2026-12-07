@@ -1,0 +1,49 @@
+extends Control
+## Главная сцена: переключает экраны по запросу EventBus.screen_requested.
+## Экраны не знают друг о друге — они только просят «покажи экран X».
+##
+## Добавить экран: создайте сцену/скрипт с методом enter(params: Dictionary)
+## и впишите его в SCREENS.
+
+const SCREENS := {
+	&"menu": preload("res://ui/screens/menu_screen.gd"),
+	&"deck": preload("res://ui/screens/deck_screen.gd"),
+	&"map": preload("res://ui/screens/map_screen.gd"),
+	&"diorama": preload("res://ui/screens/investigation_screen.gd"),
+	&"interrogation": preload("res://ui/screens/table_screen.gd"),
+	&"accusation": preload("res://ui/screens/table_screen.gd"),
+}
+
+## Дело по умолчанию (пока одно).
+@export var default_case: CaseData = preload("res://content/cases/fireplace/case.tres")
+
+var _current: Control
+
+
+func _ready() -> void:
+	UI.full_rect(self)
+	# Корневые контролы не должны «съедать» клики: иначе они не дойдут до
+	# _unhandled_input диорамы (клик по 3D-объекту).
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var bg := ColorRect.new()
+	bg.color = Color(0.08, 0.07, 0.1)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(UI.full_rect(bg))
+	GameState.select_case(default_case)
+	EventBus.screen_requested.connect(show_screen)
+	show_screen(&"menu", {})
+
+
+func show_screen(screen: StringName, params: Dictionary = {}) -> void:
+	if not SCREENS.has(screen):
+		push_error("Неизвестный экран: %s" % screen)
+		return
+	if _current != null:
+		_current.queue_free()
+	var s: Control = SCREENS[screen].new()
+	s.name = String(screen).capitalize()
+	s.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(UI.full_rect(s))
+	_current = s
+	params["mode"] = screen
+	s.enter(params)

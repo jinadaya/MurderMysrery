@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="SuspectData" format=3]
+
+[ext_resource type="Script" path="res://core/data/dialogue/dialogue_line.gd" id="1_y0hyt"]
+[ext_resource type="Script" path="res://core/data/conditions/condition_data.gd" id="2_g0013"]
+[ext_resource type="Script" path="res://core/data/effects/effect_data.gd" id="3_6g5cm"]
+[ext_resource type="Script" path="res://core/data/dialogue/dialogue_data.gd" id="4_ibg6e"]
+[ext_resource type="Script" path="res://core/data/suspects/suspect_card_data.gd" id="5_v6n8g"]
+[ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="6_7bbl4"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/t_gardener_saw.tres" id="7_swrd7"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/t_gardener_alibi.tres" id="8_ok2qo"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/p_gardener.tres" id="9_yo4k7"]
+[ext_resource type="Script" path="res://core/data/suspects/refutation_data.gd" id="10_ybya2"]
+[ext_resource type="Script" path="res://core/data/suspects/suspect_data.gd" id="11_db0d1"]
+
+[sub_resource type="Resource" id="Resource_7ids4"]
+script = ExtResource("1_y0hyt")
+text = "Хм. Спрашивайте, только быстро — розы ждут."
+
+[sub_resource type="Resource" id="Resource_wsyq4"]
+script = ExtResource("1_y0hyt")
+trigger = &"miss"
+text = "Не моё это дело."
+
+[sub_resource type="Resource" id="Resource_oe5ut"]
+script = ExtResource("1_y0hyt")
+trigger = &"silent"
+text = "…"
+
+[sub_resource type="Resource" id="Resource_gnfb4"]
+script = ExtResource("4_ibg6e")
+lines = Array[ExtResource("1_y0hyt")]([SubResource("Resource_7ids4"), SubResource("Resource_wsyq4"), SubResource("Resource_oe5ut")])
+
+[sub_resource type="Resource" id="Resource_eheuw"]
+script = ExtResource("5_v6n8g")
+id = &"fact_saw_cook"
+text = "Около девяти видел повара у сарая. Чего он там забыл?"
+tags = Array[StringName]([&"сад", &"сарай", &"повар"])
+reveals_testimony = ExtResource("7_swrd7")
+
+[sub_resource type="Resource" id="Resource_24rm8"]
+script = ExtResource("5_v6n8g")
+id = &"alibi_greenhouse"
+kind = 2
+text = "Весь вечер я был в оранжерее с горничной."
+tags = Array[StringName]([&"вечер", &"оранжерея"])
+reveals_testimony = ExtResource("8_ok2qo")
+
+[sub_resource type="Resource" id="Resource_aalqp"]
+script = ExtResource("10_ybya2")
+id = &"ref_alibi"
+text = "Горничная подтвердит: я был в оранжерее."
+unbeatable = true
+
+[resource]
+script = ExtResource("11_db0d1")
+id = &"gardener"
+display_name = "Садовник Том"
+description = "Молчаливый старик с землёй под ногтями."
+person_card = ExtResource("9_yo4k7")
+hand = Array[ExtResource("5_v6n8g")]([SubResource("Resource_eheuw"), SubResource("Resource_24rm8")])
+dialogue = SubResource("Resource_gnfb4")
+refutations = Array[ExtResource("10_ybya2")]([SubResource("Resource_aalqp")])

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="1_dd4f3"]
+
+[resource]
+script = ExtResource("1_dd4f3")
+id = &"ev_wound"
+title = "Колотая рана"
+description = "Узкий клинок, удар снизу."
+tags = Array[StringName]([&"нож", &"кровь"])
+chain_roles = Array[int]([4])

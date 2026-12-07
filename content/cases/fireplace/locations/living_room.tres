@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="LocationData" format=3]
+
+[ext_resource type="PackedScene" path="res://content/cases/fireplace/dioramas/living_room.tscn" id="1_vfe08"]
+[ext_resource type="Script" path="res://core/data/world/inspectable_data.gd" id="2_irtvr"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/inspectables/fireplace.tres" id="3_ff7lb"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/inspectables/body.tres" id="4_cfvjp"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/inspectables/bookshelf.tres" id="5_3s18j"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/inspectables/secret_safe.tres" id="6_p0c84"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/inspectables/window.tres" id="7_2s6o1"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/pl_living_room.tres" id="8_m5eny"]
+[ext_resource type="Script" path="res://core/data/world/location_data.gd" id="9_mu5bt"]
+[ext_resource type="Script" path="res://core/data/suspects/suspect_data.gd" id="10_jxbcy"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/suspects/cook.tres" id="11_kmljc"]
+
+[resource]
+script = ExtResource("9_mu5bt")
+id = &"living_room"
+title = "Особняк: гостиная"
+description = "Здесь нашли тело хозяина."
+diorama_scene = ExtResource("1_vfe08")
+inspectables = Array[ExtResource("2_irtvr")]([ExtResource("3_ff7lb"), ExtResource("4_cfvjp"), ExtResource("5_3s18j"), ExtResource("6_p0c84"), ExtResource("7_2s6o1")])
+suspects = Array[ExtResource("10_jxbcy")]([ExtResource("11_kmljc")])
+place_card = ExtResource("8_m5eny")
+map_position = Vector2(0.35, 0.4)

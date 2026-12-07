@@ -1,0 +1,437 @@
+class_name CaseRuntime
+extends RefCounted
+## «Движок» одного прохождения дела: связывает статичные данные (CaseData),
+## настройки режима (ModeSettings) и изменяемое состояние (CaseState).
+##
+## Все изменения состояния идут через методы этого класса — он же
+## рассылает сигналы в EventBus. Эффекты, условия, сессии допроса и финала
+## работают только через него. Интерфейс тоже вызывает только его методы
+## (обычно через GameState.runtime).
+##
+## Не зависит от дерева сцен: в тестах создаётся напрямую с отдельным bus.
+
+var case_data: CaseData
+var mode: ModeSettings
+var state: CaseState
+## Объект с сигналами EventBus (автозагрузка или тестовый экземпляр).
+var bus: Node
+
+## Буфер текстов: пока идёт обработка действия, show_text копит тексты
+## сюда, чтобы вернуть их в результате (InspectResult.texts).
+var _capture: Array = []
+var _capturing := false
+
+
+func _init(p_case: CaseData, p_mode: ModeSettings, p_bus: Node, p_state: CaseState = null) -> void:
+	case_data = p_case
+	mode = p_mode
+	bus = p_bus
+	state = p_state
+
+
+## Начать новое дело. deck — выбранные игроком предметы и знания.
+func start_new(deck: Array[CardData]) -> void:
+	state = CaseState.new()
+	state.case_id = String(case_data.id)
+	state.mode_id = String(mode.id)
+	for f in case_data.starting_flags:
+		state.flags[String(f)] = true
+	for loc in case_data.locations:
+		if loc != null and not loc.starts_locked:
+			state.unlocked_locations.append(String(loc.id))
+		if loc == null:
+			continue
+		for insp in loc.inspectables:
+			if insp != null:
+				state.get_inspectable(insp.id).unlocked = not insp.starts_hidden
+	for c in case_data.starting_cards:
+		_add_card_silent(c)
+	for c in deck:
+		_add_card_silent(c)
+	bus.case_started.emit(case_data)
+
+
+# =========================================================================
+#  Карты
+# =========================================================================
+
+func has_card(card_id: StringName) -> bool:
+	return state.hand.has(String(card_id))
+
+
+## Карты игрока (без пула действий).
+func get_hand() -> Array[CardData]:
+	var out: Array[CardData] = []
+	for id in state.hand:
+		var c := case_data.get_card(StringName(id))
+		if c != null:
+			out.append(c)
+	return out
+
+
+## Карты игрока определённых типов.
+func get_hand_of(types: Array) -> Array[CardData]:
+	var out: Array[CardData] = []
+	for c in get_hand():
+		if types.has(c.type):
+			out.append(c)
+	return out
+
+
+## Карты, доступные в мини-игре со слотами: действия + рука.
+func get_inspect_cards() -> Array[CardData]:
+	var out: Array[CardData] = []
+	out.append_array(case_data.action_cards)
+	for c in get_hand():
+		if c.type in [GameTypes.CardType.ITEM, GameTypes.CardType.KNOWLEDGE, GameTypes.CardType.EVIDENCE]:
+			out.append(c)
+	return out
+
+
+func get_charges(card_id: StringName) -> int:
+	return state.charges.get(String(card_id), -1)
+
+
+## Можно ли сейчас использовать карту (у предмета остались заряды).
+func is_card_usable(card: CardData) -> bool:
+	if card == null:
+		return false
+	if card.type == GameTypes.CardType.ACTION:
+		return true
+	return has_card(card.id) and get_charges(card.id) != 0
+
+
+func give_card(card: CardData) -> void:
+	if card == null or has_card(card.id):
+		return
+	_add_card_silent(card)
+	bus.card_gained.emit(card)
+	_check_reopen(card)
+	_check_unsilence(card)
+
+
+func remove_card(card_id: StringName) -> void:
+	var key := String(card_id)
+	if not state.hand.has(key):
+		return
+	state.hand.erase(key)
+	bus.card_removed.emit(case_data.get_card(card_id))
+
+
+func _add_card_silent(card: CardData) -> void:
+	if card == null or has_card(card.id):
+		return
+	state.hand.append(String(card.id))
+	if card.type == GameTypes.CardType.ITEM and card.charges >= 0:
+		state.charges[String(card.id)] = mode.scaled_charges(card.charges)
+
+
+func _spend_charge(card: CardData) -> void:
+	var key := String(card.id)
+	if not state.charges.has(key):
+		return
+	state.charges[key] = max(0, state.charges[key] - 1)
+	bus.card_charges_changed.emit(card, state.charges[key])
+
+
+# =========================================================================
+#  Флаги, тексты
+# =========================================================================
+
+func get_flag(flag: StringName) -> bool:
+	return state.flags.get(String(flag), false)
+
+
+func set_flag(flag: StringName, value: bool = true) -> void:
+	if get_flag(flag) == value:
+		return
+	state.flags[String(flag)] = value
+	bus.flag_changed.emit(flag, value)
+
+
+func show_text(text: String) -> void:
+	if text == "":
+		return
+	if _capturing:
+		_capture.append(text)
+	state.journal.append(text)
+	bus.text_shown.emit(text)
+
+
+# =========================================================================
+#  Локации
+# =========================================================================
+
+func is_location_available(loc_id: StringName) -> bool:
+	return state.unlocked_locations.has(String(loc_id))
+
+
+func unlock_location(loc_id: StringName) -> void:
+	if is_location_available(loc_id):
+		return
+	state.unlocked_locations.append(String(loc_id))
+	bus.location_unlocked.emit(loc_id)
+
+
+## Вызывать при входе в диораму. Выдаёт карту «Место» при первом визите.
+func visit_location(loc_id: StringName) -> void:
+	var key := String(loc_id)
+	if state.visited_locations.has(key):
+		return
+	state.visited_locations.append(key)
+	var loc := case_data.find_location(loc_id)
+	if loc != null and loc.place_card != null:
+		give_card(loc.place_card)
+	bus.location_visited.emit(loc_id)
+
+
+# =========================================================================
+#  Объекты со слотами
+# =========================================================================
+
+func is_inspectable_available(insp: InspectableData) -> bool:
+	if insp == null:
+		return false
+	return state.get_inspectable(insp.id).unlocked and ConditionData.all_met(insp.available_when, self)
+
+
+func unlock_inspectable(insp_id: StringName) -> void:
+	var s := state.get_inspectable(insp_id)
+	if s.unlocked:
+		return
+	s.unlocked = true
+	bus.inspectable_unlocked.emit(insp_id)
+
+
+func max_wrong_attempts(insp: InspectableData) -> int:
+	return insp.max_wrong_attempts if insp.max_wrong_attempts >= 0 else mode.wrong_attempts_per_object
+
+
+func attempts_left(insp: InspectableData) -> int:
+	return max(0, max_wrong_attempts(insp) - state.get_inspectable(insp.id).wrong_attempts)
+
+
+func is_inspectable_locked(insp: InspectableData) -> bool:
+	return state.get_inspectable(insp.id).locked
+
+
+## Сколько секретов объекта ещё не найдено (для счётчика в Нормальном).
+func secrets_left(insp: InspectableData) -> int:
+	var s := state.get_inspectable(insp.id)
+	var n := 0
+	for r in insp.secret_recipes():
+		if not s.completed.has(String(r.id)):
+			n += 1
+	return n
+
+
+## Главное действие мини-игры: игрок нажал «Применить».
+## slot_cards — по одной карте (или null) на каждый слот объекта.
+func try_inspect(insp: InspectableData, slot_cards: Array) -> InspectResult:
+	var res := InspectResult.new()
+	var s := state.get_inspectable(insp.id)
+	res.attempts_left = attempts_left(insp)
+
+	if s.locked:
+		res.outcome = InspectResult.Outcome.LOCKED
+		res.texts.append("Здесь больше нечего искать… пока.")
+		return _finish_inspect(insp, res)
+
+	# Проверка: карты подходят к слотам, хоть одна карта выложена.
+	var any := false
+	for i in slot_cards.size():
+		var c: CardData = slot_cards[i]
+		if c == null:
+			continue
+		any = true
+		if i >= insp.slots.size() or not insp.slots[i].accepts(c) or not is_card_usable(c):
+			res.outcome = InspectResult.Outcome.INVALID
+			res.texts.append("Эта карта сюда не подходит.")
+			return _finish_inspect(insp, res)
+	if not any:
+		res.outcome = InspectResult.Outcome.INVALID
+		res.texts.append("Положите карты в слоты.")
+		return _finish_inspect(insp, res)
+
+	var sig := RecipeResolver.signature(slot_cards)
+
+	# Идемпотентность: повтор уже сделанной комбинации ничего не тратит.
+	if s.tried.has(sig):
+		var prev_id: String = s.tried[sig]
+		res.outcome = InspectResult.Outcome.REPEAT
+		res.recipe = insp.find_recipe(StringName(prev_id)) if prev_id != "" else null
+		if prev_id != "" and s.recipe_texts.has(prev_id):
+			res.texts.assign(s.recipe_texts[prev_id])
+		else:
+			res.texts.append(insp.get_fallback(mode))
+		return _finish_inspect(insp, res)
+
+	var recipe := RecipeResolver.resolve(insp, slot_cards, self)
+
+	# Рецепт уже срабатывал другой комбинацией — тоже повтор.
+	if recipe != null and s.completed.has(String(recipe.id)):
+		s.tried[sig] = String(recipe.id)
+		res.outcome = InspectResult.Outcome.REPEAT
+		res.recipe = recipe
+		res.texts.assign(s.recipe_texts.get(String(recipe.id), []))
+		return _finish_inspect(insp, res)
+
+	if recipe == null or recipe.counts_as_wrong_attempt:
+		s.tried[sig] = ""
+		s.wrong_attempts += 1
+		res.outcome = InspectResult.Outcome.WRONG
+		if recipe != null:
+			res.texts.assign(_run_effects_capturing(recipe.effects))
+		if res.texts.is_empty():
+			res.texts.append(insp.get_fallback(mode))
+		if s.wrong_attempts >= max_wrong_attempts(insp):
+			s.locked = true
+			s.reopened = false
+			res.locked_now = true
+			bus.inspectable_locked.emit(insp.id)
+		res.attempts_left = attempts_left(insp)
+		return _finish_inspect(insp, res)
+
+	# Рецепт сработал.
+	s.tried[sig] = String(recipe.id)
+	s.completed.append(String(recipe.id))
+	s.reopened = false
+	var hand_before := state.hand.duplicate()
+	res.texts.assign(_run_effects_capturing(recipe.effects))
+	s.recipe_texts[String(recipe.id)] = res.texts.duplicate()
+	for id in state.hand:
+		if not hand_before.has(id):
+			res.gained.append(case_data.get_card(StringName(id)))
+	if recipe.consume_item_charges:
+		for c in slot_cards:
+			if c != null and c.type == GameTypes.CardType.ITEM:
+				_spend_charge(c)
+	res.recipe = recipe
+	res.outcome = InspectResult.Outcome.PARTIAL if recipe.partial else InspectResult.Outcome.SUCCESS
+	res.attempts_left = attempts_left(insp)
+	return _finish_inspect(insp, res)
+
+
+## Применить эффекты и вернуть тексты, которые они показали.
+func _run_effects_capturing(effects: Array) -> Array:
+	_capture.clear()
+	_capturing = true
+	EffectData.apply_all(effects, self)
+	_capturing = false
+	var out := _capture.duplicate()
+	_capture.clear()
+	return out
+
+
+func _finish_inspect(insp: InspectableData, res: InspectResult) -> InspectResult:
+	bus.inspect_resolved.emit(insp, res)
+	return res
+
+
+## Повторное открытие: закрытый объект снова доступен, когда у игрока
+## появилась карта, подходящая к его непройденному рецепту (раздел 5).
+func _check_reopen(new_card: CardData) -> void:
+	for loc in case_data.locations:
+		if loc == null:
+			continue
+		for insp in loc.inspectables:
+			if insp == null:
+				continue
+			var s := state.get_inspectable(insp.id)
+			if not s.locked:
+				continue
+			for r in insp.secret_recipes():
+				if not s.completed.has(String(r.id)) and r.uses_card(new_card):
+					s.locked = false
+					s.wrong_attempts = 0
+					s.reopened = true
+					bus.inspectable_reopened.emit(insp.id)
+					break
+
+
+# =========================================================================
+#  Подозреваемые
+# =========================================================================
+
+func max_tension(suspect: SuspectData) -> int:
+	return suspect.max_tension if suspect.max_tension > 0 else mode.max_tension
+
+
+## Карта в руке подозреваемого «на столе» (видна в этой партии):
+## не скрытая или добавленная эффектом.
+func is_suspect_card_present(suspect: SuspectData, card: SuspectCardData) -> bool:
+	if not card.starts_hidden:
+		return true
+	return state.get_suspect(suspect.id).added.has(String(card.id))
+
+
+func add_suspect_card(suspect_id: StringName, card_id: StringName) -> void:
+	var s := state.get_suspect(suspect_id)
+	if s.added.has(String(card_id)):
+		return
+	s.added.append(String(card_id))
+	bus.suspect_card_added.emit(suspect_id, card_id)
+
+
+func meet_suspect(suspect: SuspectData) -> void:
+	var s := state.get_suspect(suspect.id)
+	if s.met:
+		return
+	s.met = true
+	if suspect.person_card != null:
+		give_card(suspect.person_card)
+	bus.suspect_met.emit(suspect.id)
+
+
+## Произнести реплику персонажа на повод trigger. Возвращает текст или "".
+func say(suspect: SuspectData, trigger: StringName, card_id: StringName = &"") -> String:
+	if suspect == null or suspect.dialogue == null:
+		return ""
+	var line := suspect.dialogue.pick(trigger, self, card_id, suspect.id)
+	if line == null:
+		return ""
+	if line.once:
+		state.said_lines.append("%s:%d" % [suspect.id, suspect.dialogue.lines.find(line)])
+	EffectData.apply_all(line.effects, self)
+	bus.line_spoken.emit(suspect.id, line.text)
+	return line.text
+
+
+func _check_unsilence(new_card: CardData) -> void:
+	if new_card.type != GameTypes.CardType.EVIDENCE:
+		return
+	for sus in case_data.suspects:
+		if sus == null:
+			continue
+		var s := state.get_suspect(sus.id)
+		if not s.silent:
+			continue
+		var wake := false
+		match mode.silence_rule:
+			GameTypes.SilenceRule.UNTIL_ANY_NEW_EVIDENCE:
+				wake = true
+			GameTypes.SilenceRule.UNTIL_NEW_EVIDENCE_BY_TAGS:
+				wake = new_card.shares_tag_with(sus.all_tags())
+		if wake:
+			s.silent = false
+			s.tension = 0
+			bus.suspect_talks_again.emit(sus.id)
+
+
+func start_interrogation(suspect: SuspectData) -> InterrogationSession:
+	return InterrogationSession.new(self, suspect)
+
+
+# =========================================================================
+#  Финал
+# =========================================================================
+
+func accusation_attempts_left() -> int:
+	if state.case_outcome != "":
+		return 0
+	var total := mode.accusation_attempts if mode.accusation_fail_rule == GameTypes.AccusationFailRule.RETRY_WITH_LOSSES else 1
+	return max(0, total - state.accusation_attempts_used)
+
+
+func start_accusation(accused: SuspectData) -> AccusationSession:
+	return AccusationSession.new(self, accused)

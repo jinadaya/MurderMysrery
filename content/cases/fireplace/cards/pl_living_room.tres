@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="1_um2wj"]
+
+[resource]
+script = ExtResource("1_um2wj")
+id = &"pl_living_room"
+title = "Гостиная у камина"
+description = "Здесь нашли тело."
+type = 7
+tags = Array[StringName]([&"гостиная", &"камин"])

@@ -1,0 +1,78 @@
+extends Node
+## GameState — автозагрузка. Хранит текущее дело (CaseRuntime) и выбранный
+## режим, умеет начинать дело, сохранять и загружать.
+##
+## Интерфейс обращается к логике так:
+##     GameState.runtime.try_inspect(inspectable, cards)
+##     GameState.runtime.get_hand()
+## и слушает EventBus.
+
+const SAVE_PATH := "user://save_slot_1.json"
+
+const MODE_PRESETS := {
+	&"normal": "res://content/modes/normal.tres",
+	&"sherlock": "res://content/modes/sherlock.tres",
+}
+
+var runtime: CaseRuntime
+## Выбранный режим (до начала дела).
+var mode: ModeSettings
+## Текущее дело (до начала дела — для подготовки колоды).
+var case_data: CaseData
+## Текущая локация (для экрана диорамы и допросов).
+var current_location: LocationData
+
+
+func _ready() -> void:
+	mode = load(MODE_PRESETS[&"normal"])
+
+
+func has_case() -> bool:
+	return runtime != null
+
+
+func select_mode(mode_id: StringName) -> void:
+	mode = load(MODE_PRESETS[mode_id])
+
+
+func select_case(p_case: CaseData) -> void:
+	case_data = p_case
+
+
+## Начать дело с выбранной колодой.
+func start_case(deck: Array[CardData]) -> void:
+	runtime = CaseRuntime.new(case_data, mode, EventBus)
+	runtime.start_new(deck)
+
+
+func save_game(path: String = SAVE_PATH) -> bool:
+	if runtime == null:
+		return false
+	var data := {
+		"case_path": case_data.resource_path,
+		"mode_path": mode.resource_path,
+		"state": runtime.state.to_dict(),
+	}
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f == null:
+		push_error("Не удалось сохранить: %s" % FileAccess.get_open_error())
+		return false
+	f.store_string(JSON.stringify(data, "\t"))
+	return true
+
+
+func has_save(path: String = SAVE_PATH) -> bool:
+	return FileAccess.file_exists(path)
+
+
+func load_game(path: String = SAVE_PATH) -> bool:
+	if not FileAccess.file_exists(path):
+		return false
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return false
+	case_data = load(parsed["case_path"])
+	mode = load(parsed["mode_path"])
+	runtime = CaseRuntime.new(case_data, mode, EventBus, CaseState.from_dict(parsed["state"]))
+	EventBus.case_loaded.emit(case_data)
+	return true

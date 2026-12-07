@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="1_g8vau"]
+
+[resource]
+script = ExtResource("1_g8vau")
+id = &"pl_kitchen"
+title = "Кухня"
+description = "Царство повара."
+type = 7
+tags = Array[StringName]([&"кухня"])

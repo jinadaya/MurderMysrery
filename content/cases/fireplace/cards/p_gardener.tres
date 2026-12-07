@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="1_ohxpl"]
+
+[resource]
+script = ExtResource("1_ohxpl")
+id = &"p_gardener"
+title = "Садовник"
+description = "Старый Том, садовник."
+type = 6
+tags = Array[StringName]([&"садовник", &"сад"])
