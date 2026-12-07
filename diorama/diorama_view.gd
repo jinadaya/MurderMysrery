@@ -33,7 +33,7 @@ signal back_pressed
 
 var room: DioramaRoom
 var location: LocationData
-var _hovered: Interactable3D
+var _hovered: Pickable3D
 ## Пока открыт крупный план объекта — диорама не реагирует на клики и Q/E.
 var input_locked := false
 
@@ -97,6 +97,14 @@ func focus_inspectable(insp: InspectableData) -> void:
 		_rig.focus_on(node.global_position, room.focus_zoom)
 
 
+func focus_character(suspect: SuspectData) -> void:
+	if room == null:
+		return
+	var node := room.find_character(suspect.id)
+	if node != null:
+		_rig.focus_on(node.global_position + Vector3(0, 1.0, 0), room.focus_zoom)
+
+
 func reset_focus() -> void:
 	_rig.reset_focus()
 
@@ -127,8 +135,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			hit.activate()
 
 
-## Луч из камеры в точку экрана -> Interactable3D или null.
-func _pick(screen_pos: Vector2) -> Interactable3D:
+## Луч из камеры в точку экрана -> Pickable3D или null.
+func _pick(screen_pos: Vector2) -> Pickable3D:
 	if room == null or _rig.is_rotating():
 		return null
 	# Экранные координаты -> координаты маленького SubViewport.
@@ -139,7 +147,7 @@ func _pick(screen_pos: Vector2) -> Interactable3D:
 	var cam := _rig.camera
 	var from := cam.project_ray_origin(vp_pos)
 	var to := from + cam.project_ray_normal(vp_pos) * 200.0
-	var q := PhysicsRayQueryParameters3D.create(from, to, Interactable3D.PICK_LAYER)
+	var q := PhysicsRayQueryParameters3D.create(from, to, Pickable3D.PICK_LAYER)
 	q.collide_with_areas = true
 	q.collide_with_bodies = false
 	var space := cam.get_world_3d().direct_space_state
@@ -151,13 +159,13 @@ func _pick(screen_pos: Vector2) -> Interactable3D:
 		if hit.is_empty():
 			return null
 		var col = hit.collider
-		if col is Interactable3D and col.is_pickable():
+		if col is Pickable3D and col.is_pickable():
 			return col
 		exclude.append(hit.rid)
 	return null
 
 
-func _set_hovered(node: Interactable3D) -> void:
+func _set_hovered(node: Pickable3D) -> void:
 	if node == _hovered:
 		return
 	if _hovered != null and is_instance_valid(_hovered):
@@ -166,7 +174,8 @@ func _set_hovered(node: Interactable3D) -> void:
 	if node != null:
 		node.set_hovered(true)
 		_hover_label.text = node.get_title()
-		EventBus.interactable_hovered.emit(node.inspectable)
+		if node is Interactable3D:
+			EventBus.interactable_hovered.emit(node.inspectable)
 	else:
 		_hover_label.text = ""
 		EventBus.interactable_hovered.emit(null)

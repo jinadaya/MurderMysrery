@@ -24,6 +24,8 @@ var inspectables: Dictionary = {}
 var suspects: Dictionary = {}
 ## Сказанные once-реплики ("suspect_id:index").
 var said_lines: Array[String] = []
+## Уже показанные подсказки обучения (id).
+var shown_hints: Array[String] = []
 ## Журнал (тексты результатов) — для карты-журнала и отладки.
 var journal: Array[String] = []
 var accusation_attempts_used: int = 0
@@ -124,7 +126,7 @@ func to_dict() -> Dictionary:
 		"hand": hand, "charges": charges, "flags": flags,
 		"unlocked_locations": unlocked_locations, "visited_locations": visited_locations,
 		"inspectables": insp, "suspects": sus,
-		"said_lines": said_lines, "journal": journal,
+		"said_lines": said_lines, "journal": journal, "shown_hints": shown_hints,
 		"accusation_attempts_used": accusation_attempts_used,
 		"case_outcome": case_outcome,
 	}
@@ -148,6 +150,7 @@ static func from_dict(d: Dictionary) -> CaseState:
 	for k in sus:
 		s.suspects[k] = SuspectState.from_dict(sus[k])
 	s.said_lines.assign(d.get("said_lines", []))
+	s.shown_hints.assign(d.get("shown_hints", []))
 	s.journal.assign(d.get("journal", []))
 	s.accusation_attempts_used = int(d.get("accusation_attempts_used", 0))
 	s.case_outcome = d.get("case_outcome", "")

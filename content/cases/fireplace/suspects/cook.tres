@@ -129,6 +129,7 @@ script = ExtResource("19_mo4cg")
 id = &"cook"
 display_name = "Повар Гровс"
 description = "Нервный, всё время вытирает руки о фартук."
+placeholder_color = Color(0.88, 0.88, 0.82, 1)
 person_card = ExtResource("15_d8yrp")
 hand = Array[ExtResource("5_bbubq")]([SubResource("Resource_62p53"), SubResource("Resource_xylci"), SubResource("Resource_qhbk0"), SubResource("Resource_efkc3")])
 dialogue = SubResource("Resource_5otbc")

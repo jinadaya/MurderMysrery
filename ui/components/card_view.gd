@@ -10,6 +10,9 @@ extends PanelContainer
 signal pressed(card: CardData)
 
 const SIZE := Vector2(132, 180)
+## Показывать теги на лицевой стороне. По умолчанию выключено: теги видны
+## во всплывающей подсказке, а на карте не отвлекают.
+static var show_tags := false
 
 var card: CardData
 var face_down := false
@@ -101,11 +104,12 @@ func _refresh() -> void:
 	for t in card.tags:
 		tags.append("#" + String(t))
 	_tags.text = " ".join(tags)
+	_tags.visible = show_tags
 	_footer.text = footer
 	_art.texture = card.art
 	_art.visible = card.art != null
 	modulate = Color(1, 1, 1, 0.4) if disabled else Color.WHITE
-	tooltip_text = card.description
+	tooltip_text = card.description + ("\nТемы: " + ", ".join(Array(card.tags).map(func(t): return String(t))) if not card.tags.is_empty() else "")
 
 
 func _gui_input(event: InputEvent) -> void:

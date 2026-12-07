@@ -6,8 +6,12 @@ extends Resource
 @export var id: StringName
 @export var display_name: String = ""
 @export_multiline var description: String = ""
-## 2D-спрайт за столом. Пусто — заглушка.
+## Портрет за столом допроса. Пусто — берётся sprite или заглушка.
 @export var portrait: Texture2D
+## 2D-спрайт персонажа в диораме (во весь рост). Пусто — заглушка-силуэт.
+@export var sprite: Texture2D
+## Цвет заглушки-силуэта, пока нет спрайта.
+@export var placeholder_color: Color = Color(0.45, 0.45, 0.55)
 ## Карта «Персона», выдаётся при знакомстве (первом допросе).
 @export var person_card: CardData
 

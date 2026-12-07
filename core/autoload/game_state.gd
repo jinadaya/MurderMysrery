@@ -9,6 +9,9 @@ extends Node
 
 const SAVE_PATH := "user://save_slot_1.json"
 
+## Папка с делами: каждое дело — подпапка с файлом case.tres.
+const CASES_DIR := "res://content/cases/"
+
 const MODE_PRESETS := {
 	&"normal": "res://content/modes/normal.tres",
 	&"sherlock": "res://content/modes/sherlock.tres",
@@ -25,6 +28,23 @@ var current_location: LocationData
 
 func _ready() -> void:
 	mode = load(MODE_PRESETS[&"normal"])
+
+
+## Все дела из CASES_DIR: сначала обучающие, потом по названию.
+## Новое дело появится в меню само — достаточно положить его папку.
+func list_cases() -> Array[CaseData]:
+	var out: Array[CaseData] = []
+	for d in DirAccess.get_directories_at(CASES_DIR):
+		var path := CASES_DIR.path_join(d).path_join("case.tres")
+		if ResourceLoader.exists(path):
+			var c := load(path) as CaseData
+			if c != null:
+				out.append(c)
+	out.sort_custom(func(a, b):
+		if a.is_tutorial != b.is_tutorial:
+			return a.is_tutorial
+		return a.title < b.title)
+	return out
 
 
 func has_case() -> bool:

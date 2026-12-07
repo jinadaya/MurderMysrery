@@ -2,6 +2,7 @@ extends Control
 ## Главное меню: выбор режима, новое дело, продолжить.
 
 var _mode_desc: Label
+var _case_label: Label
 
 
 func enter(_params: Dictionary) -> void:
@@ -13,9 +14,21 @@ func enter(_params: Dictionary) -> void:
 	var title := UI.label("Детективные карты", 48)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(title)
-	var case_l := UI.label("Дело: «%s»" % GameState.case_data.title, 22)
-	case_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(case_l)
+	# Выбор дела: все папки content/cases/*/case.tres, обучение первым.
+	var cases := UI.hbox(12)
+	cases.alignment = BoxContainer.ALIGNMENT_CENTER
+	var cgroup := ButtonGroup.new()
+	for case_res in GameState.list_cases():
+		var cb := UI.button(("🎓 " if case_res.is_tutorial else "") + case_res.title, func(): _pick_case(case_res), 260)
+		cb.toggle_mode = true
+		cb.button_group = cgroup
+		cb.button_pressed = GameState.case_data != null and GameState.case_data.resource_path == case_res.resource_path
+		cases.add_child(cb)
+	v.add_child(cases)
+	_case_label = UI.label("", 16, true)
+	_case_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(_case_label)
+	_pick_case(GameState.case_data)
 
 	var modes := UI.hbox(12)
 	modes.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -40,6 +53,11 @@ func enter(_params: Dictionary) -> void:
 	cont.disabled = not GameState.has_save()
 	row.add_child(cont)
 	v.add_child(row)
+
+
+func _pick_case(c: CaseData) -> void:
+	GameState.select_case(c)
+	_case_label.text = "Обучающее дело: подсказки проведут через все механики." if c.is_tutorial else ""
 
 
 func _pick_mode(id: StringName) -> void:

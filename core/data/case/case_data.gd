@@ -27,10 +27,22 @@ extends Resource
 @export var starting_flags: Array[StringName] = []
 
 @export_group("Финал")
-## Кто убийца.
+## Кто убийца. Пусто = убийцы нет (несчастный случай, самоубийство):
+## тогда верный финал — закрыть дело без обвиняемого и переспорить судью.
 @export var culprit: SuspectData
+## Судья — соперник, если игрок закрывает дело без обвиняемого. Его
+## refutations — возражения суда, composure — насколько его легко убедить,
+## dialogue — реплики (поводы accused / confess / acquitted).
+## Пусто — судья по умолчанию.
+@export var judge: SuspectData
 ## Верные карты для каждого звена.
 @export var solution: Array[ChainLinkAnswer] = []
+
+@export_group("Обучение")
+## Отметка «это обучающее дело» (меню показывает его первым).
+@export var is_tutorial: bool = false
+## Подсказки, всплывающие по ходу дела (см. HintData).
+@export var hints: Array[HintData] = []
 
 ## Кэш id -> CardData. Строится лениво в get_card().
 var _card_index: Dictionary = {}

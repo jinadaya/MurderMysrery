@@ -43,6 +43,8 @@ signal contradiction_found(suspect_id: StringName, card: CardData)
 ## Реплика персонажа (DialogueLine) прозвучала.
 signal line_spoken(speaker_id: StringName, text: String)
 signal accusation_finished(result: Dictionary)
+## Подсказка обучения (HintData) должна появиться на экране.
+signal hint_shown(hint: HintData)
 
 # --- Дело ----------------------------------------------------------------
 signal case_started(case_data: CaseData)
@@ -53,6 +55,8 @@ signal case_loaded(case_data: CaseData)
 signal interactable_hovered(inspectable: InspectableData)
 ## Игрок выбрал объект диорамы — интерфейс откроет поле слотов.
 signal interactable_activated(inspectable: InspectableData)
+## Игрок кликнул по персонажу в диораме — начать разговор.
+signal character_activated(suspect: SuspectData)
 ## Диорама повернулась: шаг 0..3 (по 90°).
 signal diorama_rotated(step: int)
 ## Попросить главную сцену показать экран: &"menu", &"deck", &"map",

@@ -12,6 +12,10 @@ extends RefCounted
 ##     если a.pending_refutation != null:
 ##         a.counter(card) / a.concede() -> StepResult
 ##   пока a.is_finished() == false
+##
+## Закрыть дело без обвиняемого: runtime.start_judge_hearing() — та же дуэль,
+## но спорим с судьёй и без звена «Убийца». Верно, только если в деле нет
+## убийцы (CaseData.culprit пуст: несчастный случай, самоубийство…).
 
 const LINK_ORDER: Array[GameTypes.ChainLink] = [
 	GameTypes.ChainLink.MOTIVE,
@@ -33,7 +37,12 @@ class StepResult:
 	var line: String = ""
 
 var runtime: CaseRuntime
+## Обвиняемый или судья (если no_accused).
 var accused: SuspectData
+## Дело закрывается без обвиняемого — спор с судьёй.
+var no_accused := false
+## Звенья этой дуэли по порядку (без «Убийцы», если no_accused).
+var links: Array[GameTypes.ChainLink] = []
 var conviction: int
 var composure: int
 var status: Status = Status.IN_PROGRESS
@@ -47,15 +56,20 @@ var _used_refutations: Array[RefutationData] = []
 var _refutations: Array[RefutationData] = []
 
 
-func _init(p_runtime: CaseRuntime, p_accused: SuspectData) -> void:
+func _init(p_runtime: CaseRuntime, p_accused: SuspectData, p_no_accused := false) -> void:
 	runtime = p_runtime
 	accused = p_accused
+	no_accused = p_no_accused
+	for l in LINK_ORDER:
+		if not (no_accused and l == GameTypes.ChainLink.KILLER):
+			links.append(l)
 	conviction = runtime.mode.player_conviction
 	composure = accused.composure if accused.composure > 0 else runtime.mode.default_composure
 	_refutations = accused.refutations.duplicate()
 	# Правило «невиновный защищается легко»: если автор дела не дал
 	# невиновному непробиваемого алиби — добавляем его автоматически.
-	if not is_accused_culprit():
+	# Для судьи то же самое, если на самом деле убийца есть.
+	if not is_correct_target():
 		var has_unbeatable := false
 		for r in _refutations:
 			if r != null and r.unbeatable:
@@ -63,14 +77,27 @@ func _init(p_runtime: CaseRuntime, p_accused: SuspectData) -> void:
 		if not has_unbeatable:
 			var alibi := RefutationData.new()
 			alibi.id = &"auto_alibi"
-			alibi.link = GameTypes.ChainLink.KILLER
 			alibi.unbeatable = true
-			alibi.text = "Я этого не делал(а), и вы ничем этого не докажете."
-			_refutations.append(alibi)
+			if no_accused:
+				alibi.link = links[0]
+				alibi.text = "Это было убийство. Назовите убийцу — или не отнимайте время у суда."
+				_refutations.insert(0, alibi)
+			else:
+				alibi.link = GameTypes.ChainLink.KILLER
+				alibi.text = "Я этого не делал(а), и вы ничем этого не докажете."
+				_refutations.append(alibi)
 
 
 func is_accused_culprit() -> bool:
-	return runtime.case_data.culprit != null and runtime.case_data.culprit.id == accused.id
+	return not no_accused and runtime.case_data.culprit != null and runtime.case_data.culprit.id == accused.id
+
+
+## Верно ли выбран «противник»: настоящий убийца, или судья, когда
+## убийцы в деле нет.
+func is_correct_target() -> bool:
+	if no_accused:
+		return runtime.case_data.culprit == null
+	return is_accused_culprit()
 
 
 func begin() -> String:
@@ -83,7 +110,7 @@ func is_finished() -> bool:
 
 
 func current_link() -> int:
-	return LINK_ORDER[_link_index] if _link_index < LINK_ORDER.size() else -1
+	return links[_link_index] if _link_index < links.size() else -1
 
 
 ## Опровержения, которые увидит игрок (если режим показывает подсказки).
@@ -91,7 +118,8 @@ func visible_refutations() -> Array[RefutationData]:
 	var out: Array[RefutationData] = []
 	if runtime.mode.show_refutation_hints:
 		for r in _refutations:
-			if r != null:
+			# Автоматическое алиби не показываем: оно выдало бы ответ.
+			if r != null and r.id != &"auto_alibi":
 				out.append(r)
 	return out
 
@@ -181,8 +209,8 @@ func concede() -> StepResult:
 
 
 func _damage_for(link: int) -> int:
-	var idx := LINK_ORDER.find(link)
-	var prev: CardData = placed.get(LINK_ORDER[idx - 1]) if idx > 0 else null
+	var idx := links.find(link)
+	var prev: CardData = placed.get(links[idx - 1]) if idx > 0 else null
 	return DuelRules.link_damage(prev, placed.get(link), runtime.mode.coherence_bonus)
 
 
@@ -201,7 +229,7 @@ func _advance() -> void:
 		_finish(Status.FAILED)
 		return
 	_link_index += 1
-	if _link_index >= LINK_ORDER.size():
+	if _link_index >= links.size():
 		# Все звенья выложены, но обвиняемый держится.
 		_finish(Status.FAILED)
 
@@ -225,10 +253,11 @@ func _finish(s: Status) -> void:
 	var won := s == Status.CONFESSION
 	var result := {
 		"won": won,
-		"accused": accused.id,
-		"correct_culprit": is_accused_culprit(),
+		"accused": &"" if no_accused else accused.id,
+		"no_accused": no_accused,
+		"correct_culprit": is_correct_target(),
 		"correct_links": correct_links(),
-		"total_links": LINK_ORDER.size(),
+		"total_links": links.size(),
 		"case_closed": false,
 		"line": "",
 	}

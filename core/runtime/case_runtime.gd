@@ -88,6 +88,17 @@ func get_inspect_cards() -> Array[CardData]:
 	return out
 
 
+## Колода для конкретного слота мини-игры: слот «Действие» показывает
+## только действия, «Инструмент» — предметы, «Знание» — знания,
+## «Любая карта» — всё, что можно выложить на объект.
+func get_cards_for_slot(slot: SlotDefinition) -> Array[CardData]:
+	var out: Array[CardData] = []
+	for c in get_inspect_cards():
+		if slot.accepts(c):
+			out.append(c)
+	return out
+
+
 func get_charges(card_id: StringName) -> int:
 	return state.charges.get(String(card_id), -1)
 
@@ -158,6 +169,29 @@ func show_text(text: String) -> void:
 	bus.text_shown.emit(text)
 
 
+## Повод для подсказки обучения. Показывает первую подходящую
+## непоказанную подсказку дела (HintData) и возвращает её (или null).
+## trigger вида "inspect_opened:fireplace" подходит и подсказкам с
+## поводом "inspect_opened".
+func trigger_hint(trigger: StringName) -> HintData:
+	var full := String(trigger)
+	var base := full.get_slice(":", 0)
+	for h in case_data.hints:
+		if h == null or state.shown_hints.has(String(h.id)):
+			continue
+		var t := String(h.trigger)
+		if t != full and t != base:
+			continue
+		if mode.vague_hints and not h.show_in_vague_modes:
+			continue
+		if not ConditionData.all_met(h.conditions, self):
+			continue
+		state.shown_hints.append(String(h.id))
+		bus.hint_shown.emit(h)
+		return h
+	return null
+
+
 # =========================================================================
 #  Локации
 # =========================================================================
@@ -179,10 +213,10 @@ func visit_location(loc_id: StringName) -> void:
 	if state.visited_locations.has(key):
 		return
 	state.visited_locations.append(key)
+	bus.location_visited.emit(loc_id)
 	var loc := case_data.find_location(loc_id)
 	if loc != null and loc.place_card != null:
 		give_card(loc.place_card)
-	bus.location_visited.emit(loc_id)
 
 
 # =========================================================================
@@ -435,3 +469,20 @@ func accusation_attempts_left() -> int:
 
 func start_accusation(accused: SuspectData) -> AccusationSession:
 	return AccusationSession.new(self, accused)
+
+
+## Закрыть дело без обвиняемого: спор с судьёй (CaseData.judge или
+## судья по умолчанию).
+func start_judge_hearing() -> AccusationSession:
+	return AccusationSession.new(self, get_judge(), true)
+
+
+func get_judge() -> SuspectData:
+	if case_data.judge != null:
+		return case_data.judge
+	var j := SuspectData.new()
+	j.id = &"judge"
+	j.display_name = "Судья"
+	# У суда 4 звена (без «Убийцы»), поэтому убедить его чуть проще.
+	j.composure = 3
+	return j

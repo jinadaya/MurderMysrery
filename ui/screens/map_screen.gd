@@ -1,5 +1,6 @@
 extends Control
-## Карта местности (уровень 1): локации, допросы, журнал, обвинение.
+## Карта местности (уровень 1): локации, журнал, обвинение.
+## Разговоры с персонажами начинаются только в диорамах (клик по спрайту).
 ## Позиции локаций — LocationData.map_position (0..1 от размера карты).
 
 var _map: Control
@@ -44,7 +45,7 @@ func enter(_params: Dictionary) -> void:
 	_map.resized.connect(_layout_markers)
 
 	var bottom := UI.hbox()
-	bottom.add_child(UI.button("⚖ Обвинить…", _toggle_accuse, 200))
+	bottom.add_child(UI.button("⚖ Закрыть дело…", _toggle_accuse, 220))
 	_accuse_box = UI.hbox()
 	_accuse_box.visible = false
 	bottom.add_child(_accuse_box)
@@ -53,7 +54,8 @@ func enter(_params: Dictionary) -> void:
 		if rt.state.get_suspect(s.id).met:
 			_accuse_box.add_child(UI.button(s.display_name, func(): _accuse(s), 160))
 	if _accuse_box.get_child_count() == 0:
-		_accuse_box.add_child(UI.label("Сначала познакомьтесь с подозреваемыми.", 14))
+		_accuse_box.add_child(UI.label("Обвинить можно тех, с кем вы говорили.", 14))
+	_accuse_box.add_child(UI.button("Без обвиняемого — к судье", _judge, 280))
 	if rt.accusation_attempts_left() <= 0:
 		bottom.get_child(0).disabled = true
 
@@ -93,9 +95,6 @@ func _build_markers() -> void:
 		box.set_meta("location", loc)
 		var b := UI.button("📍 " + loc.title, func(): EventBus.screen_requested.emit(&"diorama", {"location": loc}))
 		box.add_child(b)
-		for s in loc.suspects:
-			var sb := UI.button("💬 " + s.display_name, func(): EventBus.screen_requested.emit(&"interrogation", {"suspect": s}))
-			box.add_child(sb)
 		_map.add_child(box)
 	_layout_markers.call_deferred()
 
@@ -113,3 +112,7 @@ func _toggle_accuse() -> void:
 
 func _accuse(s: SuspectData) -> void:
 	EventBus.screen_requested.emit(&"accusation", {"suspect": s})
+
+
+func _judge() -> void:
+	EventBus.screen_requested.emit(&"accusation", {"judge": true})

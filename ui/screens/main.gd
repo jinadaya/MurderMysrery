@@ -14,8 +14,8 @@ const SCREENS := {
 	&"accusation": preload("res://ui/screens/table_screen.gd"),
 }
 
-## Дело по умолчанию (пока одно).
-@export var default_case: CaseData = preload("res://content/cases/fireplace/case.tres")
+## Дело, выбранное в меню по умолчанию. Пусто — первое из GameState.list_cases().
+@export var default_case: CaseData
 
 var _current: Control
 
@@ -29,7 +29,11 @@ func _ready() -> void:
 	bg.color = Color(0.08, 0.07, 0.1)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(UI.full_rect(bg))
+	if default_case == null:
+		var cases := GameState.list_cases()
+		default_case = cases[0] if not cases.is_empty() else null
 	GameState.select_case(default_case)
+	add_child(HintOverlay.new())
 	EventBus.screen_requested.connect(show_screen)
 	show_screen(&"menu", {})
 
@@ -40,6 +44,7 @@ func show_screen(screen: StringName, params: Dictionary = {}) -> void:
 		return
 	if _current != null:
 		_current.queue_free()
+		remove_child(_current)
 	var s: Control = SCREENS[screen].new()
 	s.name = String(screen).capitalize()
 	s.mouse_filter = Control.MOUSE_FILTER_IGNORE
