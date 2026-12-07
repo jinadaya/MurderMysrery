@@ -92,7 +92,7 @@ func _collect(r: Dictionary, c: CaseData) -> void:
 	# Что в деле есть, но получить нельзя.
 	var unreachable: PackedStringArray = []
 	for card in c.all_cards():
-		if card.type in [GameTypes.CardType.EVIDENCE, GameTypes.CardType.TESTIMONY, GameTypes.CardType.CONTRADICTION, GameTypes.CardType.DEDUCTION] \
+		if card.type in [GameTypes.CardType.EVIDENCE, GameTypes.CardType.TESTIMONY, GameTypes.CardType.CONTRADICTION, GameTypes.CardType.DEDUCTION, GameTypes.CardType.TAROT] \
 				and not obtained.has(String(card.id)):
 			unreachable.append("%s (%s)" % [card.title, card.id])
 	if not unreachable.is_empty():
@@ -106,6 +106,11 @@ func _collect(r: Dictionary, c: CaseData) -> void:
 				hidden_answers.append("%s/%s" % [s.id, sc.id])
 	if not hidden_answers.is_empty():
 		notes.append("Эти ответы на допросах так и не прозвучали: " + ", ".join(hidden_answers))
+	# Нити Таро: робот проходит дело с ПУСТОЙ кампанией, как новичок.
+	var threads := c.campaign_thread_cards()
+	if not threads.is_empty():
+		var got := threads.filter(func(x): return obtained.has(String(x.id)))
+		notes.append("Нити Таро: найдено %d из %d (дело проверено без кампании)." % [got.size(), threads.size()])
 
 
 # ------------------------------------------------------------------ прогон

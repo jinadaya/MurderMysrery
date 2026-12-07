@@ -62,6 +62,38 @@ func _make_cards() -> void:
 	card("pl_living_room", "Гостиная у камина", CT.PLACE, "Здесь нашли тело.", ["гостиная", "камин"])
 	card("pl_shed", "Сарай", CT.PLACE, "Инструменты и старые ботинки.", ["сарай", "сад"])
 	card("pl_kitchen", "Кухня", CT.PLACE, "Царство повара.", ["кухня"])
+	# Нити Таро (сквозной сюжет, docs/campaign.md). Для раскрытия дела не
+	# нужны: их можно пропустить, и дело всё равно решается.
+	thread_card("tarot_tower", "Карта Таро в золе", CT.TAROT,
+		"Обгоревшая карта Таро: **Башня**, в которую бьёт молния. На обороте выведено: «Ход за вами, детектив». Кто-то оставил её здесь нарочно.",
+		["таро"], &"tower")
+	thread_card("ev_taro_bookmark", "Закладка с буквой «Т.»", CT.EVIDENCE,
+		"В книге о займах — закладка-список должников хозяина. Против фамилии **повара** приписано чужой рукой: «созрел. — Т.»",
+		["таро", "долги"], &"ledger")
+
+
+## Карта — нить кампании (CardData.campaign_thread).
+func thread_card(id: String, title: String, type: CT, desc: String, tags: Array, thread: StringName) -> CardData:
+	var c := CardData.new()
+	c.id = StringName(id)
+	c.title = title
+	c.type = type
+	c.description = desc
+	for t in tags:
+		c.tags.append(StringName(t))
+	c.campaign_thread = thread
+	cards[id] = _save(c, case_root + "cards/%s.tres" % id)
+	return cards[id]
+
+
+func taro_hint(id: String, arcana: String, text: String, needs_card := "") -> TaroHintData:
+	var h := TaroHintData.new()
+	h.id = StringName(id)
+	h.arcana = arcana
+	h.text = text
+	if needs_card != "":
+		h.conditions.append(has_card(needs_card))
+	return h
 
 
 # ------------------------------------------------------------ inspectables
@@ -80,6 +112,9 @@ func _make_inspectables() -> Dictionary:
 			recipe("search_shovel", ["act_search", "item_shovel"],
 				[give("ev_ash_knife"), add_question("cook", "q_knife"),
 				say("Вы ворошите золу — и лопатка цепляет **кухонный нож**! О нём стоит спросить повара.")]),
+			# Нить Таро: необязательная находка для внимательных.
+			recipe("examine_magnifier", ["act_examine", "item_magnifier"],
+				[give("tarot_tower"), say("С лупой в золе видно край картона: обгоревшая **карта Таро**. Её оставили здесь нарочно.")]),
 		],
 		"Ничего нового. Может, золу стоит разворошить чем-то?")
 	d.body = inspectable("body", "Тело хозяина",
@@ -106,6 +141,9 @@ func _make_inspectables() -> Dictionary:
 				_unlock("secret_safe"), _flag("found_safe")]),
 			recipe("search_empty", ["act_search", M.EMPTY],
 				[say("Пыльно. Книги о долгах и займах стоят криво.")], true),
+			# Карта Таро как ключ: на обороте Башни — номер полки.
+			recipe("examine_tarot", ["act_examine", "tarot_tower"],
+				[give("ev_taro_bookmark"), say("На обороте Башни — карандашом «III-7». Третья полка, седьмая книга: внутри **закладка** со списком должников.")]),
 		])
 	d.secret_safe = inspectable("secret_safe", "Тайник",
 		"Маленький сейф за книгами. Замок простой, но крепкий.",
@@ -367,6 +405,13 @@ func _make_case(locs: Dictionary, sus: Dictionary) -> void:
 	c.judge = sus.judge
 	c.is_tutorial = true
 	c.hints.assign(_make_hints())
+	# Подсказки Таро: загадки вместо прямых советов Ватсона.
+	c.taro_hints.assign([
+		taro_hint("hermit", "IX · Отшельник", "Отшельник несёт фонарь туда, где темно. Тёплая **зола** помнит больше, чем вам кажется."),
+		taro_hint("wheel", "X · Колесо Фортуны", "Колесо повернулось: у ножа был **дом**, и теперь в нём пустое место.", "ev_ash_knife"),
+		taro_hint("moon", "XVIII · Луна", "Луна светит на того, кто был не там, где говорит. Спросите **садовника**, кого он видел в восемь.", "t_cook_kitchen"),
+		taro_hint("tower", "XVI · Башня", "Башня падает. Долг, нож и ложь сходятся на одном человеке. Не забудьте, где **он** прятал расписку.", "c_cook_lied"),
+	])
 	c.solution.assign([
 		answer(L.MOTIVE, ["ev_debt_letter", "ev_receipt", "t_cook_debt"]),
 		answer(L.PLACE, ["pl_living_room"]),

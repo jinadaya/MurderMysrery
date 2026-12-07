@@ -1,75 +1,100 @@
 [gd_resource type="Resource" script_class="InspectableData" format=3]
 
-[ext_resource type="Script" path="res://core/data/conditions/condition_data.gd" id="1_1jbly"]
-[ext_resource type="Script" path="res://core/data/recipes/recipe_data.gd" id="2_01gik"]
-[ext_resource type="Script" path="res://core/data/effects/effect_data.gd" id="3_7xa3s"]
-[ext_resource type="Script" path="res://core/data/effects/show_text_effect.gd" id="4_af088"]
-[ext_resource type="Script" path="res://core/data/effects/unlock_inspectable_effect.gd" id="5_wp6rj"]
-[ext_resource type="Script" path="res://core/data/effects/set_flag_effect.gd" id="6_wlfca"]
-[ext_resource type="Script" path="res://core/data/recipes/slot_condition.gd" id="7_gkori"]
-[ext_resource type="Resource" path="res://content/cases/fireplace/cards/act_examine.tres" id="8_5uwpj"]
-[ext_resource type="Resource" path="res://content/cases/fireplace/cards/know_gossip.tres" id="9_5iijs"]
-[ext_resource type="Resource" path="res://content/cases/fireplace/cards/act_search.tres" id="10_atlnq"]
-[ext_resource type="Script" path="res://core/data/world/inspectable_data.gd" id="11_6eatg"]
-[ext_resource type="Script" path="res://core/data/world/slot_definition.gd" id="12_yt5px"]
-
-[sub_resource type="Resource" id="Resource_j84pp"]
-script = ExtResource("4_af088")
-text = "Вы вспоминаете сплетни о долгах хозяина и находите за книгами тайник!"
-
-[sub_resource type="Resource" id="Resource_hkd8k"]
-script = ExtResource("5_wp6rj")
-inspectable_id = &"secret_safe"
-
-[sub_resource type="Resource" id="Resource_dso0i"]
-script = ExtResource("6_wlfca")
-flag = &"found_safe"
-
-[sub_resource type="Resource" id="Resource_6k4fu"]
-script = ExtResource("7_gkori")
-card = ExtResource("8_5uwpj")
-
-[sub_resource type="Resource" id="Resource_hbfy8"]
-script = ExtResource("7_gkori")
-card = ExtResource("9_5iijs")
-
-[sub_resource type="Resource" id="Resource_mm0u0"]
-script = ExtResource("2_01gik")
-id = &"examine_gossip"
-slots = Array[ExtResource("7_gkori")]([SubResource("Resource_6k4fu"), SubResource("Resource_hbfy8")])
-effects = Array[ExtResource("3_7xa3s")]([SubResource("Resource_j84pp"), SubResource("Resource_hkd8k"), SubResource("Resource_dso0i")])
+[ext_resource type="Script" path="res://core/data/conditions/condition_data.gd" id="1_af088"]
+[ext_resource type="Script" path="res://core/data/recipes/recipe_data.gd" id="2_wp6rj"]
+[ext_resource type="Script" path="res://core/data/effects/effect_data.gd" id="3_wlfca"]
+[ext_resource type="Script" path="res://core/data/effects/show_text_effect.gd" id="4_gkori"]
+[ext_resource type="Script" path="res://core/data/effects/unlock_inspectable_effect.gd" id="5_5uwpj"]
+[ext_resource type="Script" path="res://core/data/effects/set_flag_effect.gd" id="6_5iijs"]
+[ext_resource type="Script" path="res://core/data/recipes/slot_condition.gd" id="7_atlnq"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/act_examine.tres" id="8_6eatg"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/know_gossip.tres" id="9_yt5px"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/act_search.tres" id="10_j84pp"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/ev_taro_bookmark.tres" id="11_hkd8k"]
+[ext_resource type="Script" path="res://core/data/effects/give_card_effect.gd" id="12_dso0i"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/tarot_tower.tres" id="13_6k4fu"]
+[ext_resource type="Script" path="res://core/data/world/inspectable_data.gd" id="14_hbfy8"]
+[ext_resource type="Script" path="res://core/data/world/slot_definition.gd" id="15_mm0u0"]
 
 [sub_resource type="Resource" id="Resource_ria5h"]
-script = ExtResource("4_af088")
-text = "Пыльно. Книги о долгах и займах стоят криво."
+script = ExtResource("4_gkori")
+text = "Вы вспоминаете сплетни о долгах хозяина и находите за книгами тайник!"
 
 [sub_resource type="Resource" id="Resource_1ytkq"]
-script = ExtResource("7_gkori")
-card = ExtResource("10_atlnq")
+script = ExtResource("5_5uwpj")
+inspectable_id = &"secret_safe"
 
 [sub_resource type="Resource" id="Resource_cu05x"]
-script = ExtResource("7_gkori")
-mode = 4
+script = ExtResource("6_5iijs")
+flag = &"found_safe"
 
 [sub_resource type="Resource" id="Resource_ljlnb"]
-script = ExtResource("2_01gik")
-id = &"search_empty"
-slots = Array[ExtResource("7_gkori")]([SubResource("Resource_1ytkq"), SubResource("Resource_cu05x")])
-effects = Array[ExtResource("3_7xa3s")]([SubResource("Resource_ria5h")])
-partial = true
+script = ExtResource("7_atlnq")
+card = ExtResource("8_6eatg")
 
 [sub_resource type="Resource" id="Resource_oxbws"]
-script = ExtResource("12_yt5px")
+script = ExtResource("7_atlnq")
+card = ExtResource("9_yt5px")
 
 [sub_resource type="Resource" id="Resource_v0nu3"]
-script = ExtResource("12_yt5px")
+script = ExtResource("2_wp6rj")
+id = &"examine_gossip"
+slots = Array[ExtResource("7_atlnq")]([SubResource("Resource_ljlnb"), SubResource("Resource_oxbws")])
+effects = Array[ExtResource("3_wlfca")]([SubResource("Resource_ria5h"), SubResource("Resource_1ytkq"), SubResource("Resource_cu05x")])
+
+[sub_resource type="Resource" id="Resource_1ws1t"]
+script = ExtResource("4_gkori")
+text = "Пыльно. Книги о долгах и займах стоят криво."
+
+[sub_resource type="Resource" id="Resource_yf48h"]
+script = ExtResource("7_atlnq")
+card = ExtResource("10_j84pp")
+
+[sub_resource type="Resource" id="Resource_wniyh"]
+script = ExtResource("7_atlnq")
+mode = 4
+
+[sub_resource type="Resource" id="Resource_5nemd"]
+script = ExtResource("2_wp6rj")
+id = &"search_empty"
+slots = Array[ExtResource("7_atlnq")]([SubResource("Resource_yf48h"), SubResource("Resource_wniyh")])
+effects = Array[ExtResource("3_wlfca")]([SubResource("Resource_1ws1t")])
+partial = true
+
+[sub_resource type="Resource" id="Resource_h0p3p"]
+script = ExtResource("12_dso0i")
+card = ExtResource("11_hkd8k")
+
+[sub_resource type="Resource" id="Resource_ufwtj"]
+script = ExtResource("4_gkori")
+text = "На обороте Башни — карандашом «III-7». Третья полка, седьмая книга: внутри **закладка** со списком должников."
+
+[sub_resource type="Resource" id="Resource_orypl"]
+script = ExtResource("7_atlnq")
+card = ExtResource("8_6eatg")
+
+[sub_resource type="Resource" id="Resource_htfom"]
+script = ExtResource("7_atlnq")
+card = ExtResource("13_6k4fu")
+
+[sub_resource type="Resource" id="Resource_33rqs"]
+script = ExtResource("2_wp6rj")
+id = &"examine_tarot"
+slots = Array[ExtResource("7_atlnq")]([SubResource("Resource_orypl"), SubResource("Resource_htfom")])
+effects = Array[ExtResource("3_wlfca")]([SubResource("Resource_h0p3p"), SubResource("Resource_ufwtj")])
+
+[sub_resource type="Resource" id="Resource_vbk86"]
+script = ExtResource("15_mm0u0")
+
+[sub_resource type="Resource" id="Resource_dv5iu"]
+script = ExtResource("15_mm0u0")
 kind = 3
 
 [resource]
-script = ExtResource("11_6eatg")
+script = ExtResource("14_hbfy8")
 id = &"bookshelf"
 title = "Книжный шкаф"
 description = "Книги о долговых делах стоят не по пыли — их недавно трогали. Об этом шептались в деревне."
 description_vague = "Шкаф с книгами."
-slots = Array[ExtResource("12_yt5px")]([SubResource("Resource_oxbws"), SubResource("Resource_v0nu3")])
-recipes = Array[ExtResource("2_01gik")]([SubResource("Resource_mm0u0"), SubResource("Resource_ljlnb")])
+slots = Array[ExtResource("15_mm0u0")]([SubResource("Resource_vbk86"), SubResource("Resource_dv5iu")])
+recipes = Array[ExtResource("2_wp6rj")]([SubResource("Resource_v0nu3"), SubResource("Resource_5nemd"), SubResource("Resource_33rqs")])

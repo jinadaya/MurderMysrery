@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="1_b5vqc"]
+
+[resource]
+script = ExtResource("1_b5vqc")
+id = &"tarot_tower"
+title = "Карта Таро в золе"
+description = "Обгоревшая карта Таро: **Башня**, в которую бьёт молния. На обороте выведено: «Ход за вами, детектив». Кто-то оставил её здесь нарочно."
+type = 9
+tags = Array[StringName]([&"таро"])
+campaign_thread = &"tower"

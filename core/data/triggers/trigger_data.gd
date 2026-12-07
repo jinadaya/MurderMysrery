@@ -31,6 +31,8 @@ enum Event {
 	COUNTER_CHANGED,   ## Изменился счётчик (subject — имя счётчика).
 	DEDUCTION_MADE,    ## Сделан вывод на доске (subject — id вывода).
 	ANSWER_REVEALED,   ## Прозвучал ответ на допросе (subject — id персонажа).
+	TARO_THREAD_FOUND, ## Найдена нить Таро (subject — id нити).
+	TARO_HINT_DRAWN,   ## Вытянута подсказка Таро (subject — id подсказки).
 }
 
 @export var id: StringName
@@ -75,4 +77,6 @@ static func event_name(e: int) -> String:
 		Event.COUNTER_CHANGED: return "Изменился счётчик"
 		Event.DEDUCTION_MADE: return "Сделан вывод"
 		Event.ANSWER_REVEALED: return "Прозвучал ответ"
+		Event.TARO_THREAD_FOUND: return "Найдена нить Таро"
+		Event.TARO_HINT_DRAWN: return "Вытянута карта Таро"
 	return "?"

@@ -11,6 +11,7 @@ const SCREENS := {
 	&"map": preload("res://ui/screens/map_screen.gd"),
 	&"board": preload("res://ui/screens/board_screen.gd"),
 	&"game_over": preload("res://ui/screens/game_over_screen.gd"),
+	&"taro": preload("res://ui/screens/taro_screen.gd"),
 	&"diorama": preload("res://ui/screens/investigation_screen.gd"),
 	&"interrogation": preload("res://ui/screens/duel_screen.gd"),
 	&"accusation": preload("res://ui/screens/table_screen.gd"),

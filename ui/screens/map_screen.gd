@@ -10,6 +10,7 @@ var _accuse_box: Control
 var _notebook: RichTextLabel
 var _watson_text: RichTextLabel
 var _watson_btn: Button
+var _taro_btn: Button
 
 
 func enter(_params: Dictionary) -> void:
@@ -60,6 +61,11 @@ func enter(_params: Dictionary) -> void:
 		_watson_btn = UI.button("", _ask_watson, 220)
 		bottom.add_child(_watson_btn)
 		_refresh_watson_button()
+	if rt.has_taro_hints():
+		_taro_btn = UI.button("🂠 Карта Таро", _draw_taro, 200)
+		_taro_btn.tooltip_text = "Таро подскажет загадкой. Но каждая вытянутая карта — очко в его пользу."
+		bottom.add_child(_taro_btn)
+		_refresh_taro_button()
 	_accuse_box = UI.hbox()
 	_accuse_box.visible = false
 	bottom.add_child(_accuse_box)
@@ -155,6 +161,26 @@ func _ask_watson() -> void:
 	_watson_text.visible = true
 	_watson_text.get_meta("panel").visible = true
 	_refresh_watson_button()
+
+
+func _draw_taro() -> void:
+	var rt := GameState.runtime
+	var h := rt.draw_taro_hint()
+	if h == null:
+		_watson_text.text = "[color=#c8b4ff][b]Таро:[/b][/color] [i]Колода молчит. «Не всё сразу, детектив».[/i]"
+	else:
+		var head := "[color=#c8b4ff][b]Таро выкладывает карту%s:[/b][/color] " % ((" «%s»" % h.arcana) if h.arcana != "" else "")
+		_watson_text.text = head + UI.markup(rt.taro_hint_text(h))
+		_journal.text += "\n\n• " + UI.markup("Таро: " + rt.taro_hint_text(h))
+	_watson_text.visible = true
+	_watson_text.get_meta("panel").visible = true
+	_refresh_taro_button()
+
+
+func _refresh_taro_button() -> void:
+	var n := GameState.runtime.available_taro_hints().size()
+	_taro_btn.text = "🂠 Карта Таро" + (" (%d)" % n if n > 0 else "")
+	_taro_btn.disabled = n == 0
 
 
 func _refresh_watson_button() -> void:

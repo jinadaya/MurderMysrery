@@ -540,7 +540,7 @@ func _mark_dirty() -> void:
 
 const ADD_ITEMS := {
 	0: "Карта: улика", 1: "Карта: показание", 2: "Карта: противоречие", 3: "Карта: предмет",
-	4: "Карта: знание", 5: "Карта: действие", 10: "Локация", 11: "Объект в локации",
+	4: "Карта: знание", 5: "Карта: действие", 6: "Карта Таро (аркан, нить кампании)", 10: "Локация", 11: "Объект в локации",
 	20: "Персонаж", 21: "Базовый вопрос персонажу", 22: "Уточнение к выбранному ответу",
 	23: "Звено версии для финала",
 }
@@ -568,6 +568,11 @@ func _on_add(id: int) -> void:
 		3: _select(create_card(T.ITEM, "item_new", "Новый предмет"))
 		4: _select(create_card(T.KNOWLEDGE, "know_new", "Новое знание"))
 		5: _select(create_card(T.ACTION, "act_new", "Новое действие"))
+		6:
+			var tc := create_card(T.TAROT, "tarot_new", "Карта Таро")
+			tc.campaign_thread = StringName(String(tc.id).trim_prefix("tarot_"))
+			tc.description = "Аркан, оставленный на месте. Таро снова здесь."
+			_select(tc)
 		10:
 			var l := LocationData.new()
 			l.id = StringName(_unique_id("room", locations.map(func(x): return String(x.id))))
@@ -982,6 +987,14 @@ func run_checks() -> void:
 		out.append("[color=%s]%s[/color]" % [color, _esc(lines[0])])
 		for i in range(1, lines.size()):
 			out.append("[color=%s]%s[/color]" % ["#ff8080" if lines[i].contains("✘") else "#ffd080", _esc(lines[i])])
+	# Сквозной сюжет: какие нити Таро лежат в деле и знает ли о них кампания.
+	var campaign: CampaignData = load(CampaignData.DEFAULT_PATH) if ResourceLoader.exists(CampaignData.DEFAULT_PATH) else null
+	var taro := CampaignValidator.case_summary(c, campaign)
+	if not taro.is_empty():
+		out.append("")
+		out.append("[b]Таро (сквозной сюжет)[/b]")
+		for line in taro:
+			out.append("[color=%s]%s[/color]" % ["#ffd080" if line.begins_with("•") else "#c8b4ff", _esc(line)])
 	_show_report("\n".join(out))
 	status("Проверка завершена.")
 

@@ -62,6 +62,7 @@ func _run(c: CaseData) -> void:
 	_check_triggers()
 	_check_deductions()
 	_check_questions()
+	_check_taro()
 	if c.action_cards.is_empty():
 		_warn("Пул действий (action_cards) пуст — мини-игра со слотами будет без действий.")
 
@@ -300,6 +301,10 @@ func _walk_effects_and_conditions(r: Resource, visited: Dictionary) -> void:
 			_err("AnswerRevealedCondition: нет персонажа '%s'." % r.suspect_id)
 		elif not _suspect_card_ids[r.suspect_id].has(r.answer_id):
 			_err("AnswerRevealedCondition: у '%s' нет ответа '%s'." % [r.suspect_id, r.answer_id])
+	elif r is CampaignFactCondition and r.fact == &"":
+		_err("Условие «Факт кампании» без факта.")
+	elif r is SetCampaignFactEffect and r.fact == &"":
+		_err("Эффект «Записать факт кампании» без факта.")
 	elif r is RecipeDoneCondition:
 		if not _inspectable_ids.has(r.inspectable_id):
 			_err("RecipeDoneCondition: нет объекта '%s'." % r.inspectable_id)
@@ -419,6 +424,37 @@ func _check_deductions() -> void:
 			_warn("%s ничего не даёт: нет карты-вывода и эффектов." % name)
 		elif d.result_card != null and d.result_card.type != GameTypes.CardType.DEDUCTION:
 			_warn("%s: карта-вывод «%s» не типа «Вывод» — так тоже можно, но игроку будет непривычно." % [name, d.result_card.title])
+
+
+## Таро: подсказки с id и текстом; арканы помечены нитью; нить не нужна
+## для финала (дело должно решаться и без сквозного сюжета).
+func _check_taro() -> void:
+	var seen := {}
+	for h in _case.taro_hints:
+		if h == null:
+			_err("Пустой элемент в подсказках Таро.")
+			continue
+		if h.id == &"":
+			_err("Подсказка Таро без id: «%s»." % h.text.left(40))
+		elif seen.has(h.id):
+			_err("Две подсказки Таро с id '%s'." % h.id)
+		seen[h.id] = true
+		if h.text == "":
+			_err("Подсказка Таро '%s' без текста." % h.id)
+	var threads := {}
+	for c in _case.all_cards():
+		if c.type == GameTypes.CardType.TAROT and not c.is_campaign_thread():
+			_warn("Аркан «%s» не помечен нитью кампании — кампания его не заметит." % c.title)
+		if not c.is_campaign_thread():
+			continue
+		if threads.has(c.campaign_thread):
+			_warn("Нить кампании '%s' стоит на двух картах: «%s» и «%s»." % [c.campaign_thread, threads[c.campaign_thread], c.title])
+		threads[c.campaign_thread] = c.title
+		if _case.starting_cards.has(c) or _case.deck_pool.has(c):
+			_warn("Нить кампании «%s» выдаётся без поиска (на старте или в колоде)." % c.title)
+		for a in _case.solution:
+			if a != null and a.accepted_cards.has(c):
+				_warn("Нить кампании «%s» стоит в решении финала. Дело должно решаться и без неё — проверьте, что на это звено есть другие карты." % c.title)
 
 
 ## Блокнот: id нужен для сохранения; вопрос без условий решения висит вечно.

@@ -18,10 +18,20 @@ func enter(_params: Dictionary) -> void:
 	var cases := UI.hbox(12)
 	cases.alignment = BoxContainer.ALIGNMENT_CENTER
 	var cgroup := ButtonGroup.new()
+	# Главы кампании: закрытые дела видны, но выбрать их нельзя.
+	if GameState.case_data != null and not GameState.is_case_unlocked(GameState.case_data):
+		GameState.select_case(null)
 	for case_res in GameState.list_cases():
-		var cb := UI.button(("🎓 " if case_res.is_tutorial else "") + case_res.title, func(): _pick_case(case_res), 260)
+		var unlocked := GameState.is_case_unlocked(case_res)
+		if GameState.case_data == null and unlocked:
+			GameState.select_case(case_res)
+		var chapter := GameState.campaign.chapter_title(case_res.id) if GameState.campaign != null else ""
+		var text := ("🎓 " if case_res.is_tutorial else "") + ("" if unlocked else "🔒 ") \
+			+ (chapter + ". " if chapter != "" else "") + case_res.title
+		var cb := UI.button(text, func(): _pick_case(case_res), 260)
 		cb.toggle_mode = true
 		cb.button_group = cgroup
+		cb.disabled = not unlocked
 		cb.button_pressed = GameState.case_data != null and GameState.case_data.resource_path == case_res.resource_path
 		cases.add_child(cb)
 	v.add_child(cases)
@@ -48,16 +58,31 @@ func enter(_params: Dictionary) -> void:
 
 	var row := UI.hbox(12)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_child(UI.button("Новое дело", func(): EventBus.screen_requested.emit(&"deck", {}), 220))
+	var new_btn := UI.button("Новое дело", func(): EventBus.screen_requested.emit(&"deck", {}), 220)
+	new_btn.disabled = GameState.case_data == null
+	row.add_child(new_btn)
 	var cont := UI.button("Продолжить", _continue, 220)
 	cont.disabled = not GameState.has_save()
 	row.add_child(cont)
 	v.add_child(row)
 
+	# Сквозной сюжет: счёт партии с Таро, письма, доска Таро.
+	var camp := GameState.campaign
+	if camp != null:
+		var trow := UI.hbox(12)
+		trow.alignment = BoxContainer.ALIGNMENT_CENTER
+		var score := UI.label("%s — счёт: вы %d : %d %s" % [camp.data.title, camp.score_player(), camp.score_taro(), camp.data.antagonist], 16)
+		score.modulate = Color("#c8b4ff")
+		trow.add_child(score)
+		var letters := camp.pending_letters().size()
+		trow.add_child(UI.button("🂠 Доска %s" % camp.data.antagonist + (" · ✉ %d" % letters if letters > 0 else ""),
+			func(): EventBus.screen_requested.emit(&"taro", {}), 260))
+		v.add_child(trow)
+
 
 func _pick_case(c: CaseData) -> void:
 	GameState.select_case(c)
-	_case_label.text = "Обучающее дело: подсказки проведут через все механики." if c.is_tutorial else ""
+	_case_label.text = "Обучающее дело: подсказки проведут через все механики." if c != null and c.is_tutorial else ""
 
 
 func _pick_mode(id: StringName) -> void:
