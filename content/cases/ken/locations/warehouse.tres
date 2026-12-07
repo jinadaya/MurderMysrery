@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="LocationData" format=3]
+
+[ext_resource type="PackedScene" path="res://content/cases/ken/dioramas/warehouse.tscn" id="1_gjkqt"]
+[ext_resource type="Script" path="res://core/data/world/inspectable_data.gd" id="2_1eu0q"]
+[ext_resource type="Resource" path="res://content/cases/ken/inspectables/post_log.tres" id="3_ug3d6"]
+[ext_resource type="Resource" path="res://content/cases/ken/inspectables/racks.tres" id="4_obwcg"]
+[ext_resource type="Resource" path="res://content/cases/ken/inspectables/storeroom.tres" id="5_guynf"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/pl_warehouse.tres" id="6_gx26m"]
+[ext_resource type="Script" path="res://core/data/world/location_data.gd" id="7_1bja1"]
+[ext_resource type="Script" path="res://core/data/suspects/suspect_data.gd" id="8_7430a"]
+[ext_resource type="Resource" path="res://content/cases/ken/suspects/shonny.tres" id="9_riybm"]
+[ext_resource type="Resource" path="res://content/cases/ken/suspects/iva.tres" id="10_3kqok"]
+
+[resource]
+script = ExtResource("7_1bja1")
+id = &"warehouse"
+title = "Склад"
+description = "Стеллажи, ящики, пост охраны."
+diorama_scene = ExtResource("1_gjkqt")
+inspectables = Array[ExtResource("2_1eu0q")]([ExtResource("3_ug3d6"), ExtResource("4_obwcg"), ExtResource("5_guynf")])
+suspects = Array[ExtResource("8_7430a")]([ExtResource("9_riybm"), ExtResource("10_3kqok")])
+place_card = ExtResource("6_gx26m")
+map_position = Vector2(0.62, 0.62)

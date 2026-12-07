@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="1_0k62o"]
+
+[resource]
+script = ExtResource("1_0k62o")
+id = &"know_customs"
+title = "Таможенные пометки"
+description = "Ива объяснила: **синяя** пометка — по документам, **красная** — мимо таможни."
+type = 2
+tags = Array[StringName]([&"таможня"])

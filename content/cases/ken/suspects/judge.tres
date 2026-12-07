@@ -1,0 +1,75 @@
+[gd_resource type="Resource" script_class="SuspectData" format=3]
+
+[ext_resource type="Script" path="res://core/data/dialogue/dialogue_line.gd" id="1_u32h3"]
+[ext_resource type="Script" path="res://core/data/conditions/condition_data.gd" id="2_nbekn"]
+[ext_resource type="Script" path="res://core/data/effects/effect_data.gd" id="3_pitbc"]
+[ext_resource type="Script" path="res://core/data/dialogue/dialogue_data.gd" id="4_5oayj"]
+[ext_resource type="Script" path="res://core/data/suspects/suspect_card_data.gd" id="5_p47sn"]
+[ext_resource type="Script" path="res://core/data/suspects/suspect_data.gd" id="6_gliom"]
+[ext_resource type="Script" path="res://core/data/suspects/story_statement_data.gd" id="7_mjbar"]
+[ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="8_f4uql"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/ev_fridge_shelves.tres" id="9_ln8gs"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/t_barbara_juice.tres" id="10_8b61r"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/ev_milk_sink.tres" id="11_5ajfe"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/ev_leaflet_devi.tres" id="12_ivxvm"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/t_iva_pills.tres" id="13_3cnup"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/t_shonny_saw_devi.tres" id="14_s5piw"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/c_devi_locker.tres" id="15_hbxtd"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/t_iva_saw_devi.tres" id="16_8j6n3"]
+
+[sub_resource type="Resource" id="Resource_58s4m"]
+script = ExtResource("1_u32h3")
+trigger = &"accused"
+text = "Сердечник запил таблетки чужим соком. Несчастный случай — так?"
+
+[sub_resource type="Resource" id="Resource_kg2yv"]
+script = ExtResource("1_u32h3")
+trigger = &"returned"
+text = "Кто-то помог этому случаю. Дело возвращается на дорасследование."
+
+[sub_resource type="Resource" id="Resource_g31lo"]
+script = ExtResource("1_u32h3")
+trigger = &"acquitted"
+text = "Несчастный случай. Дело закрыто."
+
+[sub_resource type="Resource" id="Resource_fx8p3"]
+script = ExtResource("1_u32h3")
+trigger = &"deflect"
+text = "Это ничего не меняет."
+
+[sub_resource type="Resource" id="Resource_ag10n"]
+script = ExtResource("4_5oayj")
+lines = Array[ExtResource("1_u32h3")]([SubResource("Resource_58s4m"), SubResource("Resource_kg2yv"), SubResource("Resource_g31lo"), SubResource("Resource_fx8p3")])
+
+[sub_resource type="Resource" id="Resource_w8h83"]
+script = ExtResource("7_mjbar")
+id = &"j_self"
+text = "Кен сам налил себе **сок**."
+is_lie = true
+broken_by = Array[ExtResource("8_f4uql")]([ExtResource("9_ln8gs"), ExtResource("10_8b61r"), ExtResource("11_5ajfe")])
+defense = "Мало ли что он пил."
+
+[sub_resource type="Resource" id="Resource_aj8ui"]
+script = ExtResource("7_mjbar")
+id = &"j_noone"
+text = "Никто не знал, что это **опасно**."
+is_lie = true
+broken_by = Array[ExtResource("8_f4uql")]([ExtResource("12_ivxvm"), ExtResource("13_3cnup")])
+defense = "Инструкции никто не читает."
+
+[sub_resource type="Resource" id="Resource_lrjhi"]
+script = ExtResource("7_mjbar")
+id = &"j_alone"
+text = "Рядом с бутылкой никого не было."
+is_lie = true
+broken_by = Array[ExtResource("8_f4uql")]([ExtResource("14_s5piw"), ExtResource("15_hbxtd"), ExtResource("16_8j6n3")])
+defense = "Раздевалка — не проходной двор."
+
+[resource]
+script = ExtResource("6_gliom")
+id = &"judge"
+display_name = "Судья"
+description = "Суду нужны факты."
+placeholder_color = Color(0.12, 0.12, 0.15, 1)
+dialogue = SubResource("Resource_ag10n")
+story = Array[ExtResource("7_mjbar")]([SubResource("Resource_w8h83"), SubResource("Resource_aj8ui"), SubResource("Resource_lrjhi")])

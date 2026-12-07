@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="1_repjg"]
+
+[resource]
+script = ExtResource("1_repjg")
+id = &"t_devi_not_locker"
+title = "«В раздевалку я не заходил»"
+description = "Слова Деви."
+type = 4
+tags = Array[StringName]([&"деви"])

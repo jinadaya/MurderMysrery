@@ -1,95 +1,101 @@
 [gd_resource type="Resource" script_class="InspectableData" format=3]
 
-[ext_resource type="Script" path="res://core/data/conditions/condition_data.gd" id="1_e84u2"]
-[ext_resource type="Script" path="res://core/data/recipes/recipe_data.gd" id="2_ob5jj"]
-[ext_resource type="Script" path="res://core/data/effects/effect_data.gd" id="3_fr84u"]
-[ext_resource type="Resource" path="res://content/cases/fireplace/cards/ev_footprint.tres" id="4_s06fc"]
-[ext_resource type="Script" path="res://core/data/effects/give_card_effect.gd" id="5_38uta"]
-[ext_resource type="Script" path="res://core/data/effects/show_text_effect.gd" id="6_cje5l"]
-[ext_resource type="Script" path="res://core/data/recipes/slot_condition.gd" id="7_hk3it"]
-[ext_resource type="Resource" path="res://content/cases/fireplace/cards/act_search.tres" id="8_c8032"]
-[ext_resource type="Resource" path="res://content/cases/fireplace/cards/item_lamp.tres" id="9_g35lm"]
-[ext_resource type="Resource" path="res://content/cases/fireplace/cards/ev_ash_knife.tres" id="10_drcjd"]
-[ext_resource type="Resource" path="res://content/cases/fireplace/cards/item_shovel.tres" id="11_of35d"]
-[ext_resource type="Script" path="res://core/data/world/inspectable_data.gd" id="12_royhv"]
-[ext_resource type="Script" path="res://core/data/world/slot_definition.gd" id="13_88h3i"]
-
-[sub_resource type="Resource" id="Resource_o2lv0"]
-script = ExtResource("5_38uta")
-card = ExtResource("4_s06fc")
-
-[sub_resource type="Resource" id="Resource_0lfw0"]
-script = ExtResource("6_cje5l")
-text = "Внутри кто-то копался: кругом чёрные отпечатки, а в саже чёткий след ботинка 42 размера."
+[ext_resource type="Script" path="res://core/data/conditions/condition_data.gd" id="1_ob5jj"]
+[ext_resource type="Script" path="res://core/data/recipes/recipe_data.gd" id="2_fr84u"]
+[ext_resource type="Script" path="res://core/data/effects/effect_data.gd" id="3_s06fc"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/ev_footprint.tres" id="4_38uta"]
+[ext_resource type="Script" path="res://core/data/effects/give_card_effect.gd" id="5_cje5l"]
+[ext_resource type="Script" path="res://core/data/effects/show_text_effect.gd" id="6_hk3it"]
+[ext_resource type="Script" path="res://core/data/recipes/slot_condition.gd" id="7_c8032"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/act_search.tres" id="8_g35lm"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/item_lamp.tres" id="9_drcjd"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/ev_ash_knife.tres" id="10_of35d"]
+[ext_resource type="Script" path="res://core/data/effects/add_suspect_card_effect.gd" id="11_royhv"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/item_shovel.tres" id="12_88h3i"]
+[ext_resource type="Script" path="res://core/data/world/inspectable_data.gd" id="13_o2lv0"]
+[ext_resource type="Script" path="res://core/data/world/slot_definition.gd" id="14_0lfw0"]
 
 [sub_resource type="Resource" id="Resource_is23q"]
-script = ExtResource("7_hk3it")
-card = ExtResource("8_c8032")
+script = ExtResource("5_cje5l")
+card = ExtResource("4_38uta")
 
 [sub_resource type="Resource" id="Resource_ll402"]
-script = ExtResource("7_hk3it")
-card = ExtResource("9_g35lm")
+script = ExtResource("6_hk3it")
+text = "Внутри кто-то копался: кругом чёрные отпечатки, а в саже чёткий след ботинка **42 размера**."
 
 [sub_resource type="Resource" id="Resource_n58ba"]
-script = ExtResource("2_ob5jj")
-id = &"search_lamp"
-slots = Array[ExtResource("7_hk3it")]([SubResource("Resource_is23q"), SubResource("Resource_ll402")])
-effects = Array[ExtResource("3_fr84u")]([SubResource("Resource_o2lv0"), SubResource("Resource_0lfw0")])
+script = ExtResource("7_c8032")
+card = ExtResource("8_g35lm")
 
 [sub_resource type="Resource" id="Resource_nnvbl"]
-script = ExtResource("6_cje5l")
-text = "Кругом чёрные отпечатки, но в темноте толком ничего не видно."
+script = ExtResource("7_c8032")
+card = ExtResource("9_drcjd")
 
 [sub_resource type="Resource" id="Resource_lvhmd"]
-script = ExtResource("7_hk3it")
-card = ExtResource("8_c8032")
+script = ExtResource("2_fr84u")
+id = &"search_lamp"
+slots = Array[ExtResource("7_c8032")]([SubResource("Resource_n58ba"), SubResource("Resource_nnvbl")])
+effects = Array[ExtResource("3_s06fc")]([SubResource("Resource_is23q"), SubResource("Resource_ll402")])
 
 [sub_resource type="Resource" id="Resource_kedoq"]
-script = ExtResource("7_hk3it")
-mode = 4
+script = ExtResource("6_hk3it")
+text = "Кругом чёрные отпечатки, но в темноте толком ничего не видно."
 
 [sub_resource type="Resource" id="Resource_rsb15"]
-script = ExtResource("2_ob5jj")
-id = &"search_empty"
-slots = Array[ExtResource("7_hk3it")]([SubResource("Resource_lvhmd"), SubResource("Resource_kedoq")])
-effects = Array[ExtResource("3_fr84u")]([SubResource("Resource_nnvbl")])
-partial = true
+script = ExtResource("7_c8032")
+card = ExtResource("8_g35lm")
 
 [sub_resource type="Resource" id="Resource_f5fg8"]
-script = ExtResource("5_38uta")
-card = ExtResource("10_drcjd")
+script = ExtResource("7_c8032")
+mode = 4
 
 [sub_resource type="Resource" id="Resource_ke1va"]
-script = ExtResource("6_cje5l")
-text = "Вы ворошите золу — и лопатка цепляет кухонный нож!"
+script = ExtResource("2_fr84u")
+id = &"search_empty"
+slots = Array[ExtResource("7_c8032")]([SubResource("Resource_rsb15"), SubResource("Resource_f5fg8")])
+effects = Array[ExtResource("3_s06fc")]([SubResource("Resource_kedoq")])
+partial = true
 
 [sub_resource type="Resource" id="Resource_nxqw2"]
-script = ExtResource("7_hk3it")
-card = ExtResource("8_c8032")
+script = ExtResource("5_cje5l")
+card = ExtResource("10_of35d")
 
 [sub_resource type="Resource" id="Resource_n31vv"]
-script = ExtResource("7_hk3it")
-card = ExtResource("11_of35d")
+script = ExtResource("11_royhv")
+suspect_id = &"cook"
+suspect_card_id = &"q_knife"
 
 [sub_resource type="Resource" id="Resource_j7fx5"]
-script = ExtResource("2_ob5jj")
-id = &"search_shovel"
-slots = Array[ExtResource("7_hk3it")]([SubResource("Resource_nxqw2"), SubResource("Resource_n31vv")])
-effects = Array[ExtResource("3_fr84u")]([SubResource("Resource_f5fg8"), SubResource("Resource_ke1va")])
+script = ExtResource("6_hk3it")
+text = "Вы ворошите золу — и лопатка цепляет **кухонный нож**! О нём стоит спросить повара."
 
 [sub_resource type="Resource" id="Resource_ugbst"]
-script = ExtResource("13_88h3i")
+script = ExtResource("7_c8032")
+card = ExtResource("8_g35lm")
 
 [sub_resource type="Resource" id="Resource_x10fc"]
-script = ExtResource("13_88h3i")
+script = ExtResource("7_c8032")
+card = ExtResource("12_88h3i")
+
+[sub_resource type="Resource" id="Resource_7f07q"]
+script = ExtResource("2_fr84u")
+id = &"search_shovel"
+slots = Array[ExtResource("7_c8032")]([SubResource("Resource_ugbst"), SubResource("Resource_x10fc")])
+effects = Array[ExtResource("3_s06fc")]([SubResource("Resource_nxqw2"), SubResource("Resource_n31vv"), SubResource("Resource_j7fx5")])
+
+[sub_resource type="Resource" id="Resource_0fja1"]
+script = ExtResource("14_0lfw0")
+
+[sub_resource type="Resource" id="Resource_2lnug"]
+script = ExtResource("14_0lfw0")
 kind = 1
 
 [resource]
-script = ExtResource("12_royhv")
+script = ExtResource("13_o2lv0")
 id = &"fireplace"
 title = "Камин"
 description = "Зола ещё тёплая, в ней что-то тяжёлое. Внутри темно — без света не разглядеть."
 description_vague = "Камин. Тёплый."
-slots = Array[ExtResource("13_88h3i")]([SubResource("Resource_ugbst"), SubResource("Resource_x10fc")])
-recipes = Array[ExtResource("2_ob5jj")]([SubResource("Resource_n58ba"), SubResource("Resource_rsb15"), SubResource("Resource_j7fx5")])
+slots = Array[ExtResource("14_0lfw0")]([SubResource("Resource_0fja1"), SubResource("Resource_2lnug")])
+recipes = Array[ExtResource("2_fr84u")]([SubResource("Resource_lvhmd"), SubResource("Resource_ke1va"), SubResource("Resource_7f07q")])
 fallback_text = "Ничего нового. Может, золу стоит разворошить чем-то?"

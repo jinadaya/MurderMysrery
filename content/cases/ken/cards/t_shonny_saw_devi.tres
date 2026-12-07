@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="1_47cnb"]
+
+[resource]
+script = ExtResource("1_47cnb")
+id = &"t_shonny_saw_devi"
+title = "«В шесть Деви выходил из раздевалки»"
+description = "Шонни видел **Деви** у **раздевалки** около **18:00**."
+type = 4
+tags = Array[StringName]([&"деви", &"раздевалка"])

@@ -6,6 +6,5 @@
 script = ExtResource("1_dd4f3")
 id = &"ev_wound"
 title = "Колотая рана"
-description = "Узкий клинок, удар снизу."
+description = "Узкий клинок, удар снизу. Хозяин не упал — его **ударили**."
 tags = Array[StringName]([&"нож", &"кровь"])
-chain_roles = Array[int]([4])

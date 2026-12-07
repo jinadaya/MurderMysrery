@@ -1,0 +1,143 @@
+[gd_resource type="Resource" script_class="SuspectData" format=3]
+
+[ext_resource type="Script" path="res://core/data/dialogue/dialogue_line.gd" id="1_6o8u4"]
+[ext_resource type="Script" path="res://core/data/conditions/condition_data.gd" id="2_ugcdw"]
+[ext_resource type="Script" path="res://core/data/effects/effect_data.gd" id="3_gx6mu"]
+[ext_resource type="Script" path="res://core/data/dialogue/dialogue_data.gd" id="4_1c8ih"]
+[ext_resource type="Script" path="res://core/data/suspects/suspect_card_data.gd" id="5_f0ix2"]
+[ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="6_ta5ga"]
+[ext_resource type="Script" path="res://core/data/effects/unlock_inspectable_effect.gd" id="7_j7cyw"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/ev_bottle_ring.tres" id="8_aeswo"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/t_barbara_bottle.tres" id="9_wnv3n"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/ev_juice_bottle.tres" id="10_wldnn"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/ev_fridge_shelves.tres" id="11_lm4r2"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/t_barbara_juice.tres" id="12_n5jud"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/p_barbara.tres" id="13_eur4k"]
+[ext_resource type="Script" path="res://core/data/suspects/suspect_data.gd" id="14_u6b4c"]
+[ext_resource type="Script" path="res://core/data/suspects/story_statement_data.gd" id="15_rrxte"]
+
+[sub_resource type="Resource" id="Resource_ewqiq"]
+script = ExtResource("1_6o8u4")
+text = "Я уже всё сказала. Можно мне домой?"
+
+[sub_resource type="Resource" id="Resource_402eu"]
+script = ExtResource("1_6o8u4")
+trigger = &"miss"
+text = "Не знаю я ничего про это."
+
+[sub_resource type="Resource" id="Resource_04cor"]
+script = ExtResource("1_6o8u4")
+trigger = &"repeat"
+text = "Я же уже говорила."
+
+[sub_resource type="Resource" id="Resource_aibc1"]
+script = ExtResource("1_6o8u4")
+trigger = &"silent"
+text = "Я устала. Отпустите меня."
+
+[sub_resource type="Resource" id="Resource_w8hj8"]
+script = ExtResource("1_6o8u4")
+trigger = &"accused"
+text = "Я?! Да я только бутылку унесла!"
+
+[sub_resource type="Resource" id="Resource_12lnw"]
+script = ExtResource("1_6o8u4")
+trigger = &"deflect"
+text = "Это правда, честное слово."
+
+[sub_resource type="Resource" id="Resource_esbug"]
+script = ExtResource("1_6o8u4")
+trigger = &"acquitted"
+text = "Я же говорила."
+
+[sub_resource type="Resource" id="Resource_g10du"]
+script = ExtResource("4_1c8ih")
+lines = Array[ExtResource("1_6o8u4")]([SubResource("Resource_ewqiq"), SubResource("Resource_402eu"), SubResource("Resource_04cor"), SubResource("Resource_aibc1"), SubResource("Resource_w8hj8"), SubResource("Resource_12lnw"), SubResource("Resource_esbug")])
+
+[sub_resource type="Resource" id="Resource_e6ubb"]
+script = ExtResource("5_f0ix2")
+id = &"where"
+question = "Где вы были около 19:40?"
+text = "Мыла **коридор** у раздевалки, оттуда и услышала крик."
+
+[sub_resource type="Resource" id="Resource_7qng8"]
+script = ExtResource("5_f0ix2")
+id = &"where_corridor"
+text = "Весь вечер со шваброй ходила, а в **шесть** мыла склад — Ива ещё ругалась, что натоптала."
+parent = &"where"
+keyword = "коридор"
+
+[sub_resource type="Resource" id="Resource_i1lwe"]
+script = ExtResource("5_f0ix2")
+id = &"doing"
+question = "Что вы делали сегодня вечером?"
+text = "Прибежала — он уже лежал. Сразу позвонила вам. Ну и **прибрала** там немного, по привычке."
+defense = "Я ничего такого не делала!"
+
+[sub_resource type="Resource" id="Resource_r8rq2"]
+script = ExtResource("7_j7cyw")
+inspectable_id = &"storeroom"
+
+[sub_resource type="Resource" id="Resource_2j8kr"]
+script = ExtResource("5_f0ix2")
+id = &"doing_bottle"
+text = "Бутылку Кена со стола убрала. Она у меня в **подсобке**, хотела помыть."
+reveals_testimony = ExtResource("9_wnv3n")
+parent = &"doing"
+keyword = "прибрала"
+opened_by_cards = Array[ExtResource("6_ta5ga")]([ExtResource("8_aeswo")])
+on_reveal_effects = Array[ExtResource("3_gx6mu")]([SubResource("Resource_r8rq2")])
+
+[sub_resource type="Resource" id="Resource_puch5"]
+script = ExtResource("5_f0ix2")
+id = &"saw"
+question = "Видели Кена сегодня?"
+text = "Днём. Он брал **молоко** со своей полки."
+
+[sub_resource type="Resource" id="Resource_3v44g"]
+script = ExtResource("5_f0ix2")
+id = &"saw_juice"
+text = "У Кена там всегда молоко. А мой пакет **грейпфрутового сока** с полки куда-то пропал."
+reveals_testimony = ExtResource("12_n5jud")
+parent = &"saw"
+keyword = "молоко"
+opened_by_cards = Array[ExtResource("6_ta5ga")]([ExtResource("10_wldnn"), ExtResource("11_lm4r2")])
+
+[sub_resource type="Resource" id="Resource_mnvs0"]
+script = ExtResource("15_rrxte")
+id = &"b18"
+time = "18:00"
+text = "Я мыла пол на **складе**."
+defense = "Спросите Иву, она ругалась, что я натоптала у стеллажей."
+
+[sub_resource type="Resource" id="Resource_avusb"]
+script = ExtResource("15_rrxte")
+id = &"b1942a"
+time = "19:42"
+text = "Я прибежала на крик — он уже лежал."
+defense = "Я была в коридоре со шваброй и через минуту звонила вам."
+
+[sub_resource type="Resource" id="Resource_f3xgu"]
+script = ExtResource("15_rrxte")
+id = &"b1942b"
+time = "19:42"
+text = "**Бутылку** Кена я унесла помыть — думала, там молоко."
+defense = "Я её не нюхала и не пробовала. Убрала, как всё убираю."
+
+[sub_resource type="Resource" id="Resource_xkaej"]
+script = ExtResource("15_rrxte")
+id = &"b_juice"
+time = "—"
+text = "**Сок** был мой, но в бутылку Кена я его не наливала."
+defense = "Мой пакет просто пропал. Как он попал к начальнику, я не знаю."
+
+[resource]
+script = ExtResource("14_u6b4c")
+id = &"barbara"
+display_name = "Барбара"
+description = "Уборщица. Первой прибежала на крик."
+placeholder_color = Color(0.75, 0.55, 0.7, 1)
+person_card = ExtResource("13_eur4k")
+hand = Array[ExtResource("5_f0ix2")]([SubResource("Resource_e6ubb"), SubResource("Resource_7qng8"), SubResource("Resource_i1lwe"), SubResource("Resource_2j8kr"), SubResource("Resource_puch5"), SubResource("Resource_3v44g")])
+dialogue = SubResource("Resource_g10du")
+story = Array[ExtResource("15_rrxte")]([SubResource("Resource_mnvs0"), SubResource("Resource_avusb"), SubResource("Resource_f3xgu"), SubResource("Resource_xkaej")])

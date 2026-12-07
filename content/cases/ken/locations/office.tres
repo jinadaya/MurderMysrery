@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="LocationData" format=3]
+
+[ext_resource type="PackedScene" path="res://content/cases/ken/dioramas/office.tscn" id="1_3lef0"]
+[ext_resource type="Script" path="res://core/data/world/inspectable_data.gd" id="2_hutap"]
+[ext_resource type="Resource" path="res://content/cases/ken/inspectables/devi_desk.tres" id="3_ucotr"]
+[ext_resource type="Resource" path="res://content/cases/ken/inspectables/basket.tres" id="4_gyvc7"]
+[ext_resource type="Resource" path="res://content/cases/ken/inspectables/safe.tres" id="5_e3eek"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/pl_office.tres" id="6_ht0ty"]
+[ext_resource type="Script" path="res://core/data/world/location_data.gd" id="7_lveah"]
+[ext_resource type="Script" path="res://core/data/suspects/suspect_data.gd" id="8_yrwf1"]
+[ext_resource type="Resource" path="res://content/cases/ken/suspects/devi.tres" id="9_auo5m"]
+
+[resource]
+script = ExtResource("7_lveah")
+id = &"office"
+title = "Кабинет начальника"
+description = "Кабинет Деви и приёмная Ивы."
+diorama_scene = ExtResource("1_3lef0")
+inspectables = Array[ExtResource("2_hutap")]([ExtResource("3_ucotr"), ExtResource("4_gyvc7"), ExtResource("5_e3eek")])
+suspects = Array[ExtResource("8_yrwf1")]([ExtResource("9_auo5m")])
+place_card = ExtResource("6_ht0ty")
+map_position = Vector2(0.7, 0.28)

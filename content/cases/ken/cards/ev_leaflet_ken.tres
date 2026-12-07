@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="1_3b2fj"]
+
+[resource]
+script = ExtResource("1_3b2fj")
+id = &"ev_leaflet_ken"
+title = "Вкладыш: нельзя с грейпфрутом"
+description = "«Не запивать **грейпфрутовым** соком: действие усиливается в 2–3 раза». Реакция наступает примерно через **час** после приёма."
+tags = Array[StringName]([&"таблетки", &"грейпфрут"])

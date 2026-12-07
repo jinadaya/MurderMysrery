@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="InspectableData" format=3]
+
+[ext_resource type="Script" path="res://core/data/conditions/condition_data.gd" id="1_2dudp"]
+[ext_resource type="Script" path="res://core/data/recipes/recipe_data.gd" id="2_t57an"]
+[ext_resource type="Script" path="res://core/data/effects/effect_data.gd" id="3_q2fn8"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/ev_juice_pack.tres" id="4_3pt8u"]
+[ext_resource type="Script" path="res://core/data/effects/give_card_effect.gd" id="5_mpsg0"]
+[ext_resource type="Script" path="res://core/data/effects/show_text_effect.gd" id="6_cdxd2"]
+[ext_resource type="Script" path="res://core/data/recipes/slot_condition.gd" id="7_25exh"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/act_search.tres" id="8_7upf0"]
+[ext_resource type="Script" path="res://core/data/world/inspectable_data.gd" id="9_sprma"]
+[ext_resource type="Script" path="res://core/data/world/slot_definition.gd" id="10_a8jmp"]
+
+[sub_resource type="Resource" id="Resource_wohel"]
+script = ExtResource("5_mpsg0")
+card = ExtResource("4_3pt8u")
+
+[sub_resource type="Resource" id="Resource_shr63"]
+script = ExtResource("6_cdxd2")
+text = "Под бумагами — пустой пакет **грейпфрутового сока**. На нём подпись: «**Барбара**»."
+
+[sub_resource type="Resource" id="Resource_hb4w8"]
+script = ExtResource("7_25exh")
+card = ExtResource("8_7upf0")
+
+[sub_resource type="Resource" id="Resource_mwsme"]
+script = ExtResource("2_t57an")
+id = &"search"
+slots = Array[ExtResource("7_25exh")]([SubResource("Resource_hb4w8")])
+effects = Array[ExtResource("3_q2fn8")]([SubResource("Resource_wohel"), SubResource("Resource_shr63")])
+
+[sub_resource type="Resource" id="Resource_q012a"]
+script = ExtResource("10_a8jmp")
+
+[resource]
+script = ExtResource("9_sprma")
+id = &"basket"
+title = "Корзина"
+description = "Корзина для бумаг у стола начальника."
+description_vague = "Корзина."
+slots = Array[ExtResource("10_a8jmp")]([SubResource("Resource_q012a")])
+recipes = Array[ExtResource("2_t57an")]([SubResource("Resource_mwsme")])

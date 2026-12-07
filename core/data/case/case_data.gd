@@ -31,11 +31,12 @@ extends Resource
 ## тогда верный финал — закрыть дело без обвиняемого и переспорить судью.
 @export var culprit: SuspectData
 ## Судья — соперник, если игрок закрывает дело без обвиняемого. Его
-## refutations — возражения суда, composure — насколько его легко убедить,
-## dialogue — реплики (поводы accused / confess / acquitted).
+## story — официальная версия («Это убийство»), которую игрок ломает;
+## dialogue — реплики (поводы accused / confess / acquitted / deflect).
 ## Пусто — судья по умолчанию.
 @export var judge: SuspectData
-## Верные карты для каждого звена.
+## Верные карты для пунктов вашей версии: мотив, место, время, орудие
+## (по правилу «двух путей» — минимум по 2 карты на пункт, кроме места).
 @export var solution: Array[ChainLinkAnswer] = []
 
 @export_group("Обучение")

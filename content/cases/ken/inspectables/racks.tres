@@ -1,0 +1,114 @@
+[gd_resource type="Resource" script_class="InspectableData" format=3]
+
+[ext_resource type="Script" path="res://core/data/conditions/condition_data.gd" id="1_u5fgd"]
+[ext_resource type="Script" path="res://core/data/recipes/recipe_data.gd" id="2_akt02"]
+[ext_resource type="Script" path="res://core/data/effects/effect_data.gd" id="3_wqris"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/ev_marking.tres" id="4_13b0h"]
+[ext_resource type="Script" path="res://core/data/effects/give_card_effect.gd" id="5_j5gyk"]
+[ext_resource type="Script" path="res://core/data/effects/show_text_effect.gd" id="6_dbgye"]
+[ext_resource type="Script" path="res://core/data/recipes/slot_condition.gd" id="7_xdudb"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/act_examine.tres" id="8_drhu1"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/know_customs.tres" id="9_0kqp0"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/item_safe_key.tres" id="10_kyxo1"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/act_search.tres" id="11_54rgh"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/item_lamp.tres" id="12_vraip"]
+[ext_resource type="Script" path="res://core/data/world/inspectable_data.gd" id="13_i23j2"]
+[ext_resource type="Script" path="res://core/data/world/slot_definition.gd" id="14_g7iak"]
+
+[sub_resource type="Resource" id="Resource_je01k"]
+script = ExtResource("5_j5gyk")
+card = ExtResource("4_13b0h")
+
+[sub_resource type="Resource" id="Resource_xbjew"]
+script = ExtResource("6_dbgye")
+text = "Красные **пометки**: этот товар прошёл мимо таможни. А в накладной он чистый."
+
+[sub_resource type="Resource" id="Resource_yppkf"]
+script = ExtResource("7_xdudb")
+card = ExtResource("8_drhu1")
+
+[sub_resource type="Resource" id="Resource_kbbfq"]
+script = ExtResource("7_xdudb")
+card = ExtResource("9_0kqp0")
+
+[sub_resource type="Resource" id="Resource_lr36w"]
+script = ExtResource("2_akt02")
+id = &"examine_customs"
+slots = Array[ExtResource("7_xdudb")]([SubResource("Resource_yppkf"), SubResource("Resource_kbbfq")])
+effects = Array[ExtResource("3_wqris")]([SubResource("Resource_je01k"), SubResource("Resource_xbjew")])
+
+[sub_resource type="Resource" id="Resource_sl300"]
+script = ExtResource("5_j5gyk")
+card = ExtResource("10_kyxo1")
+
+[sub_resource type="Resource" id="Resource_odc52"]
+script = ExtResource("6_dbgye")
+text = "В тёмном углу за ящиками — **ключ** на гвоздике. Похоже, от сейфа."
+
+[sub_resource type="Resource" id="Resource_qjbob"]
+script = ExtResource("7_xdudb")
+card = ExtResource("11_54rgh")
+
+[sub_resource type="Resource" id="Resource_0oogm"]
+script = ExtResource("7_xdudb")
+card = ExtResource("12_vraip")
+
+[sub_resource type="Resource" id="Resource_lewn8"]
+script = ExtResource("2_akt02")
+id = &"search_lamp"
+slots = Array[ExtResource("7_xdudb")]([SubResource("Resource_qjbob"), SubResource("Resource_0oogm")])
+effects = Array[ExtResource("3_wqris")]([SubResource("Resource_sl300"), SubResource("Resource_odc52")])
+
+[sub_resource type="Resource" id="Resource_rhplb"]
+script = ExtResource("6_dbgye")
+text = "Пометки что-то значат, но без знающего человека не понять."
+
+[sub_resource type="Resource" id="Resource_n7cki"]
+script = ExtResource("7_xdudb")
+card = ExtResource("8_drhu1")
+
+[sub_resource type="Resource" id="Resource_bcu1o"]
+script = ExtResource("7_xdudb")
+mode = 4
+
+[sub_resource type="Resource" id="Resource_4h1kw"]
+script = ExtResource("2_akt02")
+id = &"examine_empty"
+slots = Array[ExtResource("7_xdudb")]([SubResource("Resource_n7cki"), SubResource("Resource_bcu1o")])
+effects = Array[ExtResource("3_wqris")]([SubResource("Resource_rhplb")])
+partial = true
+
+[sub_resource type="Resource" id="Resource_m4chj"]
+script = ExtResource("6_dbgye")
+text = "За ящиками темно — без света там ничего не найти."
+
+[sub_resource type="Resource" id="Resource_h5y1x"]
+script = ExtResource("7_xdudb")
+card = ExtResource("11_54rgh")
+
+[sub_resource type="Resource" id="Resource_8ip5d"]
+script = ExtResource("7_xdudb")
+mode = 4
+
+[sub_resource type="Resource" id="Resource_jr6nr"]
+script = ExtResource("2_akt02")
+id = &"search_empty"
+slots = Array[ExtResource("7_xdudb")]([SubResource("Resource_h5y1x"), SubResource("Resource_8ip5d")])
+effects = Array[ExtResource("3_wqris")]([SubResource("Resource_m4chj")])
+partial = true
+
+[sub_resource type="Resource" id="Resource_7tfth"]
+script = ExtResource("14_g7iak")
+
+[sub_resource type="Resource" id="Resource_lyc5q"]
+script = ExtResource("14_g7iak")
+kind = 3
+
+[resource]
+script = ExtResource("13_i23j2")
+id = &"racks"
+title = "Стеллаж с ящиками"
+description = "Ящики с импортным товаром. На боках **цветные пометки**. За ящиками темно."
+description_vague = "Стеллаж."
+slots = Array[ExtResource("14_g7iak")]([SubResource("Resource_7tfth"), SubResource("Resource_lyc5q")])
+recipes = Array[ExtResource("2_akt02")]([SubResource("Resource_lr36w"), SubResource("Resource_lewn8"), SubResource("Resource_4h1kw"), SubResource("Resource_jr6nr")])

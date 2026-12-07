@@ -42,6 +42,10 @@ signal suspect_talks_again(suspect_id: StringName)
 signal contradiction_found(suspect_id: StringName, card: CardData)
 ## Реплика персонажа (DialogueLine) прозвучала.
 signal line_spoken(speaker_id: StringName, text: String)
+## Финал: звено версии обвиняемого сломано.
+signal statement_broken(suspect_id: StringName, statement_id: StringName)
+## Финал: смена фазы (&"version" — защита рухнула, излагаем свою версию).
+signal accusation_phase_changed(phase: StringName)
 signal accusation_finished(result: Dictionary)
 ## Подсказка обучения (HintData) должна появиться на экране.
 signal hint_shown(hint: HintData)

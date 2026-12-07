@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="1_76x8g"]
+
+[resource]
+script = ExtResource("1_76x8g")
+id = &"t_iva_ken_asked"
+title = "«Кен расспрашивал про накладные»"
+description = "Ива: Кен узнал про **двойные накладные**."
+type = 4
+tags = Array[StringName]([&"налоги", &"кен"])

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="1_7stfd"]
+
+[resource]
+script = ExtResource("1_7stfd")
+id = &"item_lamp"
+title = "Фонарик"
+description = "Светит туда, где темно."
+type = 1
+tags = Array[StringName]([&"свет"])
+charges = 3

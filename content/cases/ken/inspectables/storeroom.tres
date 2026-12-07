@@ -1,0 +1,71 @@
+[gd_resource type="Resource" script_class="InspectableData" format=3]
+
+[ext_resource type="Script" path="res://core/data/conditions/condition_data.gd" id="1_i8osa"]
+[ext_resource type="Script" path="res://core/data/recipes/recipe_data.gd" id="2_006vp"]
+[ext_resource type="Script" path="res://core/data/effects/effect_data.gd" id="3_0tn78"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/ev_juice_bottle.tres" id="4_edm1b"]
+[ext_resource type="Script" path="res://core/data/effects/give_card_effect.gd" id="5_7i3ri"]
+[ext_resource type="Script" path="res://core/data/effects/show_text_effect.gd" id="6_mbu1b"]
+[ext_resource type="Script" path="res://core/data/recipes/slot_condition.gd" id="7_hbjej"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/act_sniff.tres" id="8_abqoa"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/know_chemistry.tres" id="9_pmyub"]
+[ext_resource type="Script" path="res://core/data/world/inspectable_data.gd" id="10_6l0ay"]
+[ext_resource type="Script" path="res://core/data/world/slot_definition.gd" id="11_a0h2l"]
+
+[sub_resource type="Resource" id="Resource_hipr8"]
+script = ExtResource("5_7i3ri")
+card = ExtResource("4_edm1b")
+
+[sub_resource type="Resource" id="Resource_c8bt7"]
+script = ExtResource("6_mbu1b")
+text = "В бутылке из-под молока — **грейпфрутовый сок**."
+
+[sub_resource type="Resource" id="Resource_ccthc"]
+script = ExtResource("7_hbjej")
+card = ExtResource("8_abqoa")
+
+[sub_resource type="Resource" id="Resource_7np5h"]
+script = ExtResource("7_hbjej")
+card = ExtResource("9_pmyub")
+
+[sub_resource type="Resource" id="Resource_g6cib"]
+script = ExtResource("2_006vp")
+id = &"sniff_chemistry"
+slots = Array[ExtResource("7_hbjej")]([SubResource("Resource_ccthc"), SubResource("Resource_7np5h")])
+effects = Array[ExtResource("3_0tn78")]([SubResource("Resource_hipr8"), SubResource("Resource_c8bt7")])
+
+[sub_resource type="Resource" id="Resource_cartd"]
+script = ExtResource("6_mbu1b")
+text = "Пахнет не молоком, а горьким **цитрусом**."
+
+[sub_resource type="Resource" id="Resource_o2tb6"]
+script = ExtResource("7_hbjej")
+card = ExtResource("8_abqoa")
+
+[sub_resource type="Resource" id="Resource_c2k83"]
+script = ExtResource("7_hbjej")
+mode = 4
+
+[sub_resource type="Resource" id="Resource_ior65"]
+script = ExtResource("2_006vp")
+id = &"sniff_empty"
+slots = Array[ExtResource("7_hbjej")]([SubResource("Resource_o2tb6"), SubResource("Resource_c2k83")])
+effects = Array[ExtResource("3_0tn78")]([SubResource("Resource_cartd")])
+partial = true
+
+[sub_resource type="Resource" id="Resource_r3dbn"]
+script = ExtResource("11_a0h2l")
+
+[sub_resource type="Resource" id="Resource_spmdn"]
+script = ExtResource("11_a0h2l")
+kind = 2
+
+[resource]
+script = ExtResource("10_6l0ay")
+id = &"storeroom"
+title = "Подсобка Барбары"
+description = "Тесная подсобка: швабры, вёдра. На полке — **бутылка Кена**."
+description_vague = "Подсобка."
+slots = Array[ExtResource("11_a0h2l")]([SubResource("Resource_r3dbn"), SubResource("Resource_spmdn")])
+recipes = Array[ExtResource("2_006vp")]([SubResource("Resource_g6cib"), SubResource("Resource_ior65")])
+starts_hidden = true

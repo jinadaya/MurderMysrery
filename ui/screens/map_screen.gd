@@ -78,9 +78,9 @@ func enter(_params: Dictionary) -> void:
 	var lines: PackedStringArray = []
 	if rt.state.case_outcome != "":
 		lines.append("[b]Дело завершено: %s[/b]" % ("раскрыто" if rt.state.case_outcome == "won" else "закрыто"))
-	lines.append(rt.case_data.get_briefing(rt.mode))
+	lines.append(UI.markup(rt.case_data.get_briefing(rt.mode)))
 	for j in rt.state.journal:
-		lines.append("• " + j)
+		lines.append("• " + UI.markup(j))
 	_journal.text = "\n\n".join(lines)
 	_hand.show_cards(rt.get_hand())
 	_build_markers()

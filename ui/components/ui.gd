@@ -25,6 +25,44 @@ static func label(text: String, size := 18, wrap := false) -> Label:
 	return l
 
 
+## Цвет **ключевых слов** в текстах.
+const KEYWORD_COLOR := "#ffcf6e"
+
+static var _bold_re: RegEx
+
+
+## Текст автора -> BBCode: **слово** становится жирным и цветным.
+## Так игрок видит подсказки, какие слова важны.
+static func markup(text: String) -> String:
+	if _bold_re == null:
+		_bold_re = RegEx.create_from_string("\\*\\*(.+?)\\*\\*")
+	return _bold_re.sub(text, "[b][color=%s]$1[/color][/b]" % KEYWORD_COLOR, true)
+
+
+## Как markup(), но **слова** из links (слово в нижнем регистре -> id)
+## становятся ссылками [url=id]: по нажатию RichTextLabel шлёт meta_clicked(id).
+static func markup_links(text: String, links: Dictionary) -> String:
+	if _bold_re == null:
+		markup("")
+	var out := ""
+	var pos := 0
+	for m in _bold_re.search_all(text):
+		out += text.substr(pos, m.get_start() - pos)
+		var word := m.get_string(1)
+		var key := word.to_lower()
+		if links.has(key):
+			out += "[url=%s][b][color=#8fd0ff][u]%s[/u][/color][/b][/url]" % [links[key], word]
+		else:
+			out += "[b][color=%s]%s[/color][/b]" % [KEYWORD_COLOR, word]
+		pos = m.get_end()
+	return out + text.substr(pos)
+
+
+## Текст автора без разметки — для обычных Label и всплывающих подсказок.
+static func plain(text: String) -> String:
+	return text.replace("**", "")
+
+
 static func rich(text: String = "") -> RichTextLabel:
 	var r := RichTextLabel.new()
 	r.bbcode_enabled = true

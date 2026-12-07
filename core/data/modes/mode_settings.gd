@@ -28,20 +28,17 @@ extends Resource
 @export var deck_slots: int = 10
 
 @export_group("Допрос")
-## Карты подозреваемого лежат лицом вверх (видны темы).
-@export var suspect_cards_face_up: bool = true
 @export var max_tension: int = 3
 @export var silence_rule: GameTypes.SilenceRule = GameTypes.SilenceRule.UNTIL_ANY_NEW_EVIDENCE
 
 @export_group("Финал")
-## Показывать, какими опровержениями будет защищаться обвиняемый.
-@export var show_refutation_hints: bool = true
-## Убедительность игрока.
+## Показывать подсказки к звеньям версии обвиняемого (StoryStatementData.hint).
+@export var show_story_hints: bool = true
+## Убедительность игрока: столько неудачных попыток можно себе позволить.
 @export var player_conviction: int = 3
-## Самообладание обвиняемого по умолчанию.
-@export var default_composure: int = 5
-## Бонус к урону, если соседние звенья имеют общий тег.
-@export var coherence_bonus: int = 1
+## Шанс признания, если в вашей версии верны 3 из 4 пунктов.
+## Не повезло — обвиняемый держится, но один пункт можно заменить.
+@export_range(0.0, 1.0) var partial_confession_chance: float = 0.5
 @export var accusation_fail_rule: GameTypes.AccusationFailRule = GameTypes.AccusationFailRule.RETRY_WITH_LOSSES
 ## Сколько всего попыток обвинения (при RETRY_WITH_LOSSES).
 @export var accusation_attempts: int = 2

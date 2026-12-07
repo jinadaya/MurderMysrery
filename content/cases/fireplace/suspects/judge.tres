@@ -1,37 +1,58 @@
 [gd_resource type="Resource" script_class="SuspectData" format=3]
 
-[ext_resource type="Script" path="res://core/data/dialogue/dialogue_line.gd" id="1_hg1ya"]
-[ext_resource type="Script" path="res://core/data/conditions/condition_data.gd" id="2_wg7hs"]
-[ext_resource type="Script" path="res://core/data/effects/effect_data.gd" id="3_av6dk"]
-[ext_resource type="Script" path="res://core/data/dialogue/dialogue_data.gd" id="4_ybk0h"]
-[ext_resource type="Script" path="res://core/data/suspects/suspect_card_data.gd" id="5_oiaop"]
-[ext_resource type="Script" path="res://core/data/suspects/refutation_data.gd" id="6_7qxg6"]
-[ext_resource type="Script" path="res://core/data/suspects/suspect_data.gd" id="7_bwsit"]
+[ext_resource type="Script" path="res://core/data/dialogue/dialogue_line.gd" id="1_ybk0h"]
+[ext_resource type="Script" path="res://core/data/conditions/condition_data.gd" id="2_oiaop"]
+[ext_resource type="Script" path="res://core/data/effects/effect_data.gd" id="3_7qxg6"]
+[ext_resource type="Script" path="res://core/data/dialogue/dialogue_data.gd" id="4_bwsit"]
+[ext_resource type="Script" path="res://core/data/suspects/suspect_card_data.gd" id="5_cv1ly"]
+[ext_resource type="Script" path="res://core/data/suspects/suspect_data.gd" id="6_rqock"]
+[ext_resource type="Script" path="res://core/data/suspects/story_statement_data.gd" id="7_luwws"]
+[ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="8_72olf"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/ev_wound.tres" id="9_nclsc"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/ev_ash_knife.tres" id="10_vq84o"]
 
-[sub_resource type="Resource" id="Resource_cv1ly"]
-script = ExtResource("1_hg1ya")
+[sub_resource type="Resource" id="Resource_oy34h"]
+script = ExtResource("1_ybk0h")
 trigger = &"accused"
-text = "Суд слушает. Вы утверждаете, что убийства не было?"
+text = "Суд слушает. Вы утверждаете, что это несчастный случай?"
 
-[sub_resource type="Resource" id="Resource_rqock"]
-script = ExtResource("1_hg1ya")
+[sub_resource type="Resource" id="Resource_5pxou"]
+script = ExtResource("1_ybk0h")
+trigger = &"returned"
+text = "Это не несчастный случай. Возвращайтесь к расследованию."
+
+[sub_resource type="Resource" id="Resource_20i43"]
+script = ExtResource("1_ybk0h")
 trigger = &"confess"
 text = "Что ж, суд принимает вашу версию."
 
-[sub_resource type="Resource" id="Resource_luwws"]
-script = ExtResource("1_hg1ya")
+[sub_resource type="Resource" id="Resource_q662d"]
+script = ExtResource("1_ybk0h")
 trigger = &"acquitted"
-text = "Суд не убеждён. Дело остаётся открытым."
+text = "Несчастный случай. Дело закрыто."
 
-[sub_resource type="Resource" id="Resource_72olf"]
-script = ExtResource("4_ybk0h")
-lines = Array[ExtResource("1_hg1ya")]([SubResource("Resource_cv1ly"), SubResource("Resource_rqock"), SubResource("Resource_luwws")])
+[sub_resource type="Resource" id="Resource_jrwgd"]
+script = ExtResource("1_ybk0h")
+trigger = &"deflect"
+text = "Это ничего не меняет."
+
+[sub_resource type="Resource" id="Resource_8yu0h"]
+script = ExtResource("4_bwsit")
+lines = Array[ExtResource("1_ybk0h")]([SubResource("Resource_oy34h"), SubResource("Resource_5pxou"), SubResource("Resource_20i43"), SubResource("Resource_q662d"), SubResource("Resource_jrwgd")])
+
+[sub_resource type="Resource" id="Resource_mo6mg"]
+script = ExtResource("7_luwws")
+id = &"j1"
+text = "Хозяин оступился и упал у **камина**."
+is_lie = true
+broken_by = Array[ExtResource("8_72olf")]([ExtResource("9_nclsc"), ExtResource("10_vq84o")])
+defense = "Старики падают, такое бывает."
 
 [resource]
-script = ExtResource("7_bwsit")
+script = ExtResource("6_rqock")
 id = &"judge"
 display_name = "Судья Хэллоуэй"
 description = "Суду нужна версия, а не догадки."
 placeholder_color = Color(0.12, 0.12, 0.15, 1)
-dialogue = SubResource("Resource_72olf")
-composure = 3
+dialogue = SubResource("Resource_8yu0h")
+story = Array[ExtResource("7_luwws")]([SubResource("Resource_mo6mg")])

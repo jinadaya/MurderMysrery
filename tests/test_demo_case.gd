@@ -3,6 +3,8 @@ extends TestCase
 
 const CASE_PATH := "res://content/cases/fireplace/case.tres"
 
+const L := GameTypes.ChainLink
+
 var c: CaseData
 var rt: CaseRuntime
 
@@ -67,25 +69,32 @@ func test_full_playthrough() -> void:
 	var cook := c.find_suspect(&"cook")
 	var s := rt.start_interrogation(cook)
 	s.begin()
+	check_eq(s.questions().size(), 4, "три базовых вопроса + вопрос про нож (нож уже найден)")
 	check(not rt.is_location_available(&"kitchen"))
-	check_eq(s.play_card(A.call("ev_ash_knife")).kind, InterrogationSession.Kind.REVEALED)
-	check(rt.is_location_available(&"kitchen"), "кухня открылась после показания")
-	check_eq(s.play_card(A.call("ev_garden_soil")).kind, InterrogationSession.Kind.CONTRADICTION)
-	check(rt.has_card(&"c_cook_library"))
+	s.ask(cook.find_card(&"q_knife"))
+	check(rt.is_location_available(&"kitchen"), "кухня открылась после ответа про нож")
+	var doing := cook.find_card(&"doing")
+	s.ask(doing)
+	s.ask(s.follow_ups(doing)[0])
+	check(rt.has_card(&"t_cook_dinner"), "уточнение «подал ужин»")
+	var dinner := cook.find_card(&"doing_dinner")
+	check_eq(s.challenge(dinner, A.call("ev_receipt")).kind, InterrogationSession.Kind.FOLLOW_UP, "расписка открывает долг")
+	check(rt.has_card(&"t_cook_debt"))
+	var where := cook.find_card(&"where")
+	s.ask(where)
+	check_eq(s.challenge(where, A.call("ev_garden_soil")).kind, InterrogationSession.Kind.CONTRADICTION)
+	check(rt.has_card(&"c_cook_lied"))
 
 	var a := rt.start_accusation(cook)
 	a.begin()
-	a.place_link(A.call("ev_debt_letter"))
-	var st := a.place_link(A.call("ev_ash_knife"))
-	if st.refutation:
-		a.counter(A.call("t_knife_missing"))
-	a.place_link(A.call("pl_living_room"))
-	st = a.place_link(A.call("p_cook"))
-	if st.refutation:
-		a.counter(A.call("c_cook_library"))
-	if not a.is_finished():
-		st = a.place_link(A.call("ev_footprint"))
-		if st.refutation:
-			a.counter(A.call("ev_garden_soil"))
+	var lie: StoryStatementData = a.current[2]
+	check(a.attack(lie, A.call("c_cook_lied")).retreated, "отступил на «был в саду»")
+	var st: StoryStatementData = a.current[2]
+	check(a.attack(st, A.call("ev_footprint")).defense_collapsed, "след у камина ломает защиту")
+	a.place(L.MOTIVE, A.call("ev_receipt"))
+	a.place(L.PLACE, A.call("pl_living_room"))
+	a.place(L.TIME, A.call("c_cook_lied"))
+	a.place(L.WEAPON, A.call("ev_ash_knife"))
+	var r := a.present()
+	check_eq(r.correct, 4)
 	check_eq(a.status, AccusationSession.Status.CONFESSION, "признание повара")
-	check_eq(a.correct_links(), a.placed.size(), "все выложенные звенья верны")

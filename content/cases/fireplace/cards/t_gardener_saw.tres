@@ -5,8 +5,7 @@
 [resource]
 script = ExtResource("1_sjq8w")
 id = &"t_gardener_saw"
-title = "«Видел повара у сарая около девяти»"
-description = "Слова садовника."
+title = "«Видел повара у сарая около восьми»"
+description = "Садовник видел **повара** в саду в **20:00**."
 type = 4
 tags = Array[StringName]([&"сад", &"повар", &"вечер"])
-chain_roles = Array[int]([4])

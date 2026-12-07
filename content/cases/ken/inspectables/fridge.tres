@@ -1,0 +1,70 @@
+[gd_resource type="Resource" script_class="InspectableData" format=3]
+
+[ext_resource type="Script" path="res://core/data/conditions/condition_data.gd" id="1_uubvh"]
+[ext_resource type="Script" path="res://core/data/recipes/recipe_data.gd" id="2_4cvit"]
+[ext_resource type="Script" path="res://core/data/effects/effect_data.gd" id="3_4r6iq"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/ev_fridge_shelves.tres" id="4_fq18r"]
+[ext_resource type="Script" path="res://core/data/effects/give_card_effect.gd" id="5_2dg7v"]
+[ext_resource type="Script" path="res://core/data/effects/show_text_effect.gd" id="6_u2xyw"]
+[ext_resource type="Script" path="res://core/data/recipes/slot_condition.gd" id="7_icmpu"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/act_search.tres" id="8_ox6b6"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/item_lamp.tres" id="9_aidym"]
+[ext_resource type="Script" path="res://core/data/world/inspectable_data.gd" id="10_86avp"]
+[ext_resource type="Script" path="res://core/data/world/slot_definition.gd" id="11_rpg32"]
+
+[sub_resource type="Resource" id="Resource_mcr8h"]
+script = ExtResource("5_2dg7v")
+card = ExtResource("4_fq18r")
+
+[sub_resource type="Resource" id="Resource_brav0"]
+script = ExtResource("6_u2xyw")
+text = "Полки: Кен, Барбара, Шонни. На полке **Кена** — липкие капли **сока**. На полке **Барбары** пусто."
+
+[sub_resource type="Resource" id="Resource_dou88"]
+script = ExtResource("7_icmpu")
+card = ExtResource("8_ox6b6")
+
+[sub_resource type="Resource" id="Resource_cqtnj"]
+script = ExtResource("7_icmpu")
+card = ExtResource("9_aidym")
+
+[sub_resource type="Resource" id="Resource_6rop2"]
+script = ExtResource("2_4cvit")
+id = &"search_lamp"
+slots = Array[ExtResource("7_icmpu")]([SubResource("Resource_dou88"), SubResource("Resource_cqtnj")])
+effects = Array[ExtResource("3_4r6iq")]([SubResource("Resource_mcr8h"), SubResource("Resource_brav0")])
+
+[sub_resource type="Resource" id="Resource_3esfl"]
+script = ExtResource("6_u2xyw")
+text = "Внутри темно, ничего не разобрать."
+
+[sub_resource type="Resource" id="Resource_x0dwk"]
+script = ExtResource("7_icmpu")
+card = ExtResource("8_ox6b6")
+
+[sub_resource type="Resource" id="Resource_d3raf"]
+script = ExtResource("7_icmpu")
+mode = 4
+
+[sub_resource type="Resource" id="Resource_3hmwr"]
+script = ExtResource("2_4cvit")
+id = &"search_empty"
+slots = Array[ExtResource("7_icmpu")]([SubResource("Resource_x0dwk"), SubResource("Resource_d3raf")])
+effects = Array[ExtResource("3_4r6iq")]([SubResource("Resource_3esfl")])
+partial = true
+
+[sub_resource type="Resource" id="Resource_viuia"]
+script = ExtResource("11_rpg32")
+
+[sub_resource type="Resource" id="Resource_7tagr"]
+script = ExtResource("11_rpg32")
+kind = 1
+
+[resource]
+script = ExtResource("10_86avp")
+id = &"fridge"
+title = "Холодильник"
+description = "Холодильник с подписанными **полками**. Лампочка внутри **не горит**."
+description_vague = "Холодильник."
+slots = Array[ExtResource("11_rpg32")]([SubResource("Resource_viuia"), SubResource("Resource_7tagr")])
+recipes = Array[ExtResource("2_4cvit")]([SubResource("Resource_6rop2"), SubResource("Resource_3hmwr")])

@@ -10,9 +10,8 @@ extends PanelContainer
 signal pressed(card: CardData)
 
 const SIZE := Vector2(132, 180)
-## Показывать теги на лицевой стороне. По умолчанию выключено: теги видны
-## во всплывающей подсказке, а на карте не отвлекают.
-static var show_tags := false
+## Скрытые метки карты (CardData.tags) игроку не показываются — подсказкой
+## служат **жирные слова** в текстах.
 
 var card: CardData
 var face_down := false
@@ -25,7 +24,6 @@ var footer := ""
 var _style: StyleBoxFlat
 var _title: Label
 var _type: Label
-var _tags: Label
 var _footer: Label
 var _art: TextureRect
 
@@ -53,10 +51,8 @@ func _build() -> void:
 	_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_title = UI.label("", 16, true)
 	_title.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_tags = UI.label("", 11, true)
-	_tags.modulate = Color(1, 1, 1, 0.65)
 	_footer = UI.label("", 12)
-	for c in [_type, _art, _title, _tags, _footer]:
+	for c in [_type, _art, _title, _footer]:
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		v.add_child(c)
 
@@ -92,24 +88,18 @@ func _refresh() -> void:
 		_style.border_color = Color(0.4, 0.35, 0.45)
 		_type.text = ""
 		_title.text = "?"
-		_tags.text = ""
 		_footer.text = ""
 		_art.texture = null
 		return
 	_style.bg_color = col.darkened(0.35)
 	_style.border_color = Color(1, 0.85, 0.3) if selected else col.lightened(0.2)
 	_type.text = GameTypes.card_type_name(card.type)
-	_title.text = card.title
-	var tags: PackedStringArray = []
-	for t in card.tags:
-		tags.append("#" + String(t))
-	_tags.text = " ".join(tags)
-	_tags.visible = show_tags
+	_title.text = UI.plain(card.title)
 	_footer.text = footer
 	_art.texture = card.art
 	_art.visible = card.art != null
 	modulate = Color(1, 1, 1, 0.4) if disabled else Color.WHITE
-	tooltip_text = card.description + ("\nТемы: " + ", ".join(Array(card.tags).map(func(t): return String(t))) if not card.tags.is_empty() else "")
+	tooltip_text = UI.plain(card.description)
 
 
 func _gui_input(event: InputEvent) -> void:

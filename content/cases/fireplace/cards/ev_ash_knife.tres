@@ -6,6 +6,5 @@
 script = ExtResource("1_vpcm2")
 id = &"ev_ash_knife"
 title = "Нож из золы"
-description = "Кухонный нож, спрятанный в золе камина."
+description = "**Кухонный нож**, спрятанный в золе камина."
 tags = Array[StringName]([&"нож", &"кухня", &"кровь"])
-chain_roles = Array[int]([1, 4])

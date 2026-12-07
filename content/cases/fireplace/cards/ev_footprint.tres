@@ -5,7 +5,6 @@
 [resource]
 script = ExtResource("1_s6vwb")
 id = &"ev_footprint"
-title = "След 42 размера"
-description = "Чёрный от сажи след ботинка 42 размера."
-tags = Array[StringName]([&"след", &"обувь", &"сад"])
-chain_roles = Array[int]([4])
+title = "След 42 размера у камина"
+description = "Чёрный от сажи след ботинка **42 размера** прямо у камина."
+tags = Array[StringName]([&"след", &"обувь"])

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="1_xn1ao"]
+
+[resource]
+script = ExtResource("1_xn1ao")
+id = &"item_safe_key"
+title = "Ключ от сейфа"
+description = "Маленький ключ на гвоздике за ящиками. От **сейфа**?"
+type = 1
+tags = Array[StringName]([&"ключ"])
+charges = 1

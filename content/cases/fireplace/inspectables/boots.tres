@@ -18,7 +18,7 @@ card = ExtResource("4_422kv")
 
 [sub_resource type="Resource" id="Resource_cv2hm"]
 script = ExtResource("6_kcgl0")
-text = "Свежая садовая земля. Внутри метка: «Гровс» — это ботинки повара."
+text = "Свежая **садовая земля**. Внутри метка: «Гровс» — это ботинки **повара**."
 
 [sub_resource type="Resource" id="Resource_2pr6g"]
 script = ExtResource("7_msohg")

@@ -19,9 +19,13 @@ extends Resource
 ##   card_gained:<id карты>
 ##   charges_empty                 — у предмета кончились заряды
 ##   talk_started:<id>             — начат разговор с персонажем
-##   suspect_revealed, suspect_miss, suspect_silenced, contradiction
+##   suspect_revealed              — прозвучал ответ на вопрос/уточнение
+##   suspect_miss, suspect_silenced, contradiction
+##   suspect_card_added:<id подозреваемого> — появился новый вопрос
 ##   location_unlocked:<id>
 ##   accusation_started, judge_started
+##   statement_broken              — в финале сломано звено версии
+##   accusation_version            — защита рухнула, игрок излагает свою версию
 
 @export var id: StringName
 @export var trigger: StringName

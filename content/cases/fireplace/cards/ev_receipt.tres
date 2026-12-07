@@ -6,6 +6,5 @@
 script = ExtResource("1_bkb1e")
 id = &"ev_receipt"
 title = "Расписка повара"
-description = "Повар обязуется вернуть хозяину 300 фунтов."
+description = "**Повар** обязуется вернуть хозяину **300 фунтов**."
 tags = Array[StringName]([&"долги", &"повар"])
-chain_roles = Array[int]([0, 4])

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="1_lwv6e"]
+
+[resource]
+script = ExtResource("1_lwv6e")
+id = &"ev_juice_pack"
+title = "Пустой пакет от сока у начальника"
+description = "Пустой пакет **грейпфрутового сока** в корзине Деви. На пакете подпись: «**Барбара**»."
+tags = Array[StringName]([&"сок", &"деви"])

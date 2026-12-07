@@ -1,62 +1,57 @@
 class_name DuelRules
 extends RefCounted
-## Правила карточной партии (раздел 6–7). Общие для допроса и финала.
-## Только чистые функции: «что будет, если положить эту карту».
-## Изменением состояния занимаются InterrogationSession и AccusationSession.
+## Правила допроса и финала (разделы 6–7). Только чистые функции: «что будет,
+## если положить эту карту». Состояние меняют InterrogationSession и
+## AccusationSession.
+
+## Пункты «вашей версии» в финале — по порядку на столе.
+const VERSION_LINKS: Array[GameTypes.ChainLink] = [
+	GameTypes.ChainLink.MOTIVE,
+	GameTypes.ChainLink.PLACE,
+	GameTypes.ChainLink.TIME,
+	GameTypes.ChainLink.WEAPON,
+]
+
+## Какими картами можно оспаривать ответы на допросе и ломать версию в финале.
+const ATTACK_TYPES: Array[GameTypes.CardType] = [
+	GameTypes.CardType.EVIDENCE,
+	GameTypes.CardType.TESTIMONY,
+	GameTypes.CardType.CONTRADICTION,
+	GameTypes.CardType.PLACE,
+]
 
 
-## Какую ложь на столе накрывает карта игрока (или null).
-static func find_contradicted_lie(lies_on_table: Array, card: CardData) -> SuspectCardData:
-	for lie in lies_on_table:
-		if lie != null and lie.can_be_contradicted_by(card):
-			return lie
-	return null
+## Ломает ли карта звено версии подозреваемого.
+static func breaks_statement(st: StoryStatementData, card: CardData, suspect: SuspectData) -> bool:
+	if st == null or suspect == null:
+		return false
+	return st.is_broken_by(card, suspect.contradiction_ids())
 
 
-## Какую скрытую карту подозреваемого переворачивает карта игрока
-## (первая с общим тегом) или null.
-static func find_reveal(hidden_cards: Array, card: CardData) -> SuspectCardData:
-	for sc in hidden_cards:
-		if sc != null and card.shares_tag_with(sc.tags):
-			return sc
-	return null
-
-
-## Перебивает ли карта опровержение.
-static func counters(refutation: RefutationData, card: CardData) -> bool:
-	return refutation != null and refutation.is_countered_by(card)
-
-
-## Урон по самообладанию за звено: 1 + бонус за связность истории
-## (общий тег с картой предыдущего звена).
-static func link_damage(prev_card: CardData, card: CardData, coherence_bonus: int) -> int:
-	var dmg := 1
-	if prev_card != null and card != null and card.shares_tag_with(prev_card.tags):
-		dmg += coherence_bonus
-	return dmg
-
-
-## Какие типы карт можно положить в звено (таблица раздела 7).
+## Какие типы карт подходят к пункту вашей версии. Роль карты не
+## проверяется: угадать, какая из улик — мотив, должен сам игрок.
 static func link_accepts_type(link: GameTypes.ChainLink, card_type: GameTypes.CardType) -> bool:
 	match link:
-		GameTypes.ChainLink.MOTIVE, GameTypes.ChainLink.PROOF:
+		GameTypes.ChainLink.MOTIVE:
+			return card_type in [GameTypes.CardType.EVIDENCE, GameTypes.CardType.TESTIMONY, GameTypes.CardType.CONTRADICTION, GameTypes.CardType.KNOWLEDGE]
+		GameTypes.ChainLink.PLACE:
+			return card_type in [GameTypes.CardType.PLACE, GameTypes.CardType.TESTIMONY, GameTypes.CardType.CONTRADICTION]
+		GameTypes.ChainLink.TIME:
 			return card_type in [GameTypes.CardType.EVIDENCE, GameTypes.CardType.TESTIMONY, GameTypes.CardType.CONTRADICTION]
 		GameTypes.ChainLink.WEAPON:
-			return card_type == GameTypes.CardType.EVIDENCE
-		GameTypes.ChainLink.PLACE:
-			return card_type == GameTypes.CardType.PLACE
-		GameTypes.ChainLink.KILLER:
-			return card_type == GameTypes.CardType.PERSON
+			return card_type in [GameTypes.CardType.EVIDENCE, GameTypes.CardType.ITEM, GameTypes.CardType.TESTIMONY]
 	return false
 
 
-## Можно ли положить карту в звено: тип подходит И у карты есть эта роль.
-## Для Места и Убийцы роль не требуется — подходит любая карта Места/Персоны.
 static func can_place_in_link(link: GameTypes.ChainLink, card: CardData) -> bool:
-	if card == null or not link_accepts_type(link, card.type):
-		return false
-	if link == GameTypes.ChainLink.PLACE or link == GameTypes.ChainLink.KILLER:
-		return true
-	if card.type == GameTypes.CardType.CONTRADICTION:
-		return true
-	return card.can_fill_link(link)
+	return card != null and link_accepts_type(link, card.type)
+
+
+## Сколько пунктов версии совпали с решением дела. placed: link -> CardData.
+static func count_correct(case_data: CaseData, placed: Dictionary) -> int:
+	var n := 0
+	for link in placed:
+		var ans := case_data.answer_for(link)
+		if ans != null and ans.accepts(placed[link]):
+			n += 1
+	return n

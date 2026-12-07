@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="LocationData" format=3]
+
+[ext_resource type="PackedScene" path="res://content/cases/ken/dioramas/locker_room.tscn" id="1_5o6y8"]
+[ext_resource type="Script" path="res://core/data/world/inspectable_data.gd" id="2_m8q15"]
+[ext_resource type="Resource" path="res://content/cases/ken/inspectables/body.tres" id="3_fjxv7"]
+[ext_resource type="Resource" path="res://content/cases/ken/inspectables/table.tres" id="4_1pi5r"]
+[ext_resource type="Resource" path="res://content/cases/ken/inspectables/ken_locker.tres" id="5_80lye"]
+[ext_resource type="Resource" path="res://content/cases/ken/inspectables/sink.tres" id="6_cjg3n"]
+[ext_resource type="Resource" path="res://content/cases/ken/inspectables/fridge.tres" id="7_jlj3h"]
+[ext_resource type="Resource" path="res://content/cases/ken/inspectables/window.tres" id="8_mddo8"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/pl_locker_room.tres" id="9_bnsew"]
+[ext_resource type="Script" path="res://core/data/world/location_data.gd" id="10_dj8qs"]
+[ext_resource type="Script" path="res://core/data/suspects/suspect_data.gd" id="11_80dxo"]
+[ext_resource type="Resource" path="res://content/cases/ken/suspects/barbara.tres" id="12_vos0p"]
+
+[resource]
+script = ExtResource("10_dj8qs")
+id = &"locker_room"
+title = "Раздевалка охраны"
+description = "Здесь умер Кен."
+diorama_scene = ExtResource("1_5o6y8")
+inspectables = Array[ExtResource("2_m8q15")]([ExtResource("3_fjxv7"), ExtResource("4_1pi5r"), ExtResource("5_80lye"), ExtResource("6_cjg3n"), ExtResource("7_jlj3h"), ExtResource("8_mddo8")])
+suspects = Array[ExtResource("11_80dxo")]([ExtResource("12_vos0p")])
+place_card = ExtResource("9_bnsew")
+map_position = Vector2(0.3, 0.45)

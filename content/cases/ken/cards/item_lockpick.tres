@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="1_dchlr"]
+
+[resource]
+script = ExtResource("1_dchlr")
+id = &"item_lockpick"
+title = "Отмычка"
+description = "Один хороший замок — одна отмычка."
+type = 1
+tags = Array[StringName]([&"замок"])
+charges = 1

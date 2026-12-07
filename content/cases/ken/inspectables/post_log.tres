@@ -1,0 +1,70 @@
+[gd_resource type="Resource" script_class="InspectableData" format=3]
+
+[ext_resource type="Script" path="res://core/data/conditions/condition_data.gd" id="1_eiqwp"]
+[ext_resource type="Script" path="res://core/data/recipes/recipe_data.gd" id="2_fvgq0"]
+[ext_resource type="Script" path="res://core/data/effects/effect_data.gd" id="3_i2fry"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/ev_forged_log.tres" id="4_pfq02"]
+[ext_resource type="Script" path="res://core/data/effects/give_card_effect.gd" id="5_w18cv"]
+[ext_resource type="Script" path="res://core/data/effects/show_text_effect.gd" id="6_6j2nb"]
+[ext_resource type="Script" path="res://core/data/recipes/slot_condition.gd" id="7_hv2dd"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/act_examine.tres" id="8_gox52"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/item_magnifier.tres" id="9_8qeoy"]
+[ext_resource type="Script" path="res://core/data/world/inspectable_data.gd" id="10_m8ku0"]
+[ext_resource type="Script" path="res://core/data/world/slot_definition.gd" id="11_ooql8"]
+
+[sub_resource type="Resource" id="Resource_0x6ui"]
+script = ExtResource("5_w18cv")
+card = ExtResource("4_pfq02")
+
+[sub_resource type="Resource" id="Resource_yb0g1"]
+script = ExtResource("6_6j2nb")
+text = "Запись в **18:00** сделана **другими чернилами** — её вписали позже."
+
+[sub_resource type="Resource" id="Resource_sfsoi"]
+script = ExtResource("7_hv2dd")
+card = ExtResource("8_gox52")
+
+[sub_resource type="Resource" id="Resource_um722"]
+script = ExtResource("7_hv2dd")
+card = ExtResource("9_8qeoy")
+
+[sub_resource type="Resource" id="Resource_qddyn"]
+script = ExtResource("2_fvgq0")
+id = &"examine_magnifier"
+slots = Array[ExtResource("7_hv2dd")]([SubResource("Resource_sfsoi"), SubResource("Resource_um722")])
+effects = Array[ExtResource("3_i2fry")]([SubResource("Resource_0x6ui"), SubResource("Resource_yb0g1")])
+
+[sub_resource type="Resource" id="Resource_f5ym4"]
+script = ExtResource("6_6j2nb")
+text = "Запись в **18:00** какая-то не такая. Рассмотреть бы поближе."
+
+[sub_resource type="Resource" id="Resource_qivq5"]
+script = ExtResource("7_hv2dd")
+card = ExtResource("8_gox52")
+
+[sub_resource type="Resource" id="Resource_w7c8d"]
+script = ExtResource("7_hv2dd")
+mode = 4
+
+[sub_resource type="Resource" id="Resource_3ngn3"]
+script = ExtResource("2_fvgq0")
+id = &"examine_empty"
+slots = Array[ExtResource("7_hv2dd")]([SubResource("Resource_qivq5"), SubResource("Resource_w7c8d")])
+effects = Array[ExtResource("3_i2fry")]([SubResource("Resource_f5ym4")])
+partial = true
+
+[sub_resource type="Resource" id="Resource_unhvd"]
+script = ExtResource("11_ooql8")
+
+[sub_resource type="Resource" id="Resource_qumxo"]
+script = ExtResource("11_ooql8")
+kind = 1
+
+[resource]
+script = ExtResource("10_m8ku0")
+id = &"post_log"
+title = "Журнал поста"
+description = "Журнал обходов. Записи каждые полчаса, ровным почерком."
+description_vague = "Журнал."
+slots = Array[ExtResource("11_ooql8")]([SubResource("Resource_unhvd"), SubResource("Resource_qumxo")])
+recipes = Array[ExtResource("2_fvgq0")]([SubResource("Resource_qddyn"), SubResource("Resource_3ngn3")])

@@ -16,7 +16,9 @@ extends Resource
 @export var person_card: CardData
 
 @export_group("Допрос")
-## Рука подозреваемого: 4–6 карт Факт/Ложь/Алиби.
+## Вопросы и ответы (см. SuspectCardData). Обычно базовые: где был,
+## что делал, видел ли погибшего — плюс скрытые, которые появляются
+## по ходу дела.
 @export var hand: Array[SuspectCardData] = []
 ## Максимум напряжения. -1 = из настроек режима.
 @export var max_tension: int = -1
@@ -24,10 +26,9 @@ extends Resource
 @export var dialogue: DialogueData
 
 @export_group("Финал")
-## Набор защит в финальной дуэли.
-@export var refutations: Array[RefutationData] = []
-## Самообладание в финале. -1 = из настроек режима.
-@export var composure: int = -1
+## Версия событий, которую он отстаивает в финале (по порядку времени).
+## У невиновного вся версия — правда. Пусто — движок соберёт версию-заглушку.
+@export var story: Array[StoryStatementData] = []
 
 
 func find_card(card_id: StringName) -> SuspectCardData:
@@ -37,20 +38,17 @@ func find_card(card_id: StringName) -> SuspectCardData:
 	return null
 
 
-func all_tags() -> Array[StringName]:
+## id карт Противоречий, которые игрок может получить на его допросе.
+func contradiction_ids() -> Array[StringName]:
 	var out: Array[StringName] = []
 	for c in hand:
-		if c == null:
-			continue
-		for t in c.tags:
-			if not out.has(t):
-				out.append(t)
+		if c != null and c.is_lie() and c.contradiction_card != null:
+			out.append(c.contradiction_card.id)
 	return out
 
 
-func refutations_for(link: GameTypes.ChainLink) -> Array[RefutationData]:
-	var out: Array[RefutationData] = []
-	for r in refutations:
-		if r != null and r.link == link:
-			out.append(r)
-	return out
+func has_lies_in_story() -> bool:
+	for st in story:
+		if st != null and st.is_lie:
+			return true
+	return false

@@ -1,26 +1,46 @@
 class_name InterrogationSession
 extends RefCounted
-## Одна партия-допрос с подозреваемым (раздел 6).
-## Интерфейс (TableView) создаёт сессию через runtime.start_interrogation()
-## и вызывает play_card(). Всё состояние хранится в CaseState, поэтому
-## партию можно прервать и продолжить позже.
+## Допрос (раздел 6): вопросы, ответы и попытки их оспорить.
+##
+##   var s := runtime.start_interrogation(suspect)
+##   s.begin()                    -> приветствие («Что вам нужно?»)
+##   s.questions()                -> вопросы, которые ещё не задавали
+##   s.ask(sc)                    -> AskResult: ответ, полученные показания
+##   s.answers()                  -> прозвучавшие ответы
+##   s.follow_ups(sc)             -> уточнения по **жирным словам** ответа
+##   s.ask(follow_up)             -> то же, что вопрос
+##   s.challenge(sc, card)        -> PlayResult: оспорить ответ картой
+##
+## Вопросы и уточнения ничего не стоят. Оспорить ложь верной картой —
+## получить Противоречие (и правду). Карта, открывающая уточнение, — тоже
+## удача. Иначе собеседник объясняется, напряжение +1; на максимуме он
+## замолкает до новой улики.
+## Всё состояние — в CaseState, разговор можно прервать и продолжить.
 
 enum Kind {
-	REVEALED,      ## Перевёрнута карта подозреваемого, получено показание.
 	CONTRADICTION, ## Ложь накрыта, получено Противоречие.
+	FOLLOW_UP,     ## Карта открыла уточнение.
 	MISS,          ## Мимо, напряжение +1.
-	REPEAT,        ## Карту уже показывали — ничего не происходит.
+	REPEAT,        ## Эту карту против этого ответа уже пробовали.
 	SILENT,        ## Подозреваемый молчит.
+	ALREADY,       ## Ложь уже накрыта.
 }
+
+class AskResult:
+	var answer: SuspectCardData
+	var gained: Array[CardData] = []
+	## Ответ (text) — для удобства интерфейса.
+	var line: String = ""
 
 class PlayResult:
 	var kind: Kind = Kind.MISS
 	var suspect_card: SuspectCardData
-	var matched_tags: Array[StringName] = []
 	var gained: Array[CardData] = []
 	## Реплика подозреваемого в ответ.
 	var line: String = ""
 	var became_silent: bool = false
+	## Открытые этим ходом уточнения (правда после Противоречия и т.п.).
+	var revealed: Array[SuspectCardData] = []
 
 var runtime: CaseRuntime
 var suspect: SuspectData
@@ -31,21 +51,22 @@ func _init(p_runtime: CaseRuntime, p_suspect: SuspectData) -> void:
 	suspect = p_suspect
 
 
-## Начало партии: знакомство, вступительное заявление, приветствие.
+## Начало разговора: знакомство, приветствие, слова «без вопроса».
 ## Возвращает реплику приветствия.
 func begin() -> String:
 	runtime.meet_suspect(suspect)
+	var greeting := runtime.say(suspect, &"greeting")
 	for sc in present_cards():
-		if sc.is_opening_statement and not is_revealed(sc):
+		if sc.is_opening() and not is_revealed(sc):
 			_reveal(sc)
-	return runtime.say(suspect, &"greeting")
+	return greeting
 
 
 func st() -> CaseState.SuspectState:
 	return runtime.state.get_suspect(suspect.id)
 
 
-## Карты подозреваемого, лежащие на столе (открытые и закрытые).
+## Все вопросы/ответы этой партии (кроме ещё скрытых).
 func present_cards() -> Array[SuspectCardData]:
 	var out: Array[SuspectCardData] = []
 	for sc in suspect.hand:
@@ -62,25 +83,60 @@ func is_contradicted(sc: SuspectCardData) -> bool:
 	return st().contradicted.has(String(sc.id))
 
 
-func hidden_cards() -> Array[SuspectCardData]:
+## Вопросы верхнего уровня, которые ещё можно задать.
+func questions() -> Array[SuspectCardData]:
 	var out: Array[SuspectCardData] = []
 	for sc in present_cards():
-		if not is_revealed(sc):
+		if not sc.is_follow_up() and not sc.is_opening() and not is_revealed(sc) and is_available(sc):
 			out.append(sc)
 	return out
 
 
-## Открытая ложь, ещё не накрытая.
-func open_lies() -> Array[SuspectCardData]:
+## Закрытые темы: всё, что собеседник ещё может рассказать (рубашкой вверх).
+## Правда, которую открывает только Противоречие, сюда не входит — это секрет.
+func closed_topics() -> Array[SuspectCardData]:
 	var out: Array[SuspectCardData] = []
 	for sc in present_cards():
-		if sc.is_lie() and is_revealed(sc) and not is_contradicted(sc):
+		if not is_revealed(sc) and not sc.opened_by_contradiction:
 			out.append(sc)
 	return out
 
 
-func is_finished() -> bool:
-	return st().silent or hidden_cards().is_empty() and open_lies().is_empty()
+## Уточнения к ответу, которые можно открыть по жирному слову прямо сейчас.
+## (Скрытая метка уточнения = его keyword = жирное слово в ответе.)
+func follow_ups(sc: SuspectCardData) -> Array[SuspectCardData]:
+	var out: Array[SuspectCardData] = []
+	for child in present_cards():
+		if child.parent == sc.id and child.keyword != "" and not is_revealed(child) and is_available(child):
+			out.append(child)
+	return out
+
+
+## Уточнение доступно: ответ-родитель прозвучал, условия выполнены,
+## а если оно — правда после лжи, то ложь уже накрыта.
+func is_available(sc: SuspectCardData) -> bool:
+	if not sc.is_follow_up():
+		return ConditionData.all_met(sc.conditions, runtime)
+	var p := suspect.find_card(sc.parent)
+	if p == null or not is_revealed(p):
+		return false
+	if sc.opened_by_contradiction and not is_contradicted(p):
+		return false
+	return ConditionData.all_met(sc.conditions, runtime)
+
+
+## Прозвучавшие ответы — в порядке, в котором их услышали.
+func answers() -> Array[SuspectCardData]:
+	var out: Array[SuspectCardData] = []
+	for id in st().revealed:
+		var sc := suspect.find_card(StringName(id))
+		if sc != null:
+			out.append(sc)
+	return out
+
+
+func is_silent() -> bool:
+	return st().silent
 
 
 func tension() -> int:
@@ -91,52 +147,67 @@ func max_tension() -> int:
 	return runtime.max_tension(suspect)
 
 
-## Карты игрока, которые можно выкладывать в допросе.
-func playable_cards() -> Array[CardData]:
-	return runtime.get_hand_of([
-		GameTypes.CardType.EVIDENCE, GameTypes.CardType.TESTIMONY,
-		GameTypes.CardType.KNOWLEDGE, GameTypes.CardType.PERSON,
-		GameTypes.CardType.PLACE, GameTypes.CardType.CONTRADICTION,
-	])
+## Карты, которыми можно оспаривать ответы.
+func challenge_cards() -> Array[CardData]:
+	return runtime.get_hand_of(DuelRules.ATTACK_TYPES)
 
 
-func play_card(card: CardData) -> PlayResult:
+## Пробовали ли уже эту карту против этого ответа.
+func was_tried(sc: SuspectCardData, card: CardData) -> bool:
+	return st().played.has(_key(sc, card))
+
+
+func ask(sc: SuspectCardData) -> AskResult:
+	var r := AskResult.new()
+	r.answer = sc
+	if st().silent or sc == null or not is_available(sc):
+		r.line = runtime.say(suspect, &"silent")
+		return r
+	if not is_revealed(sc):
+		r.gained = _reveal(sc)
+	r.line = sc.text
+	return r
+
+
+func challenge(sc: SuspectCardData, card: CardData) -> PlayResult:
 	var r := PlayResult.new()
+	r.suspect_card = sc
 	var s := st()
 	if s.silent:
 		r.kind = Kind.SILENT
 		r.line = runtime.say(suspect, &"silent")
 		return r
-	if s.played.has(String(card.id)):
+	if is_contradicted(sc):
+		r.kind = Kind.ALREADY
+		return r
+	if was_tried(sc, card):
 		r.kind = Kind.REPEAT
 		r.line = runtime.say(suspect, &"repeat", card.id)
 		return r
-	s.played.append(String(card.id))
+	s.played.append(_key(sc, card))
 
-	# 1. Накрыть ложь.
-	var lie := DuelRules.find_contradicted_lie(open_lies(), card)
-	if lie != null:
-		s.contradicted.append(String(lie.id))
+	if sc.can_be_contradicted_by(card):
+		s.contradicted.append(String(sc.id))
 		r.kind = Kind.CONTRADICTION
-		r.suspect_card = lie
-		if lie.contradiction_card != null:
-			runtime.give_card(lie.contradiction_card)
-			r.gained.append(lie.contradiction_card)
-		runtime.bus.contradiction_found.emit(suspect.id, lie.contradiction_card)
-		r.line = runtime.say(suspect, &"contradiction", lie.id)
+		if sc.contradiction_card != null and not runtime.has_card(sc.contradiction_card.id):
+			runtime.give_card(sc.contradiction_card)
+			r.gained.append(sc.contradiction_card)
+		runtime.bus.contradiction_found.emit(suspect.id, sc.contradiction_card)
+		r.line = runtime.say(suspect, &"contradiction", sc.id)
+		for child in present_cards():
+			if child.parent == sc.id and child.opened_by_contradiction and not is_revealed(child) and is_available(child):
+				r.gained.append_array(_reveal(child))
+				r.revealed.append(child)
 		return r
 
-	# 2. Перевернуть карту с общим тегом.
-	var sc := DuelRules.find_reveal(hidden_cards(), card)
-	if sc != null:
-		r.kind = Kind.REVEALED
-		r.suspect_card = sc
-		r.matched_tags = card.common_tags(sc.tags)
-		r.gained = _reveal(sc)
-		r.line = runtime.say(suspect, &"revealed", sc.id)
-		return r
+	for child in present_cards():
+		if child.parent == sc.id and child.is_opened_by_card(card) and not is_revealed(child) and is_available(child):
+			r.kind = Kind.FOLLOW_UP
+			r.gained.append_array(_reveal(child))
+			r.revealed.append(child)
+			r.line = child.text
+			return r
 
-	# 3. Мимо.
 	r.kind = Kind.MISS
 	s.tension += 1
 	runtime.bus.suspect_tension_changed.emit(suspect.id, s.tension, max_tension())
@@ -146,8 +217,12 @@ func play_card(card: CardData) -> PlayResult:
 		runtime.bus.suspect_silenced.emit(suspect.id)
 		r.line = runtime.say(suspect, &"silent")
 	else:
-		r.line = runtime.say(suspect, &"miss", card.id)
+		r.line = sc.defense if sc.defense != "" else runtime.say(suspect, &"miss", sc.id)
 	return r
+
+
+static func _key(sc: SuspectCardData, card: CardData) -> String:
+	return "%s|%s" % [sc.id, card.id]
 
 
 func _reveal(sc: SuspectCardData) -> Array[CardData]:
