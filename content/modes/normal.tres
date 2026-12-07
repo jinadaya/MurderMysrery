@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"normal"
 display_name = "Нормальный"
-description = "Подсказки явные, объекты подсвечиваются, в финале есть подсказки к версии обвиняемого."
+description = "Подсказки явные, объекты подсвечиваются, в финале есть подсказки к версии обвиняемого, Ватсон помогает сколько угодно."
 wrong_attempts_per_object = 3
 show_secrets_counter = true
 vague_hints = false

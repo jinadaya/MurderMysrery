@@ -24,6 +24,13 @@ extends Resource
 ## Добавка к зарядам после умножения.
 @export var item_charges_bonus: int = 0
 
+@export_group("Доска и подсказки")
+## На доске выводов: если пара неверна, но одна карта участвует в ещё не
+## сделанном выводе — сказать «что-то в этом есть».
+@export var deduction_close_hint: bool = true
+## Сколько раз за дело можно «Спросить Ватсона». -1 — без ограничений, 0 — выключено.
+@export var watson_hints: int = -1
+
 @export_group("Подготовка")
 @export var deck_slots: int = 10
 

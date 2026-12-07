@@ -43,6 +43,10 @@ extends Resource
 ## Триггеры: «когда случилось событие и выполнены условия — выполнить
 ## эффекты». Сюжетные повороты без кода (см. TriggerData).
 @export var triggers: Array[TriggerData] = []
+## Доска выводов: какие пары карт рождают карту-вывод (см. DeductionData).
+@export var deductions: Array[DeductionData] = []
+## Блокнот: вопросы, которые появляются и закрываются по ходу дела.
+@export var questions: Array[QuestionData] = []
 
 @export_group("Обучение")
 ## Отметка «это обучающее дело» (меню показывает его первым).

@@ -237,4 +237,5 @@ func _reveal(sc: SuspectCardData) -> Array[CardData]:
 		runtime.give_card(sc.reveals_testimony)
 		gained.append(sc.reveals_testimony)
 	EffectData.apply_all(sc.on_reveal_effects, runtime)
+	runtime.notify_event(TriggerData.Event.ANSWER_REVEALED, suspect.id)
 	return gained

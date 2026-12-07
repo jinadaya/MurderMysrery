@@ -13,6 +13,7 @@ const TYPE_COLORS := {
 	GameTypes.CardType.CONTRADICTION: Color("#b0502a"),
 	GameTypes.CardType.PERSON: Color("#44617a"),
 	GameTypes.CardType.PLACE: Color("#4f6b35"),
+	GameTypes.CardType.DEDUCTION: Color("#2f7d86"),
 }
 
 

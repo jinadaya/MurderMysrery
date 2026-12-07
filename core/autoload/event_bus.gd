@@ -22,6 +22,12 @@ signal flag_changed(flag: StringName, value: bool)
 signal counter_changed(counter: StringName, value: int)
 ## Сработал триггер дела (TriggerData) — для звука, отладки, аналитики.
 signal trigger_fired(trigger_id: StringName)
+
+# --- Доска выводов, блокнот, Ватсон --------------------------------------
+signal deduction_made(deduction: DeductionData)
+signal question_opened(question: QuestionData)
+signal question_answered(question: QuestionData)
+signal watson_advised(text: String)
 ## Показать текст игроку (результат осмотра, реплика рассказчика).
 signal text_shown(text: String)
 ## Произвольное событие из EmitEventEffect: анимации, звуки, катсцены.

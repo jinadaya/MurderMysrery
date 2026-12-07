@@ -57,6 +57,7 @@ func start_new(deck: Array[CardData]) -> void:
 		_add_card_silent(c)
 	bus.case_started.emit(case_data)
 	notify_event(TriggerData.Event.CASE_STARTED)
+	refresh_questions()
 
 
 # =========================================================================
@@ -199,8 +200,15 @@ func add_counter(counter: StringName, delta: int) -> void:
 ## Вызывают сам CaseRuntime и сессии допроса/финала. subject — id того,
 ## с чем событие случилось (карта, флаг, локация, персонаж...).
 func notify_event(event: TriggerData.Event, subject: StringName = &"") -> void:
-	if case_data.triggers.is_empty() or state == null:
+	if state == null:
 		return
+	if not case_data.triggers.is_empty():
+		_run_triggers(event, subject)
+	# Вопросы блокнота проверяем после триггеров: триггер мог дать ответ.
+	refresh_questions()
+
+
+func _run_triggers(event: TriggerData.Event, subject: StringName) -> void:
 	if _event_depth >= MAX_EVENT_DEPTH:
 		push_warning("Триггеры: слишком длинная цепочка событий (петля?), остановлено на %s:%s." % [TriggerData.event_name(event), subject])
 		return
@@ -252,6 +260,189 @@ func trigger_hint(trigger: StringName) -> HintData:
 		bus.hint_shown.emit(h)
 		return h
 	return null
+
+
+# =========================================================================
+#  Доска выводов
+# =========================================================================
+
+## Карты, которые можно класть на доску: всё, кроме действий.
+func get_board_cards() -> Array[CardData]:
+	var out: Array[CardData] = []
+	for c in get_hand():
+		if c.type != GameTypes.CardType.ACTION:
+			out.append(c)
+	return out
+
+
+func is_deduction_done(d: DeductionData) -> bool:
+	return d != null and state.deductions_done.has(String(d.id))
+
+
+## Сделанные выводы — в порядке, в котором их сделали.
+func get_done_deductions() -> Array[DeductionData]:
+	var out: Array[DeductionData] = []
+	for id in state.deductions_done:
+		for d in case_data.deductions:
+			if d != null and String(d.id) == id:
+				out.append(d)
+	return out
+
+
+static func _pair_signature(a: CardData, b: CardData) -> String:
+	var ids := [String(a.id), String(b.id)]
+	ids.sort()
+	return "+".join(ids)
+
+
+## Главное действие доски: игрок связал нитью две карты.
+## Ошибка ничего не стоит (доска — место подумать), но в Шерлоке не
+## подсказывает, что игрок был близко.
+func try_deduce(a: CardData, b: CardData) -> DeductionResult:
+	var res := DeductionResult.new()
+	if a == null or b == null or a.id == b.id or not has_card(a.id) or not has_card(b.id) \
+			or a.type == GameTypes.CardType.ACTION or b.type == GameTypes.CardType.ACTION:
+		res.outcome = DeductionResult.Outcome.INVALID
+		res.texts.append("Свяжите две разные карты из своих.")
+		return res
+	var sig := _pair_signature(a, b)
+	if state.deduction_tried.has(sig):
+		var prev: String = state.deduction_tried[sig]
+		res.outcome = DeductionResult.Outcome.REPEAT
+		for d in case_data.deductions:
+			if d != null and String(d.id) == prev:
+				res.deduction = d
+				res.texts.append(mode.pick_text(d.text, d.text_vague))
+		if res.texts.is_empty() or res.texts[0] == "":
+			res.texts = ["Эти карты вы уже сопоставляли."]
+		return res
+	var found: DeductionData = null
+	for d in case_data.deductions:
+		if d != null and d.matches(a, b) and ConditionData.all_met(d.conditions, self):
+			found = d
+			break
+	if found != null and is_deduction_done(found):
+		state.deduction_tried[sig] = String(found.id)
+		res.outcome = DeductionResult.Outcome.REPEAT
+		res.deduction = found
+		res.texts.append("Этот вывод вы уже сделали.")
+		return res
+	if found == null:
+		state.deduction_tried[sig] = ""
+		res.outcome = DeductionResult.Outcome.WRONG
+		if mode.deduction_close_hint and (_card_in_open_deduction(a) or _card_in_open_deduction(b)):
+			res.outcome = DeductionResult.Outcome.CLOSE
+			res.texts.append("Что-то в этом есть… но одной из карт не хватает пары.")
+		else:
+			res.texts.append("Нет, эти факты никак не связаны.")
+		return res
+	state.deduction_tried[sig] = String(found.id)
+	state.deductions_done.append(String(found.id))
+	var hand_before := state.hand.duplicate()
+	var effects: Array = []
+	var t := mode.pick_text(found.text, found.text_vague)
+	if t != "":
+		var st := ShowTextEffect.new()
+		st.text = t
+		effects.append(st)
+	if found.result_card != null:
+		var g := GiveCardEffect.new()
+		g.card = found.result_card
+		effects.append(g)
+	effects.append_array(found.effects)
+	res.texts.assign(_run_effects_capturing(effects,
+		notify_event.bind(TriggerData.Event.DEDUCTION_MADE, found.id)))
+	for id in state.hand:
+		if not hand_before.has(id):
+			res.gained.append(case_data.get_card(StringName(id)))
+	res.outcome = DeductionResult.Outcome.SUCCESS
+	res.deduction = found
+	bus.deduction_made.emit(found)
+	return res
+
+
+func _card_in_open_deduction(c: CardData) -> bool:
+	for d in case_data.deductions:
+		if d != null and not is_deduction_done(d) and d.uses_card(c) and ConditionData.all_met(d.conditions, self):
+			return true
+	return false
+
+
+# =========================================================================
+#  Блокнот
+# =========================================================================
+
+enum QuestionStatus { HIDDEN, OPEN, ANSWERED }
+
+
+func question_status(q: QuestionData) -> QuestionStatus:
+	var key := String(q.id)
+	if state.answered_questions.has(key):
+		return QuestionStatus.ANSWERED
+	if state.opened_questions.has(key):
+		return QuestionStatus.OPEN
+	return QuestionStatus.HIDDEN
+
+
+## Вопросы блокнота в порядке дела: сначала открытые, потом решённые.
+func get_notebook() -> Array[QuestionData]:
+	var open: Array[QuestionData] = []
+	var done: Array[QuestionData] = []
+	for q in case_data.questions:
+		if q == null:
+			continue
+		match question_status(q):
+			QuestionStatus.OPEN: open.append(q)
+			QuestionStatus.ANSWERED: done.append(q)
+	return open + done
+
+
+## Проверить вопросы блокнота: какие появились, какие решены. Вызывается
+## после каждого события (notify_event); можно вызвать и вручную.
+## Решённым вопрос становится, только если он уже появился, — поэтому
+## игрок всегда видит вопрос раньше ответа (кроме случая, когда оба
+## условия выполнились одним действием: тогда он сразу появляется решённым).
+func refresh_questions() -> void:
+	for q in case_data.questions:
+		if q == null:
+			continue
+		var key := String(q.id)
+		if state.answered_questions.has(key):
+			continue
+		if not state.opened_questions.has(key):
+			if not ConditionData.all_met(q.opens_when, self):
+				continue
+			state.opened_questions.append(key)
+			bus.question_opened.emit(q)
+		if not q.answered_when.is_empty() and ConditionData.all_met(q.answered_when, self):
+			state.answered_questions.append(key)
+			bus.question_answered.emit(q)
+
+
+# =========================================================================
+#  Ватсон
+# =========================================================================
+
+## Сколько подсказок Ватсона ещё можно взять (-1 — без ограничений).
+func watson_left() -> int:
+	if mode.watson_hints < 0:
+		return -1
+	return max(0, mode.watson_hints - state.watson_used)
+
+
+## «Спросить Ватсона»: подсказка о следующем шаге. Повторный вопрос про
+## тот же шаг даёт подсказку подробнее. Каждый вопрос тратит одну
+## подсказку (если в режиме они ограничены).
+func ask_watson() -> String:
+	if watson_left() == 0:
+		return "Ватсон разводит руками: «Дальше вы сами, мой друг»."
+	var advice := Watson.advise(self)
+	var detailed := advice.key != "" and advice.key == state.watson_last
+	var text := advice.detailed if detailed and advice.detailed != "" else advice.text
+	state.watson_last = advice.key
+	state.watson_used += 1
+	bus.watson_advised.emit(text)
+	return text
 
 
 # =========================================================================
@@ -503,7 +694,7 @@ func say(suspect: SuspectData, trigger: StringName, card_id: StringName = &"") -
 
 
 func _check_unsilence(new_card: CardData) -> void:
-	if new_card.type != GameTypes.CardType.EVIDENCE:
+	if new_card.type not in [GameTypes.CardType.EVIDENCE, GameTypes.CardType.DEDUCTION]:
 		return
 	for sus in case_data.suspects:
 		if sus == null:

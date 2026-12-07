@@ -29,6 +29,8 @@ enum Event {
 	CONTRADICTION,     ## Найдено Противоречие (subject — id персонажа).
 	SUSPECT_SILENCED,  ## Персонаж замолчал (subject — id персонажа).
 	COUNTER_CHANGED,   ## Изменился счётчик (subject — имя счётчика).
+	DEDUCTION_MADE,    ## Сделан вывод на доске (subject — id вывода).
+	ANSWER_REVEALED,   ## Прозвучал ответ на допросе (subject — id персонажа).
 }
 
 @export var id: StringName
@@ -71,4 +73,6 @@ static func event_name(e: int) -> String:
 		Event.CONTRADICTION: return "Найдено Противоречие"
 		Event.SUSPECT_SILENCED: return "Персонаж замолчал"
 		Event.COUNTER_CHANGED: return "Изменился счётчик"
+		Event.DEDUCTION_MADE: return "Сделан вывод"
+		Event.ANSWER_REVEALED: return "Прозвучал ответ"
 	return "?"

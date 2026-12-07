@@ -60,6 +60,8 @@ func _run(c: CaseData) -> void:
 	_check_hidden_cards_are_added()
 	_check_solution()
 	_check_triggers()
+	_check_deductions()
+	_check_questions()
 	if c.action_cards.is_empty():
 		_warn("Пул действий (action_cards) пуст — мини-игра со слотами будет без действий.")
 
@@ -293,6 +295,11 @@ func _walk_effects_and_conditions(r: Resource, visited: Dictionary) -> void:
 		_added_suspect_cards["%s:%s" % [r.suspect_id, r.suspect_card_id]] = true
 	elif r is LocationVisitedCondition and not _location_ids.has(r.location_id):
 		_err("LocationVisitedCondition: нет локации '%s'." % r.location_id)
+	elif r is AnswerRevealedCondition:
+		if not _suspect_card_ids.has(r.suspect_id):
+			_err("AnswerRevealedCondition: нет персонажа '%s'." % r.suspect_id)
+		elif not _suspect_card_ids[r.suspect_id].has(r.answer_id):
+			_err("AnswerRevealedCondition: у '%s' нет ответа '%s'." % [r.suspect_id, r.answer_id])
 	elif r is RecipeDoneCondition:
 		if not _inspectable_ids.has(r.inspectable_id):
 			_err("RecipeDoneCondition: нет объекта '%s'." % r.inspectable_id)
@@ -386,3 +393,47 @@ func _check_triggers() -> void:
 						found = true
 				if not found:
 					_err("%s: нет рецепта с id '%s'." % [name, t.subject])
+
+
+## Доска выводов: у вывода есть id, обе карты пары и карта-результат.
+func _check_deductions() -> void:
+	var seen := {}
+	for d in _case.deductions:
+		if d == null:
+			_err("Пустой элемент в списке выводов.")
+			continue
+		var name := "Вывод '%s'" % d.id
+		if d.id == &"":
+			_err("Вывод без id (%s)." % d.describe())
+		elif seen.has(d.id):
+			_err("Два вывода с id '%s'." % d.id)
+		seen[d.id] = true
+		for part in [d.first, d.second]:
+			if part == null:
+				_err("%s: не задана одна из карт пары." % name)
+			elif part.mode in [SlotCondition.Mode.EMPTY, SlotCondition.Mode.IGNORE, SlotCondition.Mode.ANY_CARD]:
+				_err("%s: карта пары должна быть конкретной картой, картой с меткой или типа." % name)
+			elif part.mode == SlotCondition.Mode.SPECIFIC_CARD and part.card == null:
+				_err("%s: не выбрана карта пары." % name)
+		if d.result_card == null and d.effects.is_empty():
+			_warn("%s ничего не даёт: нет карты-вывода и эффектов." % name)
+		elif d.result_card != null and d.result_card.type != GameTypes.CardType.DEDUCTION:
+			_warn("%s: карта-вывод «%s» не типа «Вывод» — так тоже можно, но игроку будет непривычно." % [name, d.result_card.title])
+
+
+## Блокнот: id нужен для сохранения; вопрос без условий решения висит вечно.
+func _check_questions() -> void:
+	var seen := {}
+	for q in _case.questions:
+		if q == null:
+			_err("Пустой элемент в блокноте.")
+			continue
+		if q.id == &"":
+			_err("Вопрос блокнота без id: «%s»." % q.text.left(40))
+		elif seen.has(q.id):
+			_err("Два вопроса блокнота с id '%s'." % q.id)
+		seen[q.id] = true
+		if q.text == "":
+			_err("Вопрос блокнота '%s' без текста." % q.id)
+		if q.answered_when.is_empty():
+			_warn("Вопрос блокнота '%s' никогда не закроется: «Решён, когда» пусто." % q.id)

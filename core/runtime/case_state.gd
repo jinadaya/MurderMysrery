@@ -20,6 +20,15 @@ var flags: Dictionary = {}
 var counters: Dictionary = {}
 ## id триггеров с once, которые уже сработали (с версии 2).
 var fired_triggers: Array[String] = []
+## Доска выводов: id сделанных выводов и пробованные пары (сигнатура -> id вывода или "").
+var deductions_done: Array[String] = []
+var deduction_tried: Dictionary = {}
+## Блокнот: появившиеся и решённые вопросы (id).
+var opened_questions: Array[String] = []
+var answered_questions: Array[String] = []
+## Ватсон: сколько подсказок взято и ключ последней (повтор — подробнее).
+var watson_used: int = 0
+var watson_last: String = ""
 var unlocked_locations: Array[String] = []
 var visited_locations: Array[String] = []
 ## id объекта -> InspectableState
@@ -129,6 +138,9 @@ func to_dict() -> Dictionary:
 		"case_id": case_id, "mode_id": mode_id,
 		"hand": hand, "charges": charges, "flags": flags,
 		"counters": counters, "fired_triggers": fired_triggers,
+		"deductions_done": deductions_done, "deduction_tried": deduction_tried,
+		"opened_questions": opened_questions, "answered_questions": answered_questions,
+		"watson_used": watson_used, "watson_last": watson_last,
 		"unlocked_locations": unlocked_locations, "visited_locations": visited_locations,
 		"inspectables": insp, "suspects": sus,
 		"said_lines": said_lines, "journal": journal, "shown_hints": shown_hints,
@@ -150,6 +162,12 @@ static func from_dict(d: Dictionary) -> CaseState:
 	for k in d.get("counters", {}):
 		s.counters[k] = int(d["counters"][k])
 	s.fired_triggers.assign(d.get("fired_triggers", []))
+	s.deductions_done.assign(d.get("deductions_done", []))
+	s.deduction_tried = d.get("deduction_tried", {})
+	s.opened_questions.assign(d.get("opened_questions", []))
+	s.answered_questions.assign(d.get("answered_questions", []))
+	s.watson_used = int(d.get("watson_used", 0))
+	s.watson_last = d.get("watson_last", "")
 	s.unlocked_locations.assign(d.get("unlocked_locations", []))
 	s.visited_locations.assign(d.get("visited_locations", []))
 	var insp: Dictionary = d.get("inspectables", {})
