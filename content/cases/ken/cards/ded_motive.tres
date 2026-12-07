@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="1_v60g2"]
+
+[resource]
+script = ExtResource("1_v60g2")
+id = &"ded_motive"
+title = "Кен собирался донести на Деви"
+description = "Кен узнал про **двойные накладные** и писал в налоговую. Деви это грозило тюрьмой."
+type = 8
+tags = Array[StringName]([&"налоги", &"деви", &"вывод"])

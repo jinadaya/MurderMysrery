@@ -191,3 +191,25 @@ func _run() -> void:
 	table.ask(barbara.find_card(&"saw"))
 	await _shot("15_ken_barbara")
 	_expect(table.interrogation.follow_ups(barbara.find_card(&"saw")).size() == 1, "у Барбары есть уточнение «молоко»")
+
+	# Доска выводов, блокнот и Ватсон (дело Кена).
+	var krt := GameState.runtime
+	krt.give_card(ken.get_card(&"ev_heart"))
+	krt.give_card(ken.get_card(&"ev_juice_bottle"))
+	krt.give_card(ken.get_card(&"ev_leaflet_ken"))
+	EventBus.screen_requested.emit(&"map", {})
+	await get_tree().process_frame
+	var map_s: Control = main.get_child(main.get_child_count() - 1)
+	map_s._ask_watson()
+	await _shot("16_ken_map_notebook_watson")
+	_expect(map_s._notebook != null and map_s._notebook.text.contains("сердце"), "в блокноте появился вопрос про сердце")
+	_expect(map_s._watson_text.text.begins_with("[b]Ватсон:"), "Ватсон ответил")
+	EventBus.screen_requested.emit(&"board", {})
+	await get_tree().process_frame
+	var board: Control = main.get_child(main.get_child_count() - 1)
+	board._on_hand_card(ken.get_card(&"ev_leaflet_ken"))
+	board._on_hand_card(ken.get_card(&"ev_juice_bottle"))
+	board._on_link()
+	await _shot("17_ken_board")
+	_expect(krt.has_card(&"ded_juice_poison"), "на доске сделан вывод «сок»")
+	_expect(board._result.text.contains("Эврика"), "доска показала «Эврика»")

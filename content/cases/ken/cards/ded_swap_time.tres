@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="1_01q83"]
+
+[resource]
+script = ExtResource("1_01q83")
+id = &"ded_swap_time"
+title = "Сок подменили около шести"
+description = "Деви был у раздевалки в **18:00**, за час до смерти Кена — ровно столько нужно, чтобы сок подействовал."
+type = 8
+tags = Array[StringName]([&"деви", &"раздевалка", &"вывод"])

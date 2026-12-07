@@ -431,16 +431,26 @@ func watson_left() -> int:
 
 
 ## «Спросить Ватсона»: подсказка о следующем шаге. Повторный вопрос про
-## тот же шаг даёт подсказку подробнее. Каждый вопрос тратит одну
-## подсказку (если в режиме они ограничены).
+## тот же шаг даёт подсказку подробнее. Платная (если в режиме подсказки
+## ограничены) только новая информация: повтор того же текста бесплатен.
 func ask_watson() -> String:
-	if watson_left() == 0:
-		return "Ватсон разводит руками: «Дальше вы сами, мой друг»."
 	var advice := Watson.advise(self)
-	var detailed := advice.key != "" and advice.key == state.watson_last
-	var text := advice.detailed if detailed and advice.detailed != "" else advice.text
-	state.watson_last = advice.key
-	state.watson_used += 1
+	var text := advice.text
+	var mark := advice.key
+	var last := state.watson_last
+	var repeat := false
+	if last == advice.key + "#d" or (last == advice.key and advice.detailed == ""):
+		repeat = true
+		text = advice.detailed if last.ends_with("#d") else advice.text
+		mark = last
+	elif last == advice.key:
+		text = advice.detailed
+		mark = advice.key + "#d"
+	if not repeat:
+		if watson_left() == 0:
+			return "Ватсон разводит руками: «Дальше вы сами, мой друг»."
+		state.watson_used += 1
+	state.watson_last = mark
 	bus.watson_advised.emit(text)
 	return text
 

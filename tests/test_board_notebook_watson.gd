@@ -207,7 +207,11 @@ func test_watson_question_and_deduction() -> void:
 func test_watson_limited_in_sherlock() -> void:
 	_start(f.sherlock)
 	check_eq(rt.watson_left(), 2)
-	rt.ask_watson()
+	var t := rt.ask_watson()
+	check_eq(rt.ask_watson(), t, "повтор без новой информации")
+	check_eq(rt.watson_left(), 1, "повтор бесплатный")
+	rt.visit_location(&"hall")
 	rt.ask_watson()
 	check_eq(rt.watson_left(), 0)
+	rt.visit_location(&"shed")
 	check(rt.ask_watson().contains("сами"), "подсказки кончились")

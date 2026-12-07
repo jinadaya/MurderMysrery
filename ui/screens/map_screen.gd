@@ -7,6 +7,9 @@ var _map: Control
 var _journal: RichTextLabel
 var _hand: HandView
 var _accuse_box: Control
+var _notebook: RichTextLabel
+var _watson_text: RichTextLabel
+var _watson_btn: Button
 
 
 func enter(_params: Dictionary) -> void:
@@ -45,7 +48,14 @@ func enter(_params: Dictionary) -> void:
 	_map.resized.connect(_layout_markers)
 
 	var bottom := UI.hbox()
-	bottom.add_child(UI.button("⚖ Закрыть дело…", _toggle_accuse, 220))
+	var accuse_btn := UI.button("⚖ Закрыть дело…", _toggle_accuse, 220)
+	bottom.add_child(accuse_btn)
+	if not rt.case_data.deductions.is_empty():
+		bottom.add_child(UI.button("🧵 Доска выводов", func(): EventBus.screen_requested.emit(&"board", {}), 200))
+	if rt.mode.watson_hints != 0:
+		_watson_btn = UI.button("", _ask_watson, 220)
+		bottom.add_child(_watson_btn)
+		_refresh_watson_button()
 	_accuse_box = UI.hbox()
 	_accuse_box.visible = false
 	bottom.add_child(_accuse_box)
@@ -57,12 +67,26 @@ func enter(_params: Dictionary) -> void:
 		_accuse_box.add_child(UI.label("Обвинить можно тех, с кем вы говорили.", 14))
 	_accuse_box.add_child(UI.button("Без обвиняемого — к судье", _judge, 280))
 	if rt.accusation_attempts_left() <= 0:
-		bottom.get_child(0).disabled = true
+		accuse_btn.disabled = true
 
 	# --- Журнал и карты ---
 	var right := UI.vbox()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.custom_minimum_size.x = 380
 	cols.add_child(right)
+	_watson_text = UI.rich()
+	_watson_text.visible = false
+	var wp := UI.panel(Color(0.12, 0.16, 0.2, 0.95))
+	wp.add_child(_watson_text)
+	wp.visible = false
+	_watson_text.set_meta("panel", wp)
+	right.add_child(wp)
+	if not rt.case_data.questions.is_empty():
+		right.add_child(UI.label("📓 Блокнот", 20))
+		_notebook = UI.rich()
+		_notebook.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		right.add_child(_notebook)
+		_refresh_notebook()
 	right.add_child(UI.label("Журнал", 20))
 	var js := ScrollContainer.new()
 	js.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -104,6 +128,35 @@ func _layout_markers() -> void:
 		if box.has_meta("location"):
 			var loc: LocationData = box.get_meta("location")
 			box.position = loc.map_position * _map.size - box.size / 2.0
+
+
+## Открытые вопросы — сверху, решённые — зачёркнуты, с ответом.
+func _refresh_notebook() -> void:
+	var rt := GameState.runtime
+	var lines: PackedStringArray = []
+	for q in rt.get_notebook():
+		if rt.question_status(q) == CaseRuntime.QuestionStatus.ANSWERED:
+			var line := "✔ [s]%s[/s]" % UI.plain(q.text)
+			if q.answer != "":
+				line += "\n    [i]%s[/i]" % UI.markup(q.answer)
+			lines.append("[color=#9a9a9a]%s[/color]" % line)
+		else:
+			lines.append("❓ " + UI.markup(q.text))
+	_notebook.text = "\n".join(lines) if not lines.is_empty() else "[i]Пока вопросов нет.[/i]"
+
+
+func _ask_watson() -> void:
+	var text := GameState.runtime.ask_watson()
+	_watson_text.text = "[b]Ватсон:[/b] " + UI.markup(text)
+	_watson_text.visible = true
+	_watson_text.get_meta("panel").visible = true
+	_refresh_watson_button()
+
+
+func _refresh_watson_button() -> void:
+	var left := GameState.runtime.watson_left()
+	_watson_btn.text = "🔎 Спросить Ватсона" + ("" if left < 0 else " (%d)" % left)
+	_watson_btn.disabled = left == 0
 
 
 func _toggle_accuse() -> void:
