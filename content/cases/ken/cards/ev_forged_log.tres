@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="1_taou0"]
+
+[resource]
+script = ExtResource("1_taou0")
+id = &"ev_forged_log"
+title = "Подделанная запись в журнале"
+description = "Запись «**18:00** — обход, всё спокойно» сделана **другими чернилами**, позже остальных."
+tags = Array[StringName]([&"журнал", &"шонни"])

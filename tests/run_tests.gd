@@ -10,6 +10,12 @@ func _initialize() -> void:
 	files.sort()
 	for f in files:
 		var script: GDScript = load("res://tests/" + f)
+		if script == null or not script.can_instantiate():
+			# Файл с ошибкой компиляции — это тоже провал, а не «0 тестов».
+			total += 1
+			failed += 1
+			printerr("  FAIL %s: не компилируется" % f)
+			continue
 		for m in script.get_script_method_list():
 			if not String(m.name).begins_with("test_"):
 				continue

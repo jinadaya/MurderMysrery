@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="1_dgu6r"]
+
+[resource]
+script = ExtResource("1_dgu6r")
+id = &"p_devi"
+title = "Демитрий «Деви» Вискози"
+description = "Начальник склада."
+type = 6
+tags = Array[StringName]([&"деви"])

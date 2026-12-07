@@ -118,106 +118,106 @@ size = Vector3(0.9, 0.45, 0.5)
 [sub_resource type="BoxShape3D" id="BoxShape3D_uvcwt"]
 size = Vector3(1, 0.55, 0.6)
 
-[node name="Shed" type="Node3D" unique_id=1566817414]
+[node name="Shed" type="Node3D" unique_id=1859580313]
 script = ExtResource("1_n468m")
 room_size = Vector3(4, 2.6, 4)
 
-[node name="Floor" type="MeshInstance3D" parent="." unique_id=2005380243]
+[node name="Floor" type="MeshInstance3D" parent="." unique_id=634876677]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_kg8ka")
 
-[node name="WallNorth" type="Node3D" parent="." unique_id=1854910172]
+[node name="WallNorth" type="Node3D" parent="." unique_id=1085806604]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, -2)
 script = ExtResource("2_narkq")
 
-[node name="WallMesh" type="MeshInstance3D" parent="WallNorth" unique_id=1870308658]
+[node name="WallMesh" type="MeshInstance3D" parent="WallNorth" unique_id=379516870]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_p2a4x")
 
-[node name="Baseboard" type="MeshInstance3D" parent="WallNorth" unique_id=602446106]
+[node name="Baseboard" type="MeshInstance3D" parent="WallNorth" unique_id=1534203717]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, -0.12)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_xanek")
 
-[node name="Boots" type="Area3D" parent="WallNorth" unique_id=792322823]
+[node name="Boots" type="Area3D" parent="WallNorth" unique_id=1776791700]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0, -0.3)
 script = ExtResource("3_0bmpo")
 inspectable = ExtResource("4_xtmja")
 
-[node name="Mesh" type="MeshInstance3D" parent="WallNorth/Boots" unique_id=258323211]
+[node name="Mesh" type="MeshInstance3D" parent="WallNorth/Boots" unique_id=364532295]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.175, 0)
 mesh = SubResource("BoxMesh_yoee5")
 
-[node name="Shape" type="CollisionShape3D" parent="WallNorth/Boots" unique_id=1416277832]
+[node name="Shape" type="CollisionShape3D" parent="WallNorth/Boots" unique_id=67246673]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.175, 0)
 shape = SubResource("BoxShape3D_oe0bg")
 
-[node name="Shelf" type="MeshInstance3D" parent="WallNorth" unique_id=1599262187]
+[node name="Shelf" type="MeshInstance3D" parent="WallNorth" unique_id=846076056]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.5, -0.3)
 mesh = SubResource("BoxMesh_dx2qf")
 
-[node name="WallSouth" type="Node3D" parent="." unique_id=1926800746]
+[node name="WallSouth" type="Node3D" parent="." unique_id=642060918]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2)
 script = ExtResource("2_narkq")
 
-[node name="WallMesh" type="MeshInstance3D" parent="WallSouth" unique_id=733990885]
+[node name="WallMesh" type="MeshInstance3D" parent="WallSouth" unique_id=1917857183]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_pfw54")
 
-[node name="Baseboard" type="MeshInstance3D" parent="WallSouth" unique_id=75507212]
+[node name="Baseboard" type="MeshInstance3D" parent="WallSouth" unique_id=339535487]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, -0.12)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_lu3pj")
 
-[node name="WallEast" type="Node3D" parent="." unique_id=1459882216]
+[node name="WallEast" type="Node3D" parent="." unique_id=1013060076]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 2, 0, 0)
 script = ExtResource("2_narkq")
 
-[node name="WallMesh" type="MeshInstance3D" parent="WallEast" unique_id=1020006106]
+[node name="WallMesh" type="MeshInstance3D" parent="WallEast" unique_id=348648754]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_tsu8h")
 
-[node name="Baseboard" type="MeshInstance3D" parent="WallEast" unique_id=1584178242]
+[node name="Baseboard" type="MeshInstance3D" parent="WallEast" unique_id=734173416]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, -0.12)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_86md8")
 
-[node name="WallWest" type="Node3D" parent="." unique_id=207479956]
+[node name="WallWest" type="Node3D" parent="." unique_id=1564193866]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -2, 0, 0)
 script = ExtResource("2_narkq")
 
-[node name="WallMesh" type="MeshInstance3D" parent="WallWest" unique_id=729575592]
+[node name="WallMesh" type="MeshInstance3D" parent="WallWest" unique_id=452646390]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_5swcf")
 
-[node name="Baseboard" type="MeshInstance3D" parent="WallWest" unique_id=1843904592]
+[node name="Baseboard" type="MeshInstance3D" parent="WallWest" unique_id=1928829790]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, -0.12)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_pm5uy")
 
-[node name="Rake" type="MeshInstance3D" parent="WallWest" unique_id=838739993]
+[node name="Rake" type="MeshInstance3D" parent="WallWest" unique_id=128146580]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.8, -0.2)
 mesh = SubResource("BoxMesh_ea1bm")
 
-[node name="Toolbox" type="Area3D" parent="." unique_id=231159822]
+[node name="Toolbox" type="Area3D" parent="." unique_id=1417010586]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0, 0.2)
 script = ExtResource("3_0bmpo")
 inspectable = ExtResource("5_76xeo")
 
-[node name="Mesh" type="MeshInstance3D" parent="Toolbox" unique_id=1764262187]
+[node name="Mesh" type="MeshInstance3D" parent="Toolbox" unique_id=679910004]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.225, 0)
 mesh = SubResource("BoxMesh_8idg4")
 
-[node name="Shape" type="CollisionShape3D" parent="Toolbox" unique_id=745121640]
+[node name="Shape" type="CollisionShape3D" parent="Toolbox" unique_id=374901385]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.225, 0)
 shape = SubResource("BoxShape3D_uvcwt")
 
-[node name="Gardener" type="Area3D" parent="." unique_id=728821352]
+[node name="Gardener" type="Area3D" parent="." unique_id=1507683575]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0, 0.6)
 script = ExtResource("6_vqe6u")
 suspect = ExtResource("7_pxht8")

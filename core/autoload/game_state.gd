@@ -30,14 +30,20 @@ func _ready() -> void:
 	mode = load(MODE_PRESETS[&"normal"])
 
 
-## Все дела из CASES_DIR: сначала обучающие, потом по названию.
+## Все дела из CASES_DIR (папка с case.tres или case.json): сначала
+## обучающие, потом по названию.
 ## Новое дело появится в меню само — достаточно положить его папку.
 func list_cases() -> Array[CaseData]:
 	var out: Array[CaseData] = []
 	for d in DirAccess.get_directories_at(CASES_DIR):
 		var path := CASES_DIR.path_join(d).path_join("case.tres")
+		var json_path := CASES_DIR.path_join(d).path_join("case.json")
 		if ResourceLoader.exists(path):
 			var c := load(path) as CaseData
+			if c != null:
+				out.append(c)
+		elif FileAccess.file_exists(json_path):
+			var c := _load_json_case(json_path)
 			if c != null:
 				out.append(c)
 	out.sort_custom(func(a, b):
@@ -45,6 +51,20 @@ func list_cases() -> Array[CaseData]:
 			return a.is_tutorial
 		return a.title < b.title)
 	return out
+
+
+## Дело из case.json (формат редактора дел, core/io/case_json.gd).
+## Кодек загружается по пути, чтобы игра собиралась и без него.
+func _load_json_case(path: String) -> CaseData:
+	const CODEC := "res://core/io/case_json.gd"
+	if not ResourceLoader.exists(CODEC):
+		push_warning("Нашлось %s, но нет загрузчика JSON (%s)." % [path, CODEC])
+		return null
+	var r = load(CODEC).load_file(path)
+	if r.ok():
+		return r.case_data
+	push_error(r.report())
+	return null
 
 
 func has_case() -> bool:
@@ -69,7 +89,9 @@ func save_game(path: String = SAVE_PATH) -> bool:
 	if runtime == null:
 		return false
 	var data := {
-		"case_path": case_data.resource_path,
+		# Дело из case.json не имеет resource_path — берём путь к файлу,
+		# который CaseJson.load_file кладёт в meta source_path.
+		"case_path": case_data.resource_path if case_data.resource_path != "" else str(case_data.get_meta(&"source_path", "")),
 		"mode_path": mode.resource_path,
 		"state": runtime.state.to_dict(),
 	}
@@ -91,7 +113,11 @@ func load_game(path: String = SAVE_PATH) -> bool:
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if typeof(parsed) != TYPE_DICTIONARY:
 		return false
-	case_data = load(parsed["case_path"])
+	var case_path: String = parsed.get("case_path", "")
+	case_data = _load_json_case(case_path) if case_path.ends_with(".json") else load(case_path) as CaseData
+	if case_data == null:
+		push_error("Не удалось загрузить дело сохранения: %s" % case_path)
+		return false
 	mode = load(parsed["mode_path"])
 	runtime = CaseRuntime.new(case_data, mode, EventBus, CaseState.from_dict(parsed["state"]))
 	EventBus.case_loaded.emit(case_data)

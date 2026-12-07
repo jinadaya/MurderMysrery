@@ -11,51 +11,91 @@ func before_each() -> void:
 	rt.start_new([f.lamp, f.medicine])
 
 
+# ------------------------------------------------------------------ допрос
+
 func test_begin_gives_person_and_opening_statement() -> void:
 	var s := rt.start_interrogation(f.cook)
 	s.begin()
 	check(rt.has_card(&"person_cook"), "карта персоны")
-	check(rt.has_card(&"t_library"), "вступительное заявление = показание")
-	check_eq(s.open_lies().size(), 1)
+	check(rt.has_card(&"t_library"), "вступление = показание")
+	check_eq(s.answers().size(), 1, "вступление прозвучало само")
+	check_eq(s.questions().size(), 2, "два вопроса верхнего уровня")
 
 
-func test_tag_match_reveals_fact() -> void:
+func test_ask_question_and_keyword_follow_up() -> void:
 	var s := rt.start_interrogation(f.cook)
 	s.begin()
+	var fact := f.cook.find_card(&"fact_kitchen")
+	check(s.follow_ups(fact).is_empty(), "уточнение недоступно, пока не спросили")
+	s.ask(fact)
+	check_eq(s.follow_ups(fact).size(), 1, "жирное слово «кухне» стало уточнением")
+	var r := s.ask(s.follow_ups(fact)[0])
+	check(rt.has_card(&"t_kitchen"), "уточнение дало показание")
+	check_eq(r.gained.size(), 1)
+	check_eq(s.tension(), 0, "вопросы ничего не стоят")
+
+
+func test_card_opens_follow_up() -> void:
+	var s := rt.start_interrogation(f.cook)
+	s.begin()
+	var fact := f.cook.find_card(&"fact_kitchen")
+	s.ask(fact)
 	rt.give_card(f.knife)
-	var r := s.play_card(f.knife)
-	check_eq(r.kind, InterrogationSession.Kind.REVEALED)
-	check_eq(r.suspect_card.id, &"fact_knife")
-	check(r.matched_tags.has(&"кухня"))
+	var r := s.challenge(fact, f.knife)
+	check_eq(r.kind, InterrogationSession.Kind.FOLLOW_UP)
 	check(rt.has_card(&"t_kitchen"))
+	check_eq(s.tension(), 0)
 
 
-func test_miss_raises_tension_until_silent_and_new_evidence_wakes() -> void:
+func test_challenge_truth_is_miss_until_silent_and_new_evidence_wakes() -> void:
 	var s := rt.start_interrogation(f.cook)
 	s.begin()
-	var r := s.play_card(f.medicine)
+	var fact := f.cook.find_card(&"fact_kitchen")
+	s.ask(fact)
+	rt.give_card(f.letter)
+	var r := s.challenge(fact, f.letter)
 	check_eq(r.kind, InterrogationSession.Kind.MISS)
+	check_eq(r.line, "Спросите горничную.", "своя реплика защиты")
 	check_eq(s.tension(), 1)
-	check_eq(s.play_card(f.medicine).kind, InterrogationSession.Kind.REPEAT, "повтор не поднимает напряжение")
-	s.play_card(f.place_hall if rt.has_card(&"place_hall") else f.letter)
-	rt.give_card(f.lamp)
-	var extra := TestFixtures.card("misc", GameTypes.CardType.TESTIMONY, ["ничего"])
-	rt.give_card(extra)
-	r = s.play_card(extra)
+	check_eq(s.challenge(fact, f.letter).kind, InterrogationSession.Kind.REPEAT, "повтор не поднимает напряжение")
+	rt.give_card(f.testimony_library)
+	s.challenge(fact, f.testimony_library)
+	rt.give_card(f.place_hall)
+	r = s.challenge(fact, f.place_hall)
 	check(r.became_silent, "замолчал на максимуме")
-	check_eq(s.play_card(f.knife).kind, InterrogationSession.Kind.SILENT)
+	check_eq(s.ask(f.cook.find_card(&"alibi")).answer.id, &"alibi")
+	check(not s.is_revealed(f.cook.find_card(&"alibi")), "молчит — вопросы не работают")
 	rt.give_card(f.footprint) # новая улика
-	check(not s.st().silent, "заговорил после новой улики")
+	check(not s.is_silent(), "заговорил после новой улики")
 
 
-func test_contradiction() -> void:
+func test_contradiction_reveals_truth() -> void:
 	var s := rt.start_interrogation(f.cook)
 	s.begin()
 	rt.give_card(f.garden_soil)
-	var r := s.play_card(f.garden_soil)
+	var lie := f.cook.find_card(&"lie_library")
+	var r := s.challenge(lie, f.garden_soil)
 	check_eq(r.kind, InterrogationSession.Kind.CONTRADICTION)
 	check(rt.has_card(&"contra_cook"))
+	check_eq(r.revealed.size(), 1, "правда после лжи прозвучала")
+	check(s.is_revealed(f.cook.find_card(&"truth_garden")))
 
+
+func test_follow_up_conditions() -> void:
+	var cond := HasCardCondition.new()
+	cond.card = f.place_hall
+	var fu := f.cook.find_card(&"fu_knife")
+	fu.conditions.assign([cond])
+	var s := rt.start_interrogation(f.cook)
+	s.begin()
+	var fact := f.cook.find_card(&"fact_kitchen")
+	s.ask(fact)
+	check(s.follow_ups(fact).is_empty(), "условие не выполнено")
+	rt.give_card(f.place_hall)
+	check_eq(s.follow_ups(fact).size(), 1, "условие выполнено")
+
+
+# -------------------------------------------------------------------- финал
 
 func _prepare_full_case() -> void:
 	var s := rt.start_interrogation(f.cook)
@@ -64,68 +104,148 @@ func _prepare_full_case() -> void:
 	rt.give_card(f.knife)
 	rt.give_card(f.footprint)
 	rt.give_card(f.garden_soil)
-	s.play_card(f.garden_soil) # противоречие
+	s.challenge(f.cook.find_card(&"lie_library"), f.garden_soil)
 	rt.visit_location(&"hall")
 
 
-func test_accusation_win() -> void:
+func _st(a: AccusationSession, id: StringName) -> StoryStatementData:
+	for st in a.current:
+		if st.id == id:
+			return st
+	return null
+
+
+func test_accusation_story_then_version_win() -> void:
 	_prepare_full_case()
 	var a := rt.start_accusation(f.cook)
 	a.begin()
-	check_eq(a.current_link(), GameTypes.ChainLink.MOTIVE)
-	check(a.place_link(f.letter).ok)
-	var step := a.place_link(f.knife)
-	check(step.refutation != null, "опровержение на орудие")
-	# перебиваем картой с тегом «кухня»: нож уже на столе, нужен другой — показание
-	rt.give_card(f.testimony_kitchen)
-	step = a.counter(f.testimony_kitchen)
-	check(step.countered, "опровержение перебито")
-	a.place_link(f.place_hall)
-	step = a.place_link(f.person_cook)
-	check(step.refutation != null and step.refutation.based_on_lie)
-	step = a.counter(f.contradiction)
-	check(step.countered, "противоречие бьёт ложь")
+	check_eq(a.phase, AccusationSession.Phase.STORY)
+	var step := a.attack(_st(a, &"dinner"), f.knife)
+	check(step.ok and not step.broken, "правду не сломать")
+	check_eq(a.conviction, f.normal.player_conviction - 1)
+	check_eq(step.line, "Все видели.")
+	step = a.attack(_st(a, &"home"), f.knife)
+	check(not step.ok, "«к делу не относится» не рассматривается")
+	check_eq(a.conviction, f.normal.player_conviction - 1, "и ничего не стоит")
+	step = a.attack(_st(a, &"library"), f.garden_soil)
+	check(step.broken and step.retreated, "сломано, отступил на запасную версию")
+	check(_st(a, &"garden") != null, "запасная версия на столе")
+	step = a.attack(_st(a, &"garden"), f.footprint)
+	check(step.broken and step.defense_collapsed, "защита рухнула")
+	check_eq(a.phase, AccusationSession.Phase.VERSION)
+
+	var L := GameTypes.ChainLink
+	check(not a.place(L.PLACE, f.knife).ok, "нож — не место")
+	check(a.place(L.MOTIVE, f.letter).ok)
+	check(a.place(L.PLACE, f.place_hall).ok)
+	check(a.place(L.TIME, f.garden_soil).ok)
+	check(a.place(L.WEAPON, f.knife).ok)
+	var r := a.present()
+	check_eq(r.correct, 4)
 	check_eq(a.status, AccusationSession.Status.CONFESSION, "признание")
 	check_eq(rt.state.case_outcome, "won")
-	check_eq(a.correct_links(), 4)
 
 
-func test_wrong_card_for_link_rejected() -> void:
+func _to_version(a: AccusationSession) -> void:
+	a.begin()
+	a.attack(_st(a, &"library"), f.contradiction)
+	a.attack(_st(a, &"garden"), f.footprint)
+
+
+func test_contradiction_breaks_his_lie() -> void:
 	_prepare_full_case()
 	var a := rt.start_accusation(f.cook)
 	a.begin()
-	var step := a.place_link(f.knife) # нож не мотив
-	check(not step.ok)
-	check_eq(a.current_link(), GameTypes.ChainLink.MOTIVE)
+	check(a.attack(_st(a, &"library"), f.contradiction).broken, "его Противоречие ломает его ложь")
 
 
-func test_innocent_defends_easily() -> void:
+func test_three_of_four_lucky_confesses() -> void:
+	_prepare_full_case()
+	var m := f.normal.duplicate()
+	m.partial_confession_chance = 1.0
+	rt.mode = m
+	var a := rt.start_accusation(f.cook)
+	_to_version(a)
+	var L := GameTypes.ChainLink
+	a.place(L.MOTIVE, f.letter)
+	a.place(L.PLACE, f.place_hall)
+	a.place(L.TIME, f.testimony_kitchen) # неверно
+	a.place(L.WEAPON, f.knife)
+	var r := a.present()
+	check_eq(r.correct, 3)
+	check(r.partial_confession)
+	check_eq(r.corrected_link, L.TIME)
+	check_eq(a.status, AccusationSession.Status.CONFESSION)
+
+
+func test_three_of_four_unlucky_can_fix_one() -> void:
+	_prepare_full_case()
+	var m := f.normal.duplicate()
+	m.partial_confession_chance = 0.0
+	rt.mode = m
+	var a := rt.start_accusation(f.cook)
+	_to_version(a)
+	var L := GameTypes.ChainLink
+	a.place(L.MOTIVE, f.letter)
+	a.place(L.PLACE, f.place_hall)
+	a.place(L.TIME, f.testimony_kitchen)
+	a.place(L.WEAPON, f.knife)
+	var r := a.present()
+	check(r.can_fix and not a.is_finished(), "держится, можно заменить пункт")
+	check(a.place(L.TIME, f.footprint).ok, "меняем время")
+	check(not a.can_change(L.MOTIVE), "второй пункт уже не поменять")
+	r = a.present()
+	check_eq(r.correct, 4)
+	check_eq(a.status, AccusationSession.Status.CONFESSION)
+
+
+func test_two_of_four_fails_and_burns_cards() -> void:
+	_prepare_full_case()
+	var a := rt.start_accusation(f.cook)
+	_to_version(a)
+	var L := GameTypes.ChainLink
+	a.place(L.MOTIVE, f.testimony_kitchen)
+	a.place(L.PLACE, f.place_hall)
+	a.place(L.TIME, f.testimony_library if rt.has_card(&"t_library") else f.footprint)
+	a.place(L.WEAPON, f.garden_soil)
+	a.present()
+	check_eq(a.status, AccusationSession.Status.FAILED)
+	check_eq(rt.state.case_outcome, "", "в Нормальном есть вторая попытка")
+	check(not rt.has_card(&"t_kitchen"), "выложенные карты сгорели")
+	check(rt.has_card(&"place_hall"), "места не сгорают")
+
+
+func test_innocent_cannot_be_broken() -> void:
 	_prepare_full_case()
 	rt.meet_suspect(f.gardener)
 	var a := rt.start_accusation(f.gardener)
 	a.begin()
-	a.place_link(f.letter)
-	a.place_link(f.knife)
-	a.place_link(f.place_hall)
-	var step := a.place_link(f.gardener.person_card)
-	check(step.refutation != null and step.refutation.unbeatable, "непробиваемое алиби")
-	a.counter(f.contradiction)
-	check(a.conviction < f.normal.player_conviction)
-	a.place_link(f.footprint)
-	check_eq(a.status, AccusationSession.Status.FAILED)
-	check_eq(rt.state.case_outcome, "", "в Нормальном есть вторая попытка")
-	check(not rt.has_card(&"knife"), "выложенные карты сгорели")
+	check_eq(a.current.size(), 1, "версия-заглушка невиновного")
+	var st: StoryStatementData = a.current[0]
+	for c in [f.knife, f.footprint, f.contradiction]:
+		a.attack(st, c)
+	check_eq(a.status, AccusationSession.Status.FAILED, "убедительность кончилась")
 
 
-func test_judge_hearing_fails_when_there_is_a_killer() -> void:
+func test_judge_returns_case_when_there_is_a_killer() -> void:
 	_prepare_full_case()
 	var a := rt.start_judge_hearing()
 	a.begin()
-	check(a.no_accused)
-	check(not a.links.has(GameTypes.ChainLink.KILLER), "у суда нет звена «Убийца»")
-	var step := a.place_link(f.letter)
-	check(step.refutation != null and step.refutation.unbeatable, "суд не верит, если убийца есть")
-	check(a.visible_refutations().all(func(r): return r.id != &"auto_alibi"), "автоматическое возражение не подсказывается")
+	check(a.no_accused and a.accepts_accident())
+	var r := a.attack(a.current[0], f.knife)
+	check(r.broken)
+	check_eq(a.status, AccusationSession.Status.RETURNED, "суд вернул дело")
+	check_eq(rt.state.case_outcome, "", "дорасследование, дело не закрыто")
+	check_eq(rt.accusation_attempts_left(), f.normal.accusation_attempts, "попытка не потрачена")
+
+
+func test_judge_accident_accepted_is_bad_ending() -> void:
+	_prepare_full_case()
+	var a := rt.start_judge_hearing()
+	a.begin()
+	a.withdraw()
+	check_eq(a.status, AccusationSession.Status.FAILED)
+	check_eq(rt.state.case_outcome, "closed", "закрыто как несчастный случай")
 
 
 func test_judge_hearing_wins_when_no_killer() -> void:
@@ -133,12 +253,6 @@ func test_judge_hearing_wins_when_no_killer() -> void:
 	_prepare_full_case()
 	var a := rt.start_judge_hearing()
 	a.begin()
-	a.place_link(f.letter)
-	a.place_link(f.knife)
-	if a.pending_refutation:
-		a.counter(f.testimony_kitchen)
-	a.place_link(f.place_hall)
-	if not a.is_finished():
-		a.place_link(f.footprint)
+	a.attack(a.current[0], f.knife)
 	check_eq(a.status, AccusationSession.Status.CONFESSION, "суд принял версию")
 	check_eq(rt.state.case_outcome, "won")

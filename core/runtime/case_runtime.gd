@@ -15,6 +15,8 @@ var mode: ModeSettings
 var state: CaseState
 ## Объект с сигналами EventBus (автозагрузка или тестовый экземпляр).
 var bus: Node
+## Случайность финала (шанс признания при 3 из 4). В тестах можно задать seed.
+var rng := RandomNumberGenerator.new()
 
 ## Буфер текстов: пока идёт обработка действия, show_text копит тексты
 ## сюда, чтобы вернуть их в результате (InspectResult.texts).
@@ -27,6 +29,7 @@ func _init(p_case: CaseData, p_mode: ModeSettings, p_bus: Node, p_state: CaseSta
 	mode = p_mode
 	bus = p_bus
 	state = p_state
+	rng.randomize()
 
 
 ## Начать новое дело. deck — выбранные игроком предметы и знания.
@@ -444,8 +447,10 @@ func _check_unsilence(new_card: CardData) -> void:
 		match mode.silence_rule:
 			GameTypes.SilenceRule.UNTIL_ANY_NEW_EVIDENCE:
 				wake = true
-			GameTypes.SilenceRule.UNTIL_NEW_EVIDENCE_BY_TAGS:
-				wake = new_card.shares_tag_with(sus.all_tags())
+			GameTypes.SilenceRule.UNTIL_RELEVANT_EVIDENCE:
+				for sc in sus.hand:
+					if sc != null and sc.can_be_contradicted_by(new_card):
+						wake = true
 		if wake:
 			s.silent = false
 			s.tension = 0
@@ -483,6 +488,4 @@ func get_judge() -> SuspectData:
 	var j := SuspectData.new()
 	j.id = &"judge"
 	j.display_name = "Судья"
-	# У суда 4 звена (без «Убийцы»), поэтому убедить его чуть проще.
-	j.composure = 3
 	return j

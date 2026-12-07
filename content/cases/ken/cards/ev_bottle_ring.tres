@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="1_4nxan"]
+
+[resource]
+script = ExtResource("1_4nxan")
+id = &"ev_bottle_ring"
+title = "Липкий круг от бутылки"
+description = "На столе липкий **круг** от бутылки. Самой бутылки нет — кто-то её **убрал**."
+tags = Array[StringName]([&"бутылка"])

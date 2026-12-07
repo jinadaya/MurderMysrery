@@ -6,6 +6,5 @@
 script = ExtResource("1_xh51u")
 id = &"ev_empty_slot"
 title = "Пустое место в подставке"
-description = "Одного ножа в подставке не хватает."
+description = "Одного **ножа** в подставке на кухне не хватает."
 tags = Array[StringName]([&"нож", &"кухня"])
-chain_roles = Array[int]([1])

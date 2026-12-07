@@ -30,7 +30,7 @@ var normal: ModeSettings
 var sherlock: ModeSettings
 
 
-static func card(id: String, type: GameTypes.CardType, tags: Array = [], charges := -1, roles: Array = []) -> CardData:
+static func card(id: String, type: GameTypes.CardType, tags: Array = [], charges := -1) -> CardData:
 	var c := CardData.new()
 	c.id = StringName(id)
 	c.title = id
@@ -38,8 +38,6 @@ static func card(id: String, type: GameTypes.CardType, tags: Array = [], charges
 	for t in tags:
 		c.tags.append(StringName(t))
 	c.charges = charges
-	for r in roles:
-		c.chain_roles.append(r)
 	return c
 
 
@@ -66,17 +64,16 @@ static func recipe(id: String, conds: Array, effects: Array, partial := false) -
 
 func _init() -> void:
 	var CT := GameTypes.CardType
-	var L := GameTypes.ChainLink
 	search = card("search", CT.ACTION)
 	inspect = card("inspect", CT.ACTION)
 	lamp = card("lamp", CT.ITEM, ["свет"], 3)
 	shovel = card("shovel", CT.ITEM, ["копать"], 2)
 	medicine = card("medicine", CT.KNOWLEDGE, ["медицина"])
-	footprint = card("footprint", CT.EVIDENCE, ["след", "сад"], -1, [L.PROOF])
-	knife = card("knife", CT.EVIDENCE, ["нож", "кухня"], -1, [L.WEAPON])
-	garden_soil = card("garden_soil", CT.EVIDENCE, ["сад"], -1, [L.PROOF])
-	letter = card("letter", CT.EVIDENCE, ["долги"], -1, [L.MOTIVE])
-	testimony_kitchen = card("t_kitchen", CT.TESTIMONY, ["кухня", "нож"], -1, [L.PROOF])
+	footprint = card("footprint", CT.EVIDENCE, ["след", "сад"])
+	knife = card("knife", CT.EVIDENCE, ["нож", "кухня"])
+	garden_soil = card("garden_soil", CT.EVIDENCE, ["сад"])
+	letter = card("letter", CT.EVIDENCE, ["долги"])
+	testimony_kitchen = card("t_kitchen", CT.TESTIMONY, ["кухня", "нож"])
 	testimony_library = card("t_library", CT.TESTIMONY, ["библиотека"])
 	contradiction = card("contra_cook", CT.CONTRADICTION, ["ложь", "библиотека"])
 	person_cook = card("person_cook", CT.PERSON, ["повар"])
@@ -108,40 +105,68 @@ func _init() -> void:
 	shed.inspectables.assign([shed_box])
 
 	# --- Повар ---
+	# Вступление (ложь), вопрос (факт) с уточнением по слову и по карте.
 	var lie := SuspectCardData.new()
 	lie.id = &"lie_library"
 	lie.kind = GameTypes.SuspectCardKind.LIE
-	lie.is_opening_statement = true
-	lie.tags.assign([&"библиотека"])
+	lie.text = "Я весь вечер был в **библиотеке**."
 	lie.reveals_testimony = testimony_library
 	lie.contradicted_by_tags.assign([&"сад"])
 	lie.contradiction_card = contradiction
+	var truth := SuspectCardData.new()
+	truth.id = &"truth_garden"
+	truth.parent = &"lie_library"
+	truth.opened_by_contradiction = true
+	truth.text = "Ладно, я выходил в **сад**."
 	var fact := SuspectCardData.new()
-	fact.id = &"fact_knife"
-	fact.kind = GameTypes.SuspectCardKind.FACT
-	fact.tags.assign([&"кухня"])
-	fact.reveals_testimony = testimony_kitchen
+	fact.id = &"fact_kitchen"
+	fact.question = "Что вы делали?"
+	fact.text = "Мыл посуду на **кухне**."
+	fact.defense = "Спросите горничную."
+	var knife_q := SuspectCardData.new()
+	knife_q.id = &"fu_knife"
+	knife_q.parent = &"fact_kitchen"
+	knife_q.keyword = "кухне"
+	knife_q.opened_by_cards.assign([knife])
+	knife_q.text = "Нож пропал с кухни."
+	knife_q.reveals_testimony = testimony_kitchen
 	var alibi := SuspectCardData.new()
 	alibi.id = &"alibi"
 	alibi.kind = GameTypes.SuspectCardKind.ALIBI
-	alibi.tags.assign([&"вечер"])
+	alibi.question = "Где вы были в девять?"
+	alibi.text = "Подавал ужин."
 
-	var ref_weapon := RefutationData.new()
-	ref_weapon.id = &"r_weapon"
-	ref_weapon.link = L.WEAPON
-	ref_weapon.countered_by_tags.assign([&"кухня"])
-	var ref_killer := RefutationData.new()
-	ref_killer.id = &"r_killer"
-	ref_killer.link = L.KILLER
-	ref_killer.based_on_lie = true
+	# Версия в финале: правда, ложь с отступлением, к делу не относится.
+	var st_dinner := StoryStatementData.new()
+	st_dinner.id = &"dinner"
+	st_dinner.time = "19:30"
+	st_dinner.text = "Подал ужин."
+	st_dinner.defense = "Все видели."
+	var st_retreat := StoryStatementData.new()
+	st_retreat.id = &"garden"
+	st_retreat.time = "20:00"
+	st_retreat.text = "Ну, выходил в сад, в дом не заходил."
+	st_retreat.is_lie = true
+	st_retreat.broken_by.assign([footprint])
+	var st_lie := StoryStatementData.new()
+	st_lie.id = &"library"
+	st_lie.time = "20:00"
+	st_lie.text = "Сидел в библиотеке."
+	st_lie.is_lie = true
+	st_lie.broken_by.assign([garden_soil])
+	st_lie.fallback = st_retreat
+	var st_home := StoryStatementData.new()
+	st_home.id = &"home"
+	st_home.time = "21:00"
+	st_home.text = "Ушёл домой."
+	st_home.irrelevant = true
 
 	cook = SuspectData.new()
 	cook.id = &"cook"
 	cook.display_name = "Повар"
 	cook.person_card = person_cook
-	cook.hand.assign([lie, fact, alibi])
-	cook.refutations.assign([ref_weapon, ref_killer])
-	cook.composure = 4
+	cook.hand.assign([lie, truth, fact, knife_q, alibi])
+	cook.story.assign([st_dinner, st_lie, st_home])
 
 	gardener = SuspectData.new()
 	gardener.id = &"gardener"
@@ -154,6 +179,7 @@ func _init() -> void:
 	case_data.action_cards.assign([search, inspect])
 	case_data.deck_pool.assign([lamp, medicine])
 	case_data.culprit = cook
+	var L := GameTypes.ChainLink
 	var a_motive := ChainLinkAnswer.new()
 	a_motive.link = L.MOTIVE
 	a_motive.accepted_cards.assign([letter])
@@ -163,10 +189,10 @@ func _init() -> void:
 	var a_place := ChainLinkAnswer.new()
 	a_place.link = L.PLACE
 	a_place.accepted_cards.assign([place_hall])
-	var a_proof := ChainLinkAnswer.new()
-	a_proof.link = L.PROOF
-	a_proof.accepted_cards.assign([footprint, garden_soil])
-	case_data.solution.assign([a_motive, a_weapon, a_place, a_proof])
+	var a_time := ChainLinkAnswer.new()
+	a_time.link = L.TIME
+	a_time.accepted_cards.assign([footprint, garden_soil])
+	case_data.solution.assign([a_motive, a_weapon, a_place, a_time])
 	# Письмо нигде не выдаётся — кладём в стартовые карты.
 	case_data.starting_cards.assign([letter])
 

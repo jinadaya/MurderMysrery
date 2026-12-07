@@ -1,0 +1,94 @@
+[gd_resource type="Resource" script_class="InspectableData" format=3]
+
+[ext_resource type="Script" path="res://core/data/conditions/condition_data.gd" id="1_624w8"]
+[ext_resource type="Script" path="res://core/data/recipes/recipe_data.gd" id="2_m8xjm"]
+[ext_resource type="Script" path="res://core/data/effects/effect_data.gd" id="3_arhfl"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/ev_leaflet_devi.tres" id="4_45eii"]
+[ext_resource type="Script" path="res://core/data/effects/give_card_effect.gd" id="5_r4kyh"]
+[ext_resource type="Script" path="res://core/data/effects/show_text_effect.gd" id="6_y64ht"]
+[ext_resource type="Script" path="res://core/data/recipes/slot_condition.gd" id="7_ra0t0"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/act_search.tres" id="8_h255i"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/ev_fire_order.tres" id="9_pmmm7"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/act_examine.tres" id="10_tr8qv"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/item_magnifier.tres" id="11_dms14"]
+[ext_resource type="Script" path="res://core/data/world/inspectable_data.gd" id="12_d1t0n"]
+[ext_resource type="Script" path="res://core/data/world/slot_definition.gd" id="13_dlexf"]
+
+[sub_resource type="Resource" id="Resource_ekc31"]
+script = ExtResource("5_r4kyh")
+card = ExtResource("4_45eii")
+
+[sub_resource type="Resource" id="Resource_te3su"]
+script = ExtResource("6_y64ht")
+text = "В ящике — вкладыш от таблеток, как у Кена. Строка про **грейпфрут** **подчёркнута**."
+
+[sub_resource type="Resource" id="Resource_40hj1"]
+script = ExtResource("7_ra0t0")
+card = ExtResource("8_h255i")
+
+[sub_resource type="Resource" id="Resource_515x3"]
+script = ExtResource("7_ra0t0")
+mode = 5
+
+[sub_resource type="Resource" id="Resource_pk4ou"]
+script = ExtResource("2_m8xjm")
+id = &"search"
+slots = Array[ExtResource("7_ra0t0")]([SubResource("Resource_40hj1"), SubResource("Resource_515x3")])
+effects = Array[ExtResource("3_arhfl")]([SubResource("Resource_ekc31"), SubResource("Resource_te3su")])
+
+[sub_resource type="Resource" id="Resource_ckpqe"]
+script = ExtResource("5_r4kyh")
+card = ExtResource("9_pmmm7")
+
+[sub_resource type="Resource" id="Resource_1x5sy"]
+script = ExtResource("6_y64ht")
+text = "Приказ об увольнении Кена датирован **вчерашним** числом — до ссоры."
+
+[sub_resource type="Resource" id="Resource_1pvwy"]
+script = ExtResource("7_ra0t0")
+card = ExtResource("10_tr8qv")
+
+[sub_resource type="Resource" id="Resource_3sdgs"]
+script = ExtResource("7_ra0t0")
+card = ExtResource("11_dms14")
+
+[sub_resource type="Resource" id="Resource_venvc"]
+script = ExtResource("2_m8xjm")
+id = &"examine_magnifier"
+slots = Array[ExtResource("7_ra0t0")]([SubResource("Resource_1pvwy"), SubResource("Resource_3sdgs")])
+effects = Array[ExtResource("3_arhfl")]([SubResource("Resource_ckpqe"), SubResource("Resource_1x5sy")])
+
+[sub_resource type="Resource" id="Resource_nvfpw"]
+script = ExtResource("6_y64ht")
+text = "Приказы, накладные. Даты мелким шрифтом — без лупы не разобрать."
+
+[sub_resource type="Resource" id="Resource_ij2ee"]
+script = ExtResource("7_ra0t0")
+card = ExtResource("10_tr8qv")
+
+[sub_resource type="Resource" id="Resource_punnt"]
+script = ExtResource("7_ra0t0")
+mode = 4
+
+[sub_resource type="Resource" id="Resource_pvvok"]
+script = ExtResource("2_m8xjm")
+id = &"examine_empty"
+slots = Array[ExtResource("7_ra0t0")]([SubResource("Resource_ij2ee"), SubResource("Resource_punnt")])
+effects = Array[ExtResource("3_arhfl")]([SubResource("Resource_nvfpw")])
+partial = true
+
+[sub_resource type="Resource" id="Resource_cfh6m"]
+script = ExtResource("13_dlexf")
+
+[sub_resource type="Resource" id="Resource_tmd23"]
+script = ExtResource("13_dlexf")
+kind = 1
+
+[resource]
+script = ExtResource("12_d1t0n")
+id = &"devi_desk"
+title = "Стол Деви"
+description = "Бумаги, приказы, **таблетки** от головы. Даты мелким шрифтом."
+description_vague = "Стол."
+slots = Array[ExtResource("13_dlexf")]([SubResource("Resource_cfh6m"), SubResource("Resource_tmd23")])
+recipes = Array[ExtResource("2_m8xjm")]([SubResource("Resource_pk4ou"), SubResource("Resource_venvc"), SubResource("Resource_pvvok")])

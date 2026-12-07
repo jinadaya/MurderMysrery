@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="1_mokn1"]
+
+[resource]
+script = ExtResource("1_mokn1")
+id = &"t_barbara_bottle"
+title = "«Бутылку Кена я унесла помыть»"
+description = "Барбара убрала **бутылку** со стола к себе в **подсобку**."
+type = 4
+tags = Array[StringName]([&"бутылка", &"барбара"])

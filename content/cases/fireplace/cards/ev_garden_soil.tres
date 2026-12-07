@@ -6,6 +6,5 @@
 script = ExtResource("1_oicoj")
 id = &"ev_garden_soil"
 title = "Земля из сада на ботинках"
-description = "Ботинки повара в свежей садовой земле."
+description = "Ботинки **повара** в свежей **садовой** земле. 42 размер."
 tags = Array[StringName]([&"сад", &"обувь", &"повар"])
-chain_roles = Array[int]([4])

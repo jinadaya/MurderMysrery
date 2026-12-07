@@ -24,12 +24,12 @@
 [ext_resource type="Resource" path="res://content/cases/fireplace/cards/ev_debt_letter.tres" id="22_pmpkr"]
 [ext_resource type="Resource" path="res://content/cases/fireplace/cards/ev_receipt.tres" id="23_dtuak"]
 [ext_resource type="Resource" path="res://content/cases/fireplace/cards/t_cook_debt.tres" id="24_dae3u"]
-[ext_resource type="Resource" path="res://content/cases/fireplace/cards/ev_ash_knife.tres" id="25_k556d"]
-[ext_resource type="Resource" path="res://content/cases/fireplace/cards/ev_empty_slot.tres" id="26_6r0ag"]
-[ext_resource type="Resource" path="res://content/cases/fireplace/cards/pl_living_room.tres" id="27_hf4hh"]
-[ext_resource type="Resource" path="res://content/cases/fireplace/cards/ev_footprint.tres" id="28_x1lbv"]
-[ext_resource type="Resource" path="res://content/cases/fireplace/cards/ev_garden_soil.tres" id="29_4tgi4"]
-[ext_resource type="Resource" path="res://content/cases/fireplace/cards/t_gardener_saw.tres" id="30_atf4h"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/pl_living_room.tres" id="25_k556d"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/t_gardener_saw.tres" id="26_6r0ag"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/c_cook_lied.tres" id="27_hf4hh"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/ev_ash_knife.tres" id="28_x1lbv"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/ev_empty_slot.tres" id="29_4tgi4"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/t_knife_missing.tres" id="30_atf4h"]
 [ext_resource type="Script" path="res://core/data/suspects/suspect_data.gd" id="31_0wu5v"]
 [ext_resource type="Resource" path="res://content/cases/fireplace/suspects/gardener.tres" id="32_v4vmi"]
 
@@ -59,7 +59,7 @@ script = ExtResource("13_8hsk0")
 id = &"slots"
 trigger = &"inspect_opened"
 title = "Крупный план"
-text = "Нажмите на слот — снизу откроется колода нужного типа: действия, предметы или знания. Положите карты и нажмите «Применить». Описание предмета подсказывает, что нужно: «внутри темно» — значит, нужен свет."
+text = "Нажмите на слот — снизу откроется колода нужного типа: действия, предметы или знания. Положите карты и нажмите «Применить». Жирные слова в описании — подсказки: «внутри темно» — значит, нужен свет."
 
 [sub_resource type="Resource" id="Resource_m7fq6"]
 script = ExtResource("13_8hsk0")
@@ -94,7 +94,7 @@ script = ExtResource("13_8hsk0")
 id = &"evidence"
 trigger = &"card_gained:evidence"
 title = "Улика"
-text = "Улики показывают на допросах и выкладывают в финальной цепочке обвинения. Все ваши карты видны на карте местности."
+text = "Улики кладут на ответы подозреваемых, чтобы поймать их на лжи, и выкладывают в финале. Все ваши карты видны на карте местности."
 
 [sub_resource type="Resource" id="Resource_o4c5y"]
 script = ExtResource("13_8hsk0")
@@ -115,88 +115,116 @@ script = ExtResource("13_8hsk0")
 id = &"hidden"
 trigger = &"object_unlocked"
 title = "Тайник!"
-text = "Находка изменила мир: появился новый предмет. Рецепты могут открывать тайники и целые локации."
+text = "Находка изменила мир: появился новый предмет. Рецепты могут открывать тайники, локации и новые вопросы к подозреваемым."
 
 [sub_resource type="Resource" id="Resource_jjodv"]
 script = ExtResource("13_8hsk0")
 id = &"place"
 trigger = &"card_gained:place"
 title = "Карта места"
-text = "Каждое посещённое место — карта. Её кладут в звено «Место» финальной цепочки."
+text = "Каждое посещённое место — карта. Её кладут в пункт «Место» вашей версии в финале."
 
 [sub_resource type="Resource" id="Resource_bjery"]
 script = ExtResource("13_8hsk0")
 id = &"talk"
 trigger = &"screen:interrogation"
 title = "Разговор"
-text = "Разговор — это партия. Слева переписка: кто что сказал. Справа — карты собеседника. Покажите карту по теме его закрытой карты, и он раскроется. Не по теме — растёт напряжение; на максимуме он замолчит."
+text = "Задавайте вопросы кнопками сверху — это бесплатно. Подчёркнутые слова в ответах — уточнения: нажмите, чтобы спросить подробнее. Жирные слова — зацепки: подумайте, какая улика к ним относится."
 
 [sub_resource type="Resource" id="Resource_d3bhl"]
 script = ExtResource("13_8hsk0")
-id = &"revealed"
+id = &"challenge"
 trigger = &"suspect_revealed"
-title = "Показание"
-text = "Собеседник раскрылся, и вы получили Показание. Его можно показать другим и выложить в финале."
+title = "Оспорить ответ"
+text = "Не верите ответу? Нажмите на него и положите карту, которая его опровергает. Ложь, пойманная уликой, даёт Противоречие. Промах — напряжение растёт; на максимуме собеседник замолчит."
 
 [sub_resource type="Resource" id="Resource_yh2v2"]
+script = ExtResource("13_8hsk0")
+id = &"testimony"
+trigger = &"card_gained:testimony"
+title = "Показание"
+text = "Слова собеседника стали картой. Показания одного человека опровергают ложь другого."
+
+[sub_resource type="Resource" id="Resource_wnkuf"]
 script = ExtResource("13_8hsk0")
 id = &"contradiction"
 trigger = &"contradiction"
 title = "Противоречие!"
-text = "Улика опровергла его слова. Противоречие — самая сильная карта финала: оно бьёт возражения, построенные на лжи."
+text = "Вы поймали его на лжи. Противоречие — самая сильная карта финала: оно ломает его версию вечера."
 
-[sub_resource type="Resource" id="Resource_wnkuf"]
+[sub_resource type="Resource" id="Resource_jw01j"]
 script = ExtResource("13_8hsk0")
 id = &"silent"
 trigger = &"suspect_silenced"
 title = "Молчит"
 text = "Собеседник замолчал. Найдите новую улику — и он снова заговорит."
 
-[sub_resource type="Resource" id="Resource_jw01j"]
+[sub_resource type="Resource" id="Resource_nt1rp"]
+script = ExtResource("13_8hsk0")
+id = &"new_question"
+trigger = &"suspect_card_added"
+title = "Новый вопрос"
+text = "Находка дала повод для нового вопроса. Поговорите с подозреваемым ещё раз."
+
+[sub_resource type="Resource" id="Resource_rqma4"]
 script = ExtResource("13_8hsk0")
 id = &"new_location"
 trigger = &"location_unlocked"
 title = "Новое место"
 text = "Разговор открыл новую локацию. Она появилась на карте местности."
 
-[sub_resource type="Resource" id="Resource_nt1rp"]
+[sub_resource type="Resource" id="Resource_wy8p4"]
 script = ExtResource("13_8hsk0")
 id = &"accusation"
 trigger = &"accusation_started"
-title = "Финал"
-text = "Выкладывайте цепочку: мотив, орудие, место, убийца, доказательство. На звено обвиняемый может возразить — ответьте картой, которая его опровергает. Самообладание на нуле — признание."
+title = "Финал: его версия"
+text = "Обвиняемый выкладывает свою версию вечера по времени. Найдите ложь: выберите звено и положите карту, которая его опровергает. Правду не сломать — ошибка стоит убедительности. Звенья «к делу не относится» не трогайте."
 
-[sub_resource type="Resource" id="Resource_rqma4"]
+[sub_resource type="Resource" id="Resource_pkbuj"]
+script = ExtResource("13_8hsk0")
+id = &"retreat"
+trigger = &"statement_broken"
+title = "Он отступает"
+text = "Звено сломано! Иногда обвиняемый отступает на новую версию — сломайте и её."
+
+[sub_resource type="Resource" id="Resource_dkp7h"]
+script = ExtResource("13_8hsk0")
+id = &"version"
+trigger = &"accusation_version"
+title = "Финал: ваша версия"
+text = "Его защита рухнула. Выложите мотив, место, время и орудие и предъявите обвинение. 4 из 4 — признание. 3 из 4 — он может расколоться сам, а может упереться: тогда замените одну карту."
+
+[sub_resource type="Resource" id="Resource_o7ch1"]
 script = ExtResource("13_8hsk0")
 id = &"judge"
 trigger = &"judge_started"
 title = "Суд"
-text = "Если вы уверены, что убийства не было (несчастный случай, самоубийство), закройте дело без обвиняемого и убедите судью. Но если убийца есть — суд вам не поверит."
+text = "Если вы считаете, что убийства не было, закройте дело без обвиняемого. Суд изложит официальную версию. Согласитесь — дело закроют. Опровергнете — суд вернёт дело на дорасследование."
 
-[sub_resource type="Resource" id="Resource_wy8p4"]
+[sub_resource type="Resource" id="Resource_pvtfs"]
 script = ExtResource("21_3voc6")
 accepted_cards = Array[ExtResource("1_lm4vx")]([ExtResource("22_pmpkr"), ExtResource("23_dtuak"), ExtResource("24_dae3u")])
 
-[sub_resource type="Resource" id="Resource_pkbuj"]
-script = ExtResource("21_3voc6")
-link = 1
-accepted_cards = Array[ExtResource("1_lm4vx")]([ExtResource("25_k556d"), ExtResource("26_6r0ag")])
-
-[sub_resource type="Resource" id="Resource_dkp7h"]
+[sub_resource type="Resource" id="Resource_wsw82"]
 script = ExtResource("21_3voc6")
 link = 2
-accepted_cards = Array[ExtResource("1_lm4vx")]([ExtResource("27_hf4hh")])
+accepted_cards = Array[ExtResource("1_lm4vx")]([ExtResource("25_k556d")])
 
-[sub_resource type="Resource" id="Resource_o7ch1"]
+[sub_resource type="Resource" id="Resource_d2tuk"]
 script = ExtResource("21_3voc6")
-link = 4
+link = 5
+accepted_cards = Array[ExtResource("1_lm4vx")]([ExtResource("26_6r0ag"), ExtResource("27_hf4hh")])
+
+[sub_resource type="Resource" id="Resource_l11wv"]
+script = ExtResource("21_3voc6")
+link = 1
 accepted_cards = Array[ExtResource("1_lm4vx")]([ExtResource("28_x1lbv"), ExtResource("29_4tgi4"), ExtResource("30_atf4h")])
 
 [resource]
 script = ExtResource("20_8cvol")
 id = &"fireplace"
-title = "Нож в золе"
-briefing = "Обучающее дело. Особняк Эшфордов, поздний вечер. Хозяин найден мёртвым у камина в гостиной. В доме нет электричества — гроза оборвала провода. По деревне ходят слухи, что хозяин многим давал в долг."
+title = "Обучение. Нож в золе"
+briefing = "Обучающее дело: здесь вы попробуете все механики. Особняк Эшфордов, поздний вечер. Хозяин найден мёртвым у **камина** в гостиной около девяти. В доме нет электричества — гроза оборвала провода. По деревне ходят слухи, что хозяин многим давал в **долг**."
 briefing_vague = "Особняк Эшфордов. Хозяин мёртв. Остальное — ваше дело."
 locations = Array[ExtResource("16_ycgyd")]([ExtResource("17_lb4mb"), ExtResource("18_ggpd7"), ExtResource("19_3qita")])
 suspects = Array[ExtResource("31_0wu5v")]([ExtResource("6_t81k7"), ExtResource("32_v4vmi")])
@@ -204,6 +232,6 @@ action_cards = Array[ExtResource("1_lm4vx")]([ExtResource("2_o3i7g"), ExtResourc
 deck_pool = Array[ExtResource("1_lm4vx")]([ExtResource("7_dy50l"), ExtResource("8_emwl6"), ExtResource("9_6yjru"), ExtResource("10_i6a28"), ExtResource("11_ltqn5"), ExtResource("12_m0486")])
 culprit = ExtResource("6_t81k7")
 judge = ExtResource("15_2unm6")
-solution = Array[ExtResource("21_3voc6")]([SubResource("Resource_wy8p4"), SubResource("Resource_pkbuj"), SubResource("Resource_dkp7h"), SubResource("Resource_o7ch1")])
+solution = Array[ExtResource("21_3voc6")]([SubResource("Resource_pvtfs"), SubResource("Resource_wsw82"), SubResource("Resource_d2tuk"), SubResource("Resource_l11wv")])
 is_tutorial = true
-hints = Array[ExtResource("13_8hsk0")]([SubResource("Resource_m3qip"), SubResource("Resource_plewh"), SubResource("Resource_5sbud"), SubResource("Resource_31hrk"), SubResource("Resource_m7fq6"), SubResource("Resource_2bxqa"), SubResource("Resource_s6q1j"), SubResource("Resource_sao86"), SubResource("Resource_cdagb"), SubResource("Resource_o4c5y"), SubResource("Resource_n6brt"), SubResource("Resource_qm8gh"), SubResource("Resource_jjodv"), SubResource("Resource_bjery"), SubResource("Resource_d3bhl"), SubResource("Resource_yh2v2"), SubResource("Resource_wnkuf"), SubResource("Resource_jw01j"), SubResource("Resource_nt1rp"), SubResource("Resource_rqma4")])
+hints = Array[ExtResource("13_8hsk0")]([SubResource("Resource_m3qip"), SubResource("Resource_plewh"), SubResource("Resource_5sbud"), SubResource("Resource_31hrk"), SubResource("Resource_m7fq6"), SubResource("Resource_2bxqa"), SubResource("Resource_s6q1j"), SubResource("Resource_sao86"), SubResource("Resource_cdagb"), SubResource("Resource_o4c5y"), SubResource("Resource_n6brt"), SubResource("Resource_qm8gh"), SubResource("Resource_jjodv"), SubResource("Resource_bjery"), SubResource("Resource_d3bhl"), SubResource("Resource_yh2v2"), SubResource("Resource_wnkuf"), SubResource("Resource_jw01j"), SubResource("Resource_nt1rp"), SubResource("Resource_rqma4"), SubResource("Resource_wy8p4"), SubResource("Resource_pkbuj"), SubResource("Resource_dkp7h"), SubResource("Resource_o7ch1")])

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="1_d3tei"]
+
+[resource]
+script = ExtResource("1_d3tei")
+id = &"pl_warehouse"
+title = "Склад"
+description = "Стеллажи, ящики, пост охраны."
+type = 7
+tags = Array[StringName]([&"склад"])

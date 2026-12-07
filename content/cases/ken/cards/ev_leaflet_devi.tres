@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="1_rg836"]
+
+[resource]
+script = ExtResource("1_rg836")
+id = &"ev_leaflet_devi"
+title = "Вкладыш с подчёркнутой строкой"
+description = "Такой же вкладыш, как у Кена. Строка про **грейпфрут** **подчёркнута**. Лежал в столе Деви."
+tags = Array[StringName]([&"таблетки", &"деви"])

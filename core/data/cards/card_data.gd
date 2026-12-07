@@ -16,16 +16,15 @@ extends Resource
 ## Описание для режимов с туманными подсказками («Шерлок»). Пусто — берётся обычное.
 @export_multiline var description_vague: String = ""
 @export var type: GameTypes.CardType = GameTypes.CardType.EVIDENCE
-## Теги-метки: нож, кухня, ночь. На них держатся допросы и финал.
+## Скрытые метки: нож, кухня, ночь. Игроку НЕ показываются (это слишком
+## сильная подсказка). Нужны автору, чтобы описывать правила пачкой:
+## «любая карта с меткой сад опровергает эту ложь», условия рецептов и т.п.
+## Подсказкой для игрока служат **жирные слова** в текстах.
 @export var tags: Array[StringName] = []
 
 @export_group("Предмет")
 ## Сколько раз можно использовать (только для предметов). -1 = бесконечно.
 @export var charges: int = -1
-
-@export_group("Финал")
-## В какие звенья цепочки обвинения можно положить карту.
-@export var chain_roles: Array[GameTypes.ChainLink] = []
 
 @export_group("Внешний вид")
 ## Иконка/арт карты. Пусто — интерфейс нарисует заглушку.
@@ -51,10 +50,6 @@ func common_tags(other_tags: Array) -> Array[StringName]:
 		if other_tags.has(t):
 			out.append(t)
 	return out
-
-
-func can_fill_link(link: GameTypes.ChainLink) -> bool:
-	return chain_roles.has(link)
 
 
 func is_deck_card() -> bool:

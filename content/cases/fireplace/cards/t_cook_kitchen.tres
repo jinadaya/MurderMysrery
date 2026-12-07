@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="1_ly6mh"]
+
+[resource]
+script = ExtResource("1_ly6mh")
+id = &"t_cook_kitchen"
+title = "«В восемь я мыл посуду на кухне»"
+description = "Слова повара о том, где он был в **восемь**."
+type = 4
+tags = Array[StringName]([&"кухня", &"вечер"])

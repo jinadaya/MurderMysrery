@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="1_t5865"]
+
+[resource]
+script = ExtResource("1_t5865")
+id = &"ev_fire_order"
+title = "Приказ об увольнении от вчерашнего числа"
+description = "Приказ об увольнении Кена напечатан **вчера** — ещё до ссоры."
+tags = Array[StringName]([&"деви", &"увольнение"])

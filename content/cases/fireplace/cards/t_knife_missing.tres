@@ -6,7 +6,6 @@
 script = ExtResource("1_7pkae")
 id = &"t_knife_missing"
 title = "«Нож пропал с кухни вечером»"
-description = "Повар признаёт, что нож пропал."
+description = "Повар признаёт, что **нож** пропал."
 type = 4
 tags = Array[StringName]([&"нож", &"кухня"])
-chain_roles = Array[int]([4])

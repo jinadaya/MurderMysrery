@@ -1,0 +1,75 @@
+[gd_resource type="Resource" script_class="InspectableData" format=3]
+
+[ext_resource type="Script" path="res://core/data/conditions/condition_data.gd" id="1_1ahlg"]
+[ext_resource type="Script" path="res://core/data/recipes/recipe_data.gd" id="2_b34e0"]
+[ext_resource type="Script" path="res://core/data/effects/effect_data.gd" id="3_oqdmk"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/ev_double_invoices.tres" id="4_xlwpx"]
+[ext_resource type="Script" path="res://core/data/effects/give_card_effect.gd" id="5_mn4i3"]
+[ext_resource type="Script" path="res://core/data/effects/show_text_effect.gd" id="6_qsre2"]
+[ext_resource type="Script" path="res://core/data/recipes/slot_condition.gd" id="7_jgfu6"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/act_force.tres" id="8_2xvyf"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/item_safe_key.tres" id="9_vcobg"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/item_lockpick.tres" id="10_oopc1"]
+[ext_resource type="Script" path="res://core/data/world/inspectable_data.gd" id="11_xvvey"]
+[ext_resource type="Script" path="res://core/data/world/slot_definition.gd" id="12_4axgn"]
+
+[sub_resource type="Resource" id="Resource_nao3n"]
+script = ExtResource("5_mn4i3")
+card = ExtResource("4_xlwpx")
+
+[sub_resource type="Resource" id="Resource_7qn7i"]
+script = ExtResource("6_qsre2")
+text = "Ключ подошёл. Внутри — **двойные накладные** на один и тот же товар."
+
+[sub_resource type="Resource" id="Resource_q7yp2"]
+script = ExtResource("7_jgfu6")
+card = ExtResource("8_2xvyf")
+
+[sub_resource type="Resource" id="Resource_rc1k1"]
+script = ExtResource("7_jgfu6")
+card = ExtResource("9_vcobg")
+
+[sub_resource type="Resource" id="Resource_2k8so"]
+script = ExtResource("2_b34e0")
+id = &"force_key"
+slots = Array[ExtResource("7_jgfu6")]([SubResource("Resource_q7yp2"), SubResource("Resource_rc1k1")])
+effects = Array[ExtResource("3_oqdmk")]([SubResource("Resource_nao3n"), SubResource("Resource_7qn7i")])
+
+[sub_resource type="Resource" id="Resource_1i1nu"]
+script = ExtResource("5_mn4i3")
+card = ExtResource("4_xlwpx")
+
+[sub_resource type="Resource" id="Resource_4jemg"]
+script = ExtResource("6_qsre2")
+text = "Щелчок. Внутри — **двойные накладные** на один и тот же товар."
+
+[sub_resource type="Resource" id="Resource_5rixc"]
+script = ExtResource("7_jgfu6")
+card = ExtResource("8_2xvyf")
+
+[sub_resource type="Resource" id="Resource_vvbyf"]
+script = ExtResource("7_jgfu6")
+card = ExtResource("10_oopc1")
+
+[sub_resource type="Resource" id="Resource_t30nd"]
+script = ExtResource("2_b34e0")
+id = &"force_lockpick"
+slots = Array[ExtResource("7_jgfu6")]([SubResource("Resource_5rixc"), SubResource("Resource_vvbyf")])
+effects = Array[ExtResource("3_oqdmk")]([SubResource("Resource_1i1nu"), SubResource("Resource_4jemg")])
+
+[sub_resource type="Resource" id="Resource_fol4e"]
+script = ExtResource("12_4axgn")
+
+[sub_resource type="Resource" id="Resource_44gn1"]
+script = ExtResource("12_4axgn")
+kind = 1
+
+[resource]
+script = ExtResource("11_xvvey")
+id = &"safe"
+title = "Сейф"
+description = "Маленький сейф в стене. Замок крепкий."
+description_vague = "Сейф."
+slots = Array[ExtResource("12_4axgn")]([SubResource("Resource_fol4e"), SubResource("Resource_44gn1")])
+recipes = Array[ExtResource("2_b34e0")]([SubResource("Resource_2k8so"), SubResource("Resource_t30nd")])
+fallback_text = "Замок крепкий. Нужен ключ или отмычка."

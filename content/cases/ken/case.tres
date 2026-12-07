@@ -1,0 +1,70 @@
+[gd_resource type="Resource" script_class="CaseData" format=3]
+
+[ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="1_uwray"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/act_search.tres" id="2_kgsdl"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/act_examine.tres" id="3_0lhrm"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/act_force.tres" id="4_pf16h"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/act_sniff.tres" id="5_yw8vt"]
+[ext_resource type="Resource" path="res://content/cases/ken/suspects/devi.tres" id="6_2r7re"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/item_lamp.tres" id="7_pm2tj"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/item_magnifier.tres" id="8_yk6e6"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/item_lockpick.tres" id="9_nw7s6"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/know_medicine.tres" id="10_bh5bj"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/know_chemistry.tres" id="11_5uoxv"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/know_gossip.tres" id="12_2xfks"]
+[ext_resource type="Script" path="res://core/data/tutorial/hint_data.gd" id="13_y25je"]
+[ext_resource type="Resource" path="res://content/cases/ken/suspects/judge.tres" id="14_xv2jm"]
+[ext_resource type="Script" path="res://core/data/world/location_data.gd" id="15_l1gwr"]
+[ext_resource type="Resource" path="res://content/cases/ken/locations/locker_room.tres" id="16_7tdnt"]
+[ext_resource type="Resource" path="res://content/cases/ken/locations/warehouse.tres" id="17_5soq8"]
+[ext_resource type="Resource" path="res://content/cases/ken/locations/office.tres" id="18_bpana"]
+[ext_resource type="Script" path="res://core/data/case/case_data.gd" id="19_dt0ia"]
+[ext_resource type="Script" path="res://core/data/case/chain_link_answer.gd" id="20_epvdx"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/ev_double_invoices.tres" id="21_s6muy"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/ev_tax_letter.tres" id="22_pn155"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/t_iva_ken_asked.tres" id="23_fvalh"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/pl_locker_room.tres" id="24_myl7f"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/c_devi_locker.tres" id="25_flipp"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/t_shonny_saw_devi.tres" id="26_abbn2"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/t_iva_saw_devi.tres" id="27_vvwxo"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/ev_juice_bottle.tres" id="28_sy1ka"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/ev_juice_pack.tres" id="29_sjl8f"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/t_barbara_juice.tres" id="30_1pkbg"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/ev_fridge_shelves.tres" id="31_7uysk"]
+[ext_resource type="Script" path="res://core/data/suspects/suspect_data.gd" id="32_yyvup"]
+[ext_resource type="Resource" path="res://content/cases/ken/suspects/barbara.tres" id="33_3e20k"]
+[ext_resource type="Resource" path="res://content/cases/ken/suspects/shonny.tres" id="34_ntbs1"]
+[ext_resource type="Resource" path="res://content/cases/ken/suspects/iva.tres" id="35_034x1"]
+
+[sub_resource type="Resource" id="Resource_3ggye"]
+script = ExtResource("20_epvdx")
+accepted_cards = Array[ExtResource("1_uwray")]([ExtResource("21_s6muy"), ExtResource("22_pn155"), ExtResource("23_fvalh")])
+
+[sub_resource type="Resource" id="Resource_ukie5"]
+script = ExtResource("20_epvdx")
+link = 2
+accepted_cards = Array[ExtResource("1_uwray")]([ExtResource("24_myl7f"), ExtResource("25_flipp")])
+
+[sub_resource type="Resource" id="Resource_vslfh"]
+script = ExtResource("20_epvdx")
+link = 5
+accepted_cards = Array[ExtResource("1_uwray")]([ExtResource("26_abbn2"), ExtResource("27_vvwxo"), ExtResource("25_flipp")])
+
+[sub_resource type="Resource" id="Resource_h22np"]
+script = ExtResource("20_epvdx")
+link = 1
+accepted_cards = Array[ExtResource("1_uwray")]([ExtResource("28_sy1ka"), ExtResource("29_sjl8f"), ExtResource("30_1pkbg"), ExtResource("31_7uysk")])
+
+[resource]
+script = ExtResource("19_dt0ia")
+id = &"ken"
+title = "Дело 1. Кен Ситхи"
+briefing = "Склад компании «Логистица», вечер. В раздевалке охраны нашли мёртвым охранника **Кена Ситхи**. Уборщица Барбара вызвала милицию в **19:42**. Сегодня Кена уволили. Вы приехали в 20:10."
+briefing_vague = "Склад «Логистица». Мёртвый охранник. Остальное — ваше дело."
+locations = Array[ExtResource("15_l1gwr")]([ExtResource("16_7tdnt"), ExtResource("17_5soq8"), ExtResource("18_bpana")])
+suspects = Array[ExtResource("32_yyvup")]([ExtResource("33_3e20k"), ExtResource("34_ntbs1"), ExtResource("35_034x1"), ExtResource("6_2r7re")])
+action_cards = Array[ExtResource("1_uwray")]([ExtResource("2_kgsdl"), ExtResource("3_0lhrm"), ExtResource("4_pf16h"), ExtResource("5_yw8vt")])
+deck_pool = Array[ExtResource("1_uwray")]([ExtResource("7_pm2tj"), ExtResource("8_yk6e6"), ExtResource("9_nw7s6"), ExtResource("10_bh5bj"), ExtResource("11_5uoxv"), ExtResource("12_2xfks")])
+culprit = ExtResource("6_2r7re")
+judge = ExtResource("14_xv2jm")
+solution = Array[ExtResource("20_epvdx")]([SubResource("Resource_3ggye"), SubResource("Resource_ukie5"), SubResource("Resource_vslfh"), SubResource("Resource_h22np")])

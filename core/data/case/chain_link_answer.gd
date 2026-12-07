@@ -1,7 +1,8 @@
 @tool
 class_name ChainLinkAnswer
 extends Resource
-## Верный ответ для одного звена цепочки обвинения.
+## Верный ответ для одного пункта вашей версии в финале
+## (мотив, место, время, орудие).
 ## По правилу «двух путей» в accepted_cards должно быть минимум 2 карты.
 
 @export var link: GameTypes.ChainLink = GameTypes.ChainLink.MOTIVE

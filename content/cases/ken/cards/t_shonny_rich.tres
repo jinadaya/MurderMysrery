@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="1_v6dry"]
+
+[resource]
+script = ExtResource("1_v6dry")
+id = &"t_shonny_rich"
+title = "«Кен хвастался, что разбогатеет»"
+description = "Шонни: Кен говорил, что скоро **разбогатеет**."
+type = 4
+tags = Array[StringName]([&"кен"])

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="1_gq5ql"]
+
+[resource]
+script = ExtResource("1_gq5ql")
+id = &"c_iva_invoices"
+title = "Ива подписывает двойные накладные"
+description = "«Строго по документам» — неправда: Ива подписывает **двойные накладные**."
+type = 5
+tags = Array[StringName]([&"налоги"])

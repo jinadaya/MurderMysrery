@@ -112,92 +112,92 @@ roughness = 0.9
 material = SubResource("StandardMaterial3D_urtcn")
 size = Vector3(1.4, 0.8, 0.9)
 
-[node name="Kitchen" type="Node3D" unique_id=1738041604]
+[node name="Kitchen" type="Node3D" unique_id=1620885739]
 script = ExtResource("1_g5xqw")
 room_size = Vector3(5, 2.8, 4)
 
-[node name="Floor" type="MeshInstance3D" parent="." unique_id=1678998254]
+[node name="Floor" type="MeshInstance3D" parent="." unique_id=2017770314]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_5yr82")
 
-[node name="WallNorth" type="Node3D" parent="." unique_id=957355481]
+[node name="WallNorth" type="Node3D" parent="." unique_id=2074541329]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, -2)
 script = ExtResource("2_fnm0g")
 
-[node name="WallMesh" type="MeshInstance3D" parent="WallNorth" unique_id=639471755]
+[node name="WallMesh" type="MeshInstance3D" parent="WallNorth" unique_id=880143553]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_s8y71")
 
-[node name="Baseboard" type="MeshInstance3D" parent="WallNorth" unique_id=1178390366]
+[node name="Baseboard" type="MeshInstance3D" parent="WallNorth" unique_id=812058979]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, -0.12)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_01w0f")
 
-[node name="Counter" type="MeshInstance3D" parent="WallNorth" unique_id=159719588]
+[node name="Counter" type="MeshInstance3D" parent="WallNorth" unique_id=170911130]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, -0.4)
 mesh = SubResource("BoxMesh_hre75")
 
-[node name="KnifeBlock" type="Area3D" parent="WallNorth" unique_id=154953761]
+[node name="KnifeBlock" type="Area3D" parent="WallNorth" unique_id=498872553]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0.9, -0.4)
 script = ExtResource("3_t46qg")
 inspectable = ExtResource("4_0kqpi")
 
-[node name="Mesh" type="MeshInstance3D" parent="WallNorth/KnifeBlock" unique_id=1846078356]
+[node name="Mesh" type="MeshInstance3D" parent="WallNorth/KnifeBlock" unique_id=1181636779]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
 mesh = SubResource("BoxMesh_hbh74")
 
-[node name="Shape" type="CollisionShape3D" parent="WallNorth/KnifeBlock" unique_id=173447427]
+[node name="Shape" type="CollisionShape3D" parent="WallNorth/KnifeBlock" unique_id=296471452]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
 shape = SubResource("BoxShape3D_dic7l")
 
-[node name="WallSouth" type="Node3D" parent="." unique_id=870008752]
+[node name="WallSouth" type="Node3D" parent="." unique_id=1321560918]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2)
 script = ExtResource("2_fnm0g")
 
-[node name="WallMesh" type="MeshInstance3D" parent="WallSouth" unique_id=35815354]
+[node name="WallMesh" type="MeshInstance3D" parent="WallSouth" unique_id=2133622363]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_nxrlp")
 
-[node name="Baseboard" type="MeshInstance3D" parent="WallSouth" unique_id=1377245531]
+[node name="Baseboard" type="MeshInstance3D" parent="WallSouth" unique_id=1103006513]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, -0.12)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_h455b")
 
-[node name="WallEast" type="Node3D" parent="." unique_id=1625056150]
+[node name="WallEast" type="Node3D" parent="." unique_id=199486206]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 2.5, 0, 0)
 script = ExtResource("2_fnm0g")
 
-[node name="WallMesh" type="MeshInstance3D" parent="WallEast" unique_id=2096745994]
+[node name="WallMesh" type="MeshInstance3D" parent="WallEast" unique_id=324650080]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_uxb5a")
 
-[node name="Baseboard" type="MeshInstance3D" parent="WallEast" unique_id=726976403]
+[node name="Baseboard" type="MeshInstance3D" parent="WallEast" unique_id=25098056]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, -0.12)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_mm2bb")
 
-[node name="Stove" type="MeshInstance3D" parent="WallEast" unique_id=451993452]
+[node name="Stove" type="MeshInstance3D" parent="WallEast" unique_id=1955707255]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -0.45)
 mesh = SubResource("BoxMesh_fh26e")
 
-[node name="WallWest" type="Node3D" parent="." unique_id=927110767]
+[node name="WallWest" type="Node3D" parent="." unique_id=1243264894]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -2.5, 0, 0)
 script = ExtResource("2_fnm0g")
 
-[node name="WallMesh" type="MeshInstance3D" parent="WallWest" unique_id=582709934]
+[node name="WallMesh" type="MeshInstance3D" parent="WallWest" unique_id=1694896316]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_ij7xp")
 
-[node name="Baseboard" type="MeshInstance3D" parent="WallWest" unique_id=2085502177]
+[node name="Baseboard" type="MeshInstance3D" parent="WallWest" unique_id=1647147354]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, -0.12)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_25igc")
 
-[node name="KitchenTable" type="MeshInstance3D" parent="." unique_id=774056605]
+[node name="KitchenTable" type="MeshInstance3D" parent="." unique_id=754175773]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0.6)
 mesh = SubResource("BoxMesh_msaov")

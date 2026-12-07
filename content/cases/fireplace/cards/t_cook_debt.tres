@@ -6,7 +6,6 @@
 script = ExtResource("1_e7n3s")
 id = &"t_cook_debt"
 title = "«Я должен хозяину»"
-description = "Повар признаёт долг."
+description = "Повар признаёт **долг**."
 type = 4
 tags = Array[StringName]([&"долги", &"повар"])
-chain_roles = Array[int]([0])

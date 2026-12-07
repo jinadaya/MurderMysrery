@@ -1,0 +1,103 @@
+[gd_resource type="Resource" script_class="InspectableData" format=3]
+
+[ext_resource type="Script" path="res://core/data/conditions/condition_data.gd" id="1_hifin"]
+[ext_resource type="Script" path="res://core/data/recipes/recipe_data.gd" id="2_mb2qq"]
+[ext_resource type="Script" path="res://core/data/effects/effect_data.gd" id="3_1a60a"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/ev_blister.tres" id="4_y563n"]
+[ext_resource type="Script" path="res://core/data/effects/give_card_effect.gd" id="5_siv6s"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/ev_tax_letter.tres" id="6_xda2e"]
+[ext_resource type="Script" path="res://core/data/effects/show_text_effect.gd" id="7_0fsl3"]
+[ext_resource type="Script" path="res://core/data/recipes/slot_condition.gd" id="8_0txn3"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/act_search.tres" id="9_bpocj"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/item_lockpick.tres" id="10_pmptq"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/ev_leaflet_ken.tres" id="11_hw0q3"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/act_examine.tres" id="12_g2im6"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/know_medicine.tres" id="13_6efrf"]
+[ext_resource type="Script" path="res://core/data/world/inspectable_data.gd" id="14_ec3ir"]
+[ext_resource type="Script" path="res://core/data/world/slot_definition.gd" id="15_do0gl"]
+
+[sub_resource type="Resource" id="Resource_7cyql"]
+script = ExtResource("5_siv6s")
+card = ExtResource("4_y563n")
+
+[sub_resource type="Resource" id="Resource_13vst"]
+script = ExtResource("5_siv6s")
+card = ExtResource("6_xda2e")
+
+[sub_resource type="Resource" id="Resource_e2eol"]
+script = ExtResource("7_0fsl3")
+text = "В ящичке — недописанное **письмо в налоговую**. Рядом блистер: две таблетки выдавлены разом."
+
+[sub_resource type="Resource" id="Resource_1yn1r"]
+script = ExtResource("8_0txn3")
+card = ExtResource("9_bpocj")
+
+[sub_resource type="Resource" id="Resource_64ypx"]
+script = ExtResource("8_0txn3")
+card = ExtResource("10_pmptq")
+
+[sub_resource type="Resource" id="Resource_4p5fk"]
+script = ExtResource("2_mb2qq")
+id = &"search_lockpick"
+slots = Array[ExtResource("8_0txn3")]([SubResource("Resource_1yn1r"), SubResource("Resource_64ypx")])
+effects = Array[ExtResource("3_1a60a")]([SubResource("Resource_7cyql"), SubResource("Resource_13vst"), SubResource("Resource_e2eol")])
+
+[sub_resource type="Resource" id="Resource_ixpw6"]
+script = ExtResource("5_siv6s")
+card = ExtResource("4_y563n")
+
+[sub_resource type="Resource" id="Resource_qxtl8"]
+script = ExtResource("7_0fsl3")
+text = "Блистер таблеток от **давления**: две выдавлены разом. Ящичек внизу заперт."
+
+[sub_resource type="Resource" id="Resource_34ls5"]
+script = ExtResource("8_0txn3")
+card = ExtResource("9_bpocj")
+
+[sub_resource type="Resource" id="Resource_ytijg"]
+script = ExtResource("8_0txn3")
+mode = 5
+
+[sub_resource type="Resource" id="Resource_xyxha"]
+script = ExtResource("2_mb2qq")
+id = &"search"
+slots = Array[ExtResource("8_0txn3")]([SubResource("Resource_34ls5"), SubResource("Resource_ytijg")])
+effects = Array[ExtResource("3_1a60a")]([SubResource("Resource_ixpw6"), SubResource("Resource_qxtl8")])
+
+[sub_resource type="Resource" id="Resource_3rac4"]
+script = ExtResource("5_siv6s")
+card = ExtResource("11_hw0q3")
+
+[sub_resource type="Resource" id="Resource_5l3n2"]
+script = ExtResource("7_0fsl3")
+text = "Вкладыш к таблеткам: «Не запивать **грейпфрутовым** соком». Реакция — примерно через **час** после приёма."
+
+[sub_resource type="Resource" id="Resource_0hqyo"]
+script = ExtResource("8_0txn3")
+card = ExtResource("12_g2im6")
+
+[sub_resource type="Resource" id="Resource_6x34d"]
+script = ExtResource("8_0txn3")
+card = ExtResource("13_6efrf")
+
+[sub_resource type="Resource" id="Resource_cj4b5"]
+script = ExtResource("2_mb2qq")
+id = &"examine_medicine"
+slots = Array[ExtResource("8_0txn3")]([SubResource("Resource_0hqyo"), SubResource("Resource_6x34d")])
+effects = Array[ExtResource("3_1a60a")]([SubResource("Resource_3rac4"), SubResource("Resource_5l3n2")])
+
+[sub_resource type="Resource" id="Resource_20v8k"]
+script = ExtResource("15_do0gl")
+
+[sub_resource type="Resource" id="Resource_rini2"]
+script = ExtResource("15_do0gl")
+kind = 3
+
+[resource]
+script = ExtResource("14_ec3ir")
+id = &"ken_locker"
+title = "Шкафчик Кена"
+description = "Полусобранная **сумка**, куртка, **таблетки**. Внизу запертый **ящичек**."
+description_vague = "Шкафчик."
+slots = Array[ExtResource("15_do0gl")]([SubResource("Resource_20v8k"), SubResource("Resource_rini2")])
+recipes = Array[ExtResource("2_mb2qq")]([SubResource("Resource_4p5fk"), SubResource("Resource_xyxha"), SubResource("Resource_cj4b5")])

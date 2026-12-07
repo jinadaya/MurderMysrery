@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="1_koy1q"]
+
+[resource]
+script = ExtResource("1_koy1q")
+id = &"pl_locker_room"
+title = "Раздевалка"
+description = "Здесь умер Кен."
+type = 7
+tags = Array[StringName]([&"раздевалка"])

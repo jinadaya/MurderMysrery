@@ -6,11 +6,11 @@
 [ext_resource type="Script" path="res://core/data/dialogue/dialogue_data.gd" id="4_ibg6e"]
 [ext_resource type="Script" path="res://core/data/suspects/suspect_card_data.gd" id="5_v6n8g"]
 [ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="6_7bbl4"]
-[ext_resource type="Resource" path="res://content/cases/fireplace/cards/t_gardener_saw.tres" id="7_swrd7"]
-[ext_resource type="Resource" path="res://content/cases/fireplace/cards/t_gardener_alibi.tres" id="8_ok2qo"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/t_gardener_alibi.tres" id="7_swrd7"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/t_gardener_saw.tres" id="8_ok2qo"]
 [ext_resource type="Resource" path="res://content/cases/fireplace/cards/p_gardener.tres" id="9_yo4k7"]
-[ext_resource type="Script" path="res://core/data/suspects/refutation_data.gd" id="10_ybya2"]
-[ext_resource type="Script" path="res://core/data/suspects/suspect_data.gd" id="11_db0d1"]
+[ext_resource type="Script" path="res://core/data/suspects/suspect_data.gd" id="10_ybya2"]
+[ext_resource type="Script" path="res://core/data/suspects/story_statement_data.gd" id="11_db0d1"]
 
 [sub_resource type="Resource" id="Resource_7ids4"]
 script = ExtResource("1_y0hyt")
@@ -27,37 +27,67 @@ trigger = &"silent"
 text = "…"
 
 [sub_resource type="Resource" id="Resource_gnfb4"]
-script = ExtResource("4_ibg6e")
-lines = Array[ExtResource("1_y0hyt")]([SubResource("Resource_7ids4"), SubResource("Resource_wsyq4"), SubResource("Resource_oe5ut")])
+script = ExtResource("1_y0hyt")
+trigger = &"accused"
+text = "Я? Да я из оранжереи не выходил!"
 
 [sub_resource type="Resource" id="Resource_eheuw"]
-script = ExtResource("5_v6n8g")
-id = &"fact_saw_cook"
-text = "Около девяти видел повара у сарая. Чего он там забыл?"
-tags = Array[StringName]([&"сад", &"сарай", &"повар"])
-reveals_testimony = ExtResource("7_swrd7")
+script = ExtResource("1_y0hyt")
+trigger = &"deflect"
+text = "Горничная подтвердит."
 
 [sub_resource type="Resource" id="Resource_24rm8"]
-script = ExtResource("5_v6n8g")
-id = &"alibi_greenhouse"
-kind = 2
-text = "Весь вечер я был в оранжерее с горничной."
-tags = Array[StringName]([&"вечер", &"оранжерея"])
-reveals_testimony = ExtResource("8_ok2qo")
+script = ExtResource("1_y0hyt")
+trigger = &"acquitted"
+text = "Я же говорил."
 
 [sub_resource type="Resource" id="Resource_aalqp"]
-script = ExtResource("10_ybya2")
-id = &"ref_alibi"
-text = "Горничная подтвердит: я был в оранжерее."
-unbeatable = true
+script = ExtResource("4_ibg6e")
+lines = Array[ExtResource("1_y0hyt")]([SubResource("Resource_7ids4"), SubResource("Resource_wsyq4"), SubResource("Resource_oe5ut"), SubResource("Resource_gnfb4"), SubResource("Resource_eheuw"), SubResource("Resource_24rm8")])
+
+[sub_resource type="Resource" id="Resource_f2imr"]
+script = ExtResource("5_v6n8g")
+id = &"where"
+kind = 2
+question = "Где вы были в восемь вечера?"
+text = "В **оранжерее**, с горничной. Весь вечер."
+reveals_testimony = ExtResource("7_swrd7")
+defense = "Спросите горничную."
+
+[sub_resource type="Resource" id="Resource_76niw"]
+script = ExtResource("5_v6n8g")
+id = &"doing"
+question = "Видели что-нибудь странное?"
+text = "Около **восьми** видел **повара** у сарая. Чего он там забыл?"
+reveals_testimony = ExtResource("8_ok2qo")
+
+[sub_resource type="Resource" id="Resource_8wcgr"]
+script = ExtResource("5_v6n8g")
+id = &"saw"
+question = "Когда вы последний раз видели хозяина?"
+text = "Днём. Ругался с кем-то из-за **долгов**."
+
+[sub_resource type="Resource" id="Resource_1vbh0"]
+script = ExtResource("11_db0d1")
+id = &"s19"
+time = "вечер"
+text = "Весь вечер я был в **оранжерее**."
+defense = "Горничная подтвердит."
+
+[sub_resource type="Resource" id="Resource_0yatv"]
+script = ExtResource("11_db0d1")
+id = &"s20"
+time = "20:00"
+text = "Видел повара у сарая."
+defense = "Что видел, то и говорю."
 
 [resource]
-script = ExtResource("11_db0d1")
+script = ExtResource("10_ybya2")
 id = &"gardener"
 display_name = "Садовник Том"
 description = "Молчаливый старик с землёй под ногтями."
 placeholder_color = Color(0.35, 0.5, 0.28, 1)
 person_card = ExtResource("9_yo4k7")
-hand = Array[ExtResource("5_v6n8g")]([SubResource("Resource_eheuw"), SubResource("Resource_24rm8")])
-dialogue = SubResource("Resource_gnfb4")
-refutations = Array[ExtResource("10_ybya2")]([SubResource("Resource_aalqp")])
+hand = Array[ExtResource("5_v6n8g")]([SubResource("Resource_f2imr"), SubResource("Resource_76niw"), SubResource("Resource_8wcgr")])
+dialogue = SubResource("Resource_aalqp")
+story = Array[ExtResource("11_db0d1")]([SubResource("Resource_1vbh0"), SubResource("Resource_0yatv")])

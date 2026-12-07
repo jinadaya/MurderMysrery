@@ -1,0 +1,74 @@
+[gd_resource type="Resource" script_class="InspectableData" format=3]
+
+[ext_resource type="Script" path="res://core/data/conditions/condition_data.gd" id="1_6xnbf"]
+[ext_resource type="Script" path="res://core/data/recipes/recipe_data.gd" id="2_iilfe"]
+[ext_resource type="Script" path="res://core/data/effects/effect_data.gd" id="3_n6r46"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/ev_milk_sink.tres" id="4_0hv43"]
+[ext_resource type="Script" path="res://core/data/effects/give_card_effect.gd" id="5_p0oik"]
+[ext_resource type="Script" path="res://core/data/effects/show_text_effect.gd" id="6_7kob7"]
+[ext_resource type="Script" path="res://core/data/recipes/slot_condition.gd" id="7_ul2iw"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/act_examine.tres" id="8_s00i7"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/item_lamp.tres" id="9_c60ob"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/act_sniff.tres" id="10_yy427"]
+[ext_resource type="Script" path="res://core/data/world/inspectable_data.gd" id="11_wfj6x"]
+[ext_resource type="Script" path="res://core/data/world/slot_definition.gd" id="12_0u0sd"]
+
+[sub_resource type="Resource" id="Resource_o1mlv"]
+script = ExtResource("5_p0oik")
+card = ExtResource("4_0hv43")
+
+[sub_resource type="Resource" id="Resource_ak0md"]
+script = ExtResource("6_7kob7")
+text = "Белый налёт: кто-то вылил сюда **молоко**. Целую бутылку."
+
+[sub_resource type="Resource" id="Resource_b4boh"]
+script = ExtResource("7_ul2iw")
+card = ExtResource("8_s00i7")
+
+[sub_resource type="Resource" id="Resource_guac6"]
+script = ExtResource("7_ul2iw")
+card = ExtResource("9_c60ob")
+
+[sub_resource type="Resource" id="Resource_6qjwb"]
+script = ExtResource("2_iilfe")
+id = &"examine_lamp"
+slots = Array[ExtResource("7_ul2iw")]([SubResource("Resource_b4boh"), SubResource("Resource_guac6")])
+effects = Array[ExtResource("3_n6r46")]([SubResource("Resource_o1mlv"), SubResource("Resource_ak0md")])
+
+[sub_resource type="Resource" id="Resource_kgw2u"]
+script = ExtResource("5_p0oik")
+card = ExtResource("4_0hv43")
+
+[sub_resource type="Resource" id="Resource_j0ilx"]
+script = ExtResource("6_7kob7")
+text = "Кислое **молоко**. Его вылили сюда недавно."
+
+[sub_resource type="Resource" id="Resource_4hw2d"]
+script = ExtResource("7_ul2iw")
+card = ExtResource("10_yy427")
+
+[sub_resource type="Resource" id="Resource_mybjj"]
+script = ExtResource("7_ul2iw")
+mode = 5
+
+[sub_resource type="Resource" id="Resource_rgggp"]
+script = ExtResource("2_iilfe")
+id = &"sniff"
+slots = Array[ExtResource("7_ul2iw")]([SubResource("Resource_4hw2d"), SubResource("Resource_mybjj")])
+effects = Array[ExtResource("3_n6r46")]([SubResource("Resource_kgw2u"), SubResource("Resource_j0ilx")])
+
+[sub_resource type="Resource" id="Resource_6lgve"]
+script = ExtResource("12_0u0sd")
+
+[sub_resource type="Resource" id="Resource_uk323"]
+script = ExtResource("12_0u0sd")
+kind = 1
+
+[resource]
+script = ExtResource("11_wfj6x")
+id = &"sink"
+title = "Раковина"
+description = "Обычная раковина. Пахнет чем-то **кислым**."
+description_vague = "Раковина."
+slots = Array[ExtResource("12_0u0sd")]([SubResource("Resource_6lgve"), SubResource("Resource_uk323")])
+recipes = Array[ExtResource("2_iilfe")]([SubResource("Resource_6qjwb"), SubResource("Resource_rgggp")])

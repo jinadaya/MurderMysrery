@@ -19,7 +19,7 @@ var _selected: SlotView
 
 var _title: Label
 var _status: Label
-var _desc: Label
+var _desc: RichTextLabel
 var _slots_row: HBoxContainer
 var _result: RichTextLabel
 var _deck_label: Label
@@ -56,7 +56,10 @@ func _ready() -> void:
 	head.add_child(UI.button("✕ Закрыть", close, 140))
 	v.add_child(head)
 
-	_desc = UI.label("", 18, true)
+	_desc = UI.rich()
+	_desc.add_theme_font_size_override("normal_font_size", 18)
+	_desc.add_theme_font_size_override("bold_font_size", 18)
+	_desc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.add_child(_desc)
 
 	var mid := UI.hbox(16)
@@ -103,7 +106,7 @@ func open(insp: InspectableData) -> void:
 	inspectable = insp
 	var rt := GameState.runtime
 	_title.text = insp.title
-	_desc.text = insp.get_description(rt.mode)
+	_desc.text = UI.markup(insp.get_description(rt.mode))
 	_result.text = ""
 	UI.clear(_slots_row)
 	_slots.clear()
@@ -214,9 +217,9 @@ func _on_apply() -> void:
 		InspectResult.Outcome.WRONG: header = "[color=#e39f9f]Мимо.[/color]"
 		InspectResult.Outcome.LOCKED: header = "[color=#e39f9f]Объект закрыт.[/color]"
 	var lines: PackedStringArray = [header] if header != "" else []
-	lines.append(res.text())
+	lines.append(UI.markup(res.text()))
 	for c in res.gained:
-		lines.append("[b]+ %s: %s[/b]" % [GameTypes.card_type_name(c.type), c.title])
+		lines.append("[b]+ %s: %s[/b]" % [GameTypes.card_type_name(c.type), UI.plain(c.title)])
 	if res.locked_now:
 		lines.append("[i]Больше здесь ничего не найти… пока не появится что-то новое.[/i]")
 	_result.text = "\n".join(lines)

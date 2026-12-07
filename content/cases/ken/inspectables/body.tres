@@ -1,0 +1,94 @@
+[gd_resource type="Resource" script_class="InspectableData" format=3]
+
+[ext_resource type="Script" path="res://core/data/conditions/condition_data.gd" id="1_45sng"]
+[ext_resource type="Script" path="res://core/data/recipes/recipe_data.gd" id="2_734j1"]
+[ext_resource type="Script" path="res://core/data/effects/effect_data.gd" id="3_sw1fb"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/ev_heart.tres" id="4_n0vkt"]
+[ext_resource type="Script" path="res://core/data/effects/give_card_effect.gd" id="5_5bpqy"]
+[ext_resource type="Script" path="res://core/data/effects/show_text_effect.gd" id="6_ck0y5"]
+[ext_resource type="Script" path="res://core/data/recipes/slot_condition.gd" id="7_jojgb"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/act_examine.tres" id="8_nmved"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/know_medicine.tres" id="9_oha26"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/ev_bench_blood.tres" id="10_15y5o"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/item_magnifier.tres" id="11_hje44"]
+[ext_resource type="Script" path="res://core/data/world/inspectable_data.gd" id="12_j6pvs"]
+[ext_resource type="Script" path="res://core/data/world/slot_definition.gd" id="13_tdeb2"]
+
+[sub_resource type="Resource" id="Resource_ju4ot"]
+script = ExtResource("5_5bpqy")
+card = ExtResource("4_n0vkt")
+
+[sub_resource type="Resource" id="Resource_liraw"]
+script = ExtResource("6_ck0y5")
+text = "Губы синие, рука у груди. Это **сердце**, а не удар: рана на голове — от падения."
+
+[sub_resource type="Resource" id="Resource_xt5jv"]
+script = ExtResource("7_jojgb")
+card = ExtResource("8_nmved")
+
+[sub_resource type="Resource" id="Resource_53w3u"]
+script = ExtResource("7_jojgb")
+card = ExtResource("9_oha26")
+
+[sub_resource type="Resource" id="Resource_02d2q"]
+script = ExtResource("2_734j1")
+id = &"examine_medicine"
+slots = Array[ExtResource("7_jojgb")]([SubResource("Resource_xt5jv"), SubResource("Resource_53w3u")])
+effects = Array[ExtResource("3_sw1fb")]([SubResource("Resource_ju4ot"), SubResource("Resource_liraw")])
+
+[sub_resource type="Resource" id="Resource_q3kpe"]
+script = ExtResource("5_5bpqy")
+card = ExtResource("10_15y5o")
+
+[sub_resource type="Resource" id="Resource_wxhtt"]
+script = ExtResource("6_ck0y5")
+text = "На углу **скамейки** — кровь и волосы. Кен ударился, когда падал."
+
+[sub_resource type="Resource" id="Resource_0auhp"]
+script = ExtResource("7_jojgb")
+card = ExtResource("8_nmved")
+
+[sub_resource type="Resource" id="Resource_t2mhq"]
+script = ExtResource("7_jojgb")
+card = ExtResource("11_hje44")
+
+[sub_resource type="Resource" id="Resource_hutl2"]
+script = ExtResource("2_734j1")
+id = &"examine_magnifier"
+slots = Array[ExtResource("7_jojgb")]([SubResource("Resource_0auhp"), SubResource("Resource_t2mhq")])
+effects = Array[ExtResource("3_sw1fb")]([SubResource("Resource_q3kpe"), SubResource("Resource_wxhtt")])
+
+[sub_resource type="Resource" id="Resource_tnnja"]
+script = ExtResource("6_ck0y5")
+text = "Рана на голове, но крови мало. Чтобы понять, от чего он умер, нужны медицинские знания."
+
+[sub_resource type="Resource" id="Resource_q5fx5"]
+script = ExtResource("7_jojgb")
+card = ExtResource("8_nmved")
+
+[sub_resource type="Resource" id="Resource_151jd"]
+script = ExtResource("7_jojgb")
+mode = 4
+
+[sub_resource type="Resource" id="Resource_x4mm4"]
+script = ExtResource("2_734j1")
+id = &"examine_empty"
+slots = Array[ExtResource("7_jojgb")]([SubResource("Resource_q5fx5"), SubResource("Resource_151jd")])
+effects = Array[ExtResource("3_sw1fb")]([SubResource("Resource_tnnja")])
+partial = true
+
+[sub_resource type="Resource" id="Resource_5dux7"]
+script = ExtResource("13_tdeb2")
+
+[sub_resource type="Resource" id="Resource_bk3qh"]
+script = ExtResource("13_tdeb2")
+kind = 3
+
+[resource]
+script = ExtResource("12_j6pvs")
+id = &"body"
+title = "Тело Кена"
+description = "Кен лежит у **скамейки**, рука прижата к **груди**. На виске ссадина."
+description_vague = "Тело."
+slots = Array[ExtResource("13_tdeb2")]([SubResource("Resource_5dux7"), SubResource("Resource_bk3qh")])
+recipes = Array[ExtResource("2_734j1")]([SubResource("Resource_02d2q"), SubResource("Resource_hutl2"), SubResource("Resource_x4mm4")])

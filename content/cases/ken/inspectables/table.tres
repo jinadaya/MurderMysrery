@@ -1,0 +1,70 @@
+[gd_resource type="Resource" script_class="InspectableData" format=3]
+
+[ext_resource type="Script" path="res://core/data/conditions/condition_data.gd" id="1_3fmgb"]
+[ext_resource type="Script" path="res://core/data/recipes/recipe_data.gd" id="2_kocl2"]
+[ext_resource type="Script" path="res://core/data/effects/effect_data.gd" id="3_nt0rm"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/ev_bottle_ring.tres" id="4_607hr"]
+[ext_resource type="Script" path="res://core/data/effects/give_card_effect.gd" id="5_hterg"]
+[ext_resource type="Script" path="res://core/data/effects/show_text_effect.gd" id="6_5xk3h"]
+[ext_resource type="Script" path="res://core/data/recipes/slot_condition.gd" id="7_yugy6"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/act_examine.tres" id="8_h7gst"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/item_lamp.tres" id="9_t0e54"]
+[ext_resource type="Script" path="res://core/data/world/inspectable_data.gd" id="10_p28tm"]
+[ext_resource type="Script" path="res://core/data/world/slot_definition.gd" id="11_vwb7g"]
+
+[sub_resource type="Resource" id="Resource_dj3df"]
+script = ExtResource("5_hterg")
+card = ExtResource("4_607hr")
+
+[sub_resource type="Resource" id="Resource_ca6p4"]
+script = ExtResource("6_5xk3h")
+text = "В свете фонарика видно: липкий **круг** от бутылки. Самой бутылки нет — кто-то её **убрал** до приезда милиции."
+
+[sub_resource type="Resource" id="Resource_kj0o0"]
+script = ExtResource("7_yugy6")
+card = ExtResource("8_h7gst")
+
+[sub_resource type="Resource" id="Resource_dimgt"]
+script = ExtResource("7_yugy6")
+card = ExtResource("9_t0e54")
+
+[sub_resource type="Resource" id="Resource_gae2n"]
+script = ExtResource("2_kocl2")
+id = &"examine_lamp"
+slots = Array[ExtResource("7_yugy6")]([SubResource("Resource_kj0o0"), SubResource("Resource_dimgt")])
+effects = Array[ExtResource("3_nt0rm")]([SubResource("Resource_dj3df"), SubResource("Resource_ca6p4")])
+
+[sub_resource type="Resource" id="Resource_oksry"]
+script = ExtResource("6_5xk3h")
+text = "Клеёнка липкая. Посветить бы сбоку, чтобы разглядеть след."
+
+[sub_resource type="Resource" id="Resource_aq41x"]
+script = ExtResource("7_yugy6")
+card = ExtResource("8_h7gst")
+
+[sub_resource type="Resource" id="Resource_mkg0r"]
+script = ExtResource("7_yugy6")
+mode = 4
+
+[sub_resource type="Resource" id="Resource_4e6cr"]
+script = ExtResource("2_kocl2")
+id = &"examine_empty"
+slots = Array[ExtResource("7_yugy6")]([SubResource("Resource_aq41x"), SubResource("Resource_mkg0r")])
+effects = Array[ExtResource("3_nt0rm")]([SubResource("Resource_oksry")])
+partial = true
+
+[sub_resource type="Resource" id="Resource_ap01l"]
+script = ExtResource("11_vwb7g")
+
+[sub_resource type="Resource" id="Resource_lbd1f"]
+script = ExtResource("11_vwb7g")
+kind = 1
+
+[resource]
+script = ExtResource("10_p28tm")
+id = &"table"
+title = "Стол"
+description = "На столе пусто, но клеёнка **липкая**."
+description_vague = "Стол."
+slots = Array[ExtResource("11_vwb7g")]([SubResource("Resource_ap01l"), SubResource("Resource_lbd1f")])
+recipes = Array[ExtResource("2_kocl2")]([SubResource("Resource_gae2n"), SubResource("Resource_4e6cr")])

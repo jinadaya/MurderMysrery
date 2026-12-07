@@ -1,137 +1,191 @@
 [gd_resource type="Resource" script_class="SuspectData" format=3]
 
-[ext_resource type="Script" path="res://core/data/dialogue/dialogue_line.gd" id="1_m2c4m"]
-[ext_resource type="Script" path="res://core/data/conditions/condition_data.gd" id="2_tw53b"]
-[ext_resource type="Script" path="res://core/data/effects/effect_data.gd" id="3_3sifv"]
-[ext_resource type="Script" path="res://core/data/dialogue/dialogue_data.gd" id="4_3fwj5"]
-[ext_resource type="Script" path="res://core/data/suspects/suspect_card_data.gd" id="5_bbubq"]
-[ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="6_omcca"]
-[ext_resource type="Resource" path="res://content/cases/fireplace/cards/ev_garden_soil.tres" id="7_w7sfw"]
-[ext_resource type="Resource" path="res://content/cases/fireplace/cards/t_gardener_saw.tres" id="8_t1eki"]
-[ext_resource type="Resource" path="res://content/cases/fireplace/cards/c_cook_library.tres" id="9_60f61"]
-[ext_resource type="Resource" path="res://content/cases/fireplace/cards/t_library.tres" id="10_5axur"]
-[ext_resource type="Script" path="res://core/data/effects/unlock_location_effect.gd" id="11_064jr"]
-[ext_resource type="Resource" path="res://content/cases/fireplace/cards/t_knife_missing.tres" id="12_0wxfu"]
-[ext_resource type="Resource" path="res://content/cases/fireplace/cards/t_cook_debt.tres" id="13_6bvt0"]
-[ext_resource type="Resource" path="res://content/cases/fireplace/cards/t_cook_dinner.tres" id="14_4jx13"]
-[ext_resource type="Resource" path="res://content/cases/fireplace/cards/p_cook.tres" id="15_d8yrp"]
-[ext_resource type="Script" path="res://core/data/suspects/refutation_data.gd" id="16_f4ocb"]
-[ext_resource type="Resource" path="res://content/cases/fireplace/cards/ev_empty_slot.tres" id="17_w0mfq"]
-[ext_resource type="Resource" path="res://content/cases/fireplace/cards/ev_wound.tres" id="18_bxw3t"]
-[ext_resource type="Script" path="res://core/data/suspects/suspect_data.gd" id="19_mo4cg"]
+[ext_resource type="Script" path="res://core/data/dialogue/dialogue_line.gd" id="1_tw53b"]
+[ext_resource type="Script" path="res://core/data/conditions/condition_data.gd" id="2_3sifv"]
+[ext_resource type="Script" path="res://core/data/effects/effect_data.gd" id="3_3fwj5"]
+[ext_resource type="Script" path="res://core/data/dialogue/dialogue_data.gd" id="4_bbubq"]
+[ext_resource type="Script" path="res://core/data/suspects/suspect_card_data.gd" id="5_omcca"]
+[ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="6_w7sfw"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/ev_garden_soil.tres" id="7_t1eki"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/t_gardener_saw.tres" id="8_60f61"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/c_cook_lied.tres" id="9_5axur"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/t_cook_kitchen.tres" id="10_064jr"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/t_cook_dinner.tres" id="11_0wxfu"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/ev_receipt.tres" id="12_6bvt0"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/ev_debt_letter.tres" id="13_4jx13"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/t_cook_debt.tres" id="14_d8yrp"]
+[ext_resource type="Script" path="res://core/data/effects/unlock_location_effect.gd" id="15_f4ocb"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/t_knife_missing.tres" id="16_w0mfq"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/p_cook.tres" id="17_bxw3t"]
+[ext_resource type="Script" path="res://core/data/suspects/suspect_data.gd" id="18_mo4cg"]
+[ext_resource type="Script" path="res://core/data/suspects/story_statement_data.gd" id="19_ysy2y"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/ev_footprint.tres" id="20_pp17i"]
 
-[sub_resource type="Resource" id="Resource_ysy2y"]
-script = ExtResource("1_m2c4m")
-text = "Опять вы? Я уже всё рассказал."
+[sub_resource type="Resource" id="Resource_iq120"]
+script = ExtResource("1_tw53b")
+text = "Что вам нужно? Я уже всё рассказал."
 
-[sub_resource type="Resource" id="Resource_pp17i"]
-script = ExtResource("1_m2c4m")
+[sub_resource type="Resource" id="Resource_23ovp"]
+script = ExtResource("1_tw53b")
 trigger = &"miss"
 text = "Не понимаю, о чём вы."
 
-[sub_resource type="Resource" id="Resource_iq120"]
-script = ExtResource("1_m2c4m")
+[sub_resource type="Resource" id="Resource_r3v4p"]
+script = ExtResource("1_tw53b")
 trigger = &"repeat"
 text = "Мы это уже обсуждали."
 
-[sub_resource type="Resource" id="Resource_23ovp"]
-script = ExtResource("1_m2c4m")
+[sub_resource type="Resource" id="Resource_ucwv4"]
+script = ExtResource("1_tw53b")
 trigger = &"silent"
 text = "Я больше ничего не скажу без новых доказательств."
 
-[sub_resource type="Resource" id="Resource_r3v4p"]
-script = ExtResource("1_m2c4m")
-trigger = &"contradiction"
-text = "Ладно… я не был в библиотеке. Я выходил в сад."
-
-[sub_resource type="Resource" id="Resource_ucwv4"]
-script = ExtResource("1_m2c4m")
-trigger = &"accused"
-text = "Это абсурд! Я требую доказательств!"
-
 [sub_resource type="Resource" id="Resource_joxav"]
-script = ExtResource("1_m2c4m")
+script = ExtResource("1_tw53b")
+trigger = &"contradiction"
+text = "Ладно, ладно…"
+
+[sub_resource type="Resource" id="Resource_x36cu"]
+script = ExtResource("1_tw53b")
+trigger = &"accused"
+text = "Это абсурд! Я весь вечер работал!"
+
+[sub_resource type="Resource" id="Resource_5otbc"]
+script = ExtResource("1_tw53b")
+trigger = &"deflect"
+text = "Это правда, и вы это знаете."
+
+[sub_resource type="Resource" id="Resource_62p53"]
+script = ExtResource("1_tw53b")
+trigger = &"holds"
+text = "Вы путаетесь. Я ничего не скажу."
+
+[sub_resource type="Resource" id="Resource_1qq4w"]
+script = ExtResource("1_tw53b")
 trigger = &"confess"
 text = "Он разорил бы меня… Да. Это я."
 
-[sub_resource type="Resource" id="Resource_x36cu"]
-script = ExtResource("1_m2c4m")
+[sub_resource type="Resource" id="Resource_xylci"]
+script = ExtResource("1_tw53b")
 trigger = &"acquitted"
 text = "Вы ничего не доказали."
 
-[sub_resource type="Resource" id="Resource_5otbc"]
-script = ExtResource("4_3fwj5")
-lines = Array[ExtResource("1_m2c4m")]([SubResource("Resource_ysy2y"), SubResource("Resource_pp17i"), SubResource("Resource_iq120"), SubResource("Resource_23ovp"), SubResource("Resource_r3v4p"), SubResource("Resource_ucwv4"), SubResource("Resource_joxav"), SubResource("Resource_x36cu")])
-
-[sub_resource type="Resource" id="Resource_62p53"]
-script = ExtResource("5_bbubq")
-id = &"lie_library"
-kind = 1
-text = "Я весь вечер был в библиотеке!"
-tags = Array[StringName]([&"библиотека"])
-reveals_testimony = ExtResource("10_5axur")
-is_opening_statement = true
-contradicted_by = Array[ExtResource("6_omcca")]([ExtResource("7_w7sfw"), ExtResource("8_t1eki")])
-contradiction_card = ExtResource("9_60f61")
-
-[sub_resource type="Resource" id="Resource_1qq4w"]
-script = ExtResource("11_064jr")
-location_id = &"kitchen"
-
-[sub_resource type="Resource" id="Resource_xylci"]
-script = ExtResource("5_bbubq")
-id = &"fact_knife"
-text = "Ну… нож пропал с кухни вечером. Я думал, его взяла горничная."
-tags = Array[StringName]([&"кухня", &"нож"])
-reveals_testimony = ExtResource("12_0wxfu")
-on_reveal_effects = Array[ExtResource("3_3sifv")]([SubResource("Resource_1qq4w")])
-
 [sub_resource type="Resource" id="Resource_qhbk0"]
-script = ExtResource("5_bbubq")
-id = &"fact_debt"
-text = "Да, я должен хозяину. Но это не преступление!"
-tags = Array[StringName]([&"долги", &"деньги"])
-reveals_testimony = ExtResource("13_6bvt0")
+script = ExtResource("4_bbubq")
+lines = Array[ExtResource("1_tw53b")]([SubResource("Resource_iq120"), SubResource("Resource_23ovp"), SubResource("Resource_r3v4p"), SubResource("Resource_ucwv4"), SubResource("Resource_joxav"), SubResource("Resource_x36cu"), SubResource("Resource_5otbc"), SubResource("Resource_62p53"), SubResource("Resource_1qq4w"), SubResource("Resource_xylci")])
 
 [sub_resource type="Resource" id="Resource_efkc3"]
-script = ExtResource("5_bbubq")
-id = &"alibi_dinner"
-kind = 2
-text = "В девять я подавал ужин, все видели."
-tags = Array[StringName]([&"ужин", &"вечер"])
-reveals_testimony = ExtResource("14_4jx13")
+script = ExtResource("5_omcca")
+id = &"where"
+kind = 1
+question = "Где вы были в восемь вечера?"
+text = "На **кухне**, мыл посуду после ужина."
+reveals_testimony = ExtResource("10_064jr")
+contradicted_by = Array[ExtResource("6_w7sfw")]([ExtResource("7_t1eki"), ExtResource("8_60f61")])
+contradiction_card = ExtResource("9_5axur")
 
 [sub_resource type="Resource" id="Resource_g4mv0"]
-script = ExtResource("16_f4ocb")
-id = &"ref_weapon"
-link = 1
-text = "Нож мог взять кто угодно!"
-countered_by = Array[ExtResource("6_omcca")]([ExtResource("12_0wxfu"), ExtResource("17_w0mfq"), ExtResource("18_bxw3t")])
-hint = "Кто признал, что нож пропал?"
+script = ExtResource("5_omcca")
+id = &"where_truth"
+text = "Ладно… я выходил в **сад**. Подышать. Это не преступление."
+parent = &"where"
+opened_by_contradiction = true
 
 [sub_resource type="Resource" id="Resource_lb02j"]
-script = ExtResource("16_f4ocb")
-id = &"ref_killer"
-text = "Я был в библиотеке, спросите кого угодно!"
-based_on_lie = true
-hint = "Его рассказ о вечере — правда?"
+script = ExtResource("5_omcca")
+id = &"doing"
+question = "Что вы делали весь вечер?"
+text = "В семь готовил, в половине восьмого **подал ужин** хозяину, потом мыл посуду."
+defense = "Спросите кого угодно — я от плиты не отходил."
 
 [sub_resource type="Resource" id="Resource_ut4g1"]
-script = ExtResource("16_f4ocb")
-id = &"ref_proof"
-link = 4
-text = "Это не мои следы."
-countered_by_tags = Array[StringName]([&"обувь"])
-hint = "Чьи ботинки 42 размера?"
+script = ExtResource("5_omcca")
+id = &"doing_dinner"
+text = "Хозяин ел в гостиной, у камина. Ворчал, как всегда, о **деньгах**."
+reveals_testimony = ExtResource("11_0wxfu")
+parent = &"doing"
+keyword = "подал ужин"
+
+[sub_resource type="Resource" id="Resource_q5h11"]
+script = ExtResource("5_omcca")
+id = &"doing_money"
+text = "Да, я ему **должен**. Но это не преступление!"
+reveals_testimony = ExtResource("14_d8yrp")
+parent = &"doing_dinner"
+keyword = "деньгах"
+opened_by_cards = Array[ExtResource("6_w7sfw")]([ExtResource("12_6bvt0"), ExtResource("13_4jx13")])
+
+[sub_resource type="Resource" id="Resource_fuy71"]
+script = ExtResource("5_omcca")
+id = &"saw"
+question = "Когда вы последний раз видели хозяина?"
+text = "За ужином, в **половине восьмого**. Он был жив и здоров."
+
+[sub_resource type="Resource" id="Resource_i26cp"]
+script = ExtResource("15_f4ocb")
+location_id = &"kitchen"
+
+[sub_resource type="Resource" id="Resource_jl0gs"]
+script = ExtResource("5_omcca")
+id = &"q_knife"
+question = "Узнаёте этот нож?"
+text = "Наш, **кухонный**… Вечером он **пропал**. Я думал, его взяла горничная."
+reveals_testimony = ExtResource("16_w0mfq")
+starts_hidden = true
+on_reveal_effects = Array[ExtResource("3_3fwj5")]([SubResource("Resource_i26cp")])
+
+[sub_resource type="Resource" id="Resource_skjg5"]
+script = ExtResource("19_ysy2y")
+id = &"s19"
+time = "19:00"
+text = "Готовил ужин на **кухне**."
+defense = "Спросите кого угодно — я от плиты не отходил."
+
+[sub_resource type="Resource" id="Resource_316x8"]
+script = ExtResource("19_ysy2y")
+id = &"s1930"
+time = "19:30"
+text = "Подал **ужин** хозяину."
+defense = "Он ел. Я видел его живым — и вы это знаете."
+
+[sub_resource type="Resource" id="Resource_jdecm"]
+script = ExtResource("19_ysy2y")
+id = &"s20b"
+time = "20:00"
+text = "Я был в **саду** и к дому не подходил."
+is_lie = true
+broken_by = Array[ExtResource("6_w7sfw")]([ExtResource("20_pp17i")])
+broken_by_his_contradictions = false
+defense = "Сад большой. Ищите там."
+broken_line = "…Это мои ботинки. Да. Я заходил в гостиную."
+hint = "Чей след у камина?"
+
+[sub_resource type="Resource" id="Resource_5xyj8"]
+script = ExtResource("19_ysy2y")
+id = &"s20"
+time = "20:00"
+text = "Вернулся на **кухню** мыть посуду."
+is_lie = true
+fallback = SubResource("Resource_jdecm")
+broken_by = Array[ExtResource("6_w7sfw")]([ExtResource("8_60f61"), ExtResource("7_t1eki")])
+defense = "Посуда сама себя не помоет!"
+broken_line = "Ладно! Я выходил в сад… Подышать."
+hint = "Кто видел его в восемь?"
+
+[sub_resource type="Resource" id="Resource_x4wjd"]
+script = ExtResource("19_ysy2y")
+id = &"s21"
+time = "21:00"
+text = "Ушёл к себе спать."
+irrelevant = true
 
 [resource]
-script = ExtResource("19_mo4cg")
+script = ExtResource("18_mo4cg")
 id = &"cook"
 display_name = "Повар Гровс"
 description = "Нервный, всё время вытирает руки о фартук."
 placeholder_color = Color(0.88, 0.88, 0.82, 1)
-person_card = ExtResource("15_d8yrp")
-hand = Array[ExtResource("5_bbubq")]([SubResource("Resource_62p53"), SubResource("Resource_xylci"), SubResource("Resource_qhbk0"), SubResource("Resource_efkc3")])
-dialogue = SubResource("Resource_5otbc")
-refutations = Array[ExtResource("16_f4ocb")]([SubResource("Resource_g4mv0"), SubResource("Resource_lb02j"), SubResource("Resource_ut4g1")])
-composure = 4
+person_card = ExtResource("17_bxw3t")
+hand = Array[ExtResource("5_omcca")]([SubResource("Resource_efkc3"), SubResource("Resource_g4mv0"), SubResource("Resource_lb02j"), SubResource("Resource_ut4g1"), SubResource("Resource_q5h11"), SubResource("Resource_fuy71"), SubResource("Resource_jl0gs")])
+dialogue = SubResource("Resource_qhbk0")
+story = Array[ExtResource("19_ysy2y")]([SubResource("Resource_skjg5"), SubResource("Resource_316x8"), SubResource("Resource_5xyj8"), SubResource("Resource_x4wjd")])

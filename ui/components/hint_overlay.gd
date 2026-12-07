@@ -58,6 +58,9 @@ func _ready() -> void:
 	EventBus.suspect_silenced.connect(func(_s): _t("suspect_silenced"))
 	EventBus.contradiction_found.connect(func(_s, _c): _t("contradiction"))
 	EventBus.location_unlocked.connect(func(id): _t("location_unlocked:%s" % id))
+	EventBus.suspect_card_added.connect(func(s, _c): _t("suspect_card_added:%s" % s))
+	EventBus.statement_broken.connect(func(_s, _st): _t("statement_broken"))
+	EventBus.accusation_phase_changed.connect(func(ph): _t("accusation_%s" % ph))
 
 
 ## Отправить повод в текущее дело (если оно есть).
@@ -85,7 +88,7 @@ func _on_revealed(suspect_id: StringName, card_id: StringName) -> void:
 	var rt := GameState.runtime
 	var s := rt.case_data.find_suspect(suspect_id) if rt else null
 	var sc := s.find_card(card_id) if s else null
-	if sc != null and not sc.is_opening_statement:
+	if sc != null and not sc.is_opening():
 		_t("suspect_revealed")
 
 

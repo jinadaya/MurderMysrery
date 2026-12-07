@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="1_kqv1h"]
+
+[resource]
+script = ExtResource("1_kqv1h")
+id = &"t_barbara_juice"
+title = "«Мой пакет сока пропал»"
+description = "Барбара: у Кена всегда **молоко**, а её пакет **грейпфрутового сока** пропал с полки."
+type = 4
+tags = Array[StringName]([&"сок", &"барбара"])

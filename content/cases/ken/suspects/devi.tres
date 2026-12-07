@@ -1,0 +1,204 @@
+[gd_resource type="Resource" script_class="SuspectData" format=3]
+
+[ext_resource type="Script" path="res://core/data/dialogue/dialogue_line.gd" id="1_be553"]
+[ext_resource type="Script" path="res://core/data/conditions/condition_data.gd" id="2_2loub"]
+[ext_resource type="Script" path="res://core/data/effects/effect_data.gd" id="3_gxd8a"]
+[ext_resource type="Script" path="res://core/data/dialogue/dialogue_data.gd" id="4_18u61"]
+[ext_resource type="Script" path="res://core/data/suspects/suspect_card_data.gd" id="5_3m4jq"]
+[ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="6_rao0i"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/t_devi_raise.tres" id="7_yrfpu"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/ev_tax_letter.tres" id="8_cacnp"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/t_shonny_saw_devi.tres" id="9_p4v4u"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/t_iva_saw_devi.tres" id="10_4y3vh"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/c_devi_locker.tres" id="11_mi8cu"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/t_devi_not_locker.tres" id="12_pggdw"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/p_devi.tres" id="13_swlym"]
+[ext_resource type="Script" path="res://core/data/suspects/suspect_data.gd" id="14_xf7lh"]
+[ext_resource type="Script" path="res://core/data/suspects/story_statement_data.gd" id="15_0gdoi"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/ev_juice_pack.tres" id="16_80qov"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/ev_milk_sink.tres" id="17_dfcrw"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/t_barbara_juice.tres" id="18_d453j"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/ev_double_invoices.tres" id="19_0k8np"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/t_iva_ken_asked.tres" id="20_bd1rd"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/ev_fire_order.tres" id="21_rcy7j"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/t_iva_pills.tres" id="22_3hdvt"]
+
+[sub_resource type="Resource" id="Resource_kn1tb"]
+script = ExtResource("1_be553")
+text = "Ужасная история. Спрашивайте, у меня много работы."
+
+[sub_resource type="Resource" id="Resource_cl4ow"]
+script = ExtResource("1_be553")
+trigger = &"miss"
+text = "Это ничего не доказывает."
+
+[sub_resource type="Resource" id="Resource_ufq50"]
+script = ExtResource("1_be553")
+trigger = &"repeat"
+text = "Мы это уже обсуждали."
+
+[sub_resource type="Resource" id="Resource_ul6hf"]
+script = ExtResource("1_be553")
+trigger = &"silent"
+text = "Все вопросы — через моего адвоката."
+
+[sub_resource type="Resource" id="Resource_oldl1"]
+script = ExtResource("1_be553")
+trigger = &"contradiction"
+text = "Хм."
+
+[sub_resource type="Resource" id="Resource_xquc7"]
+script = ExtResource("1_be553")
+trigger = &"accused"
+text = "Вы с ума сошли. Я весь вечер был в кабинете."
+
+[sub_resource type="Resource" id="Resource_niftl"]
+script = ExtResource("1_be553")
+trigger = &"deflect"
+text = "Это правда."
+
+[sub_resource type="Resource" id="Resource_q61jp"]
+script = ExtResource("1_be553")
+trigger = &"holds"
+text = "Вы путаетесь в собственной версии."
+
+[sub_resource type="Resource" id="Resource_leu4x"]
+script = ExtResource("1_be553")
+trigger = &"confess"
+text = "Я хотел только уложить его в больницу, пока вывезу бумаги. Я не хотел убивать."
+
+[sub_resource type="Resource" id="Resource_xa8er"]
+script = ExtResource("1_be553")
+trigger = &"acquitted"
+text = "Я же говорил: ничего вы не докажете."
+
+[sub_resource type="Resource" id="Resource_ebahp"]
+script = ExtResource("4_18u61")
+lines = Array[ExtResource("1_be553")]([SubResource("Resource_kn1tb"), SubResource("Resource_cl4ow"), SubResource("Resource_ufq50"), SubResource("Resource_ul6hf"), SubResource("Resource_oldl1"), SubResource("Resource_xquc7"), SubResource("Resource_niftl"), SubResource("Resource_q61jp"), SubResource("Resource_leu4x"), SubResource("Resource_xa8er")])
+
+[sub_resource type="Resource" id="Resource_n3i38"]
+script = ExtResource("5_3m4jq")
+id = &"where"
+kind = 2
+question = "Где вы были около 19:40?"
+text = "В **кабинете**. После разговора с Кеном не выходил. Ива подтвердит."
+defense = "Спросите Иву."
+
+[sub_resource type="Resource" id="Resource_m44oy"]
+script = ExtResource("5_3m4jq")
+id = &"doing"
+question = "Что вы делали сегодня вечером?"
+text = "Бумаги. И уволил Кена: он всё время требовал **надбавку**."
+reveals_testimony = ExtResource("7_yrfpu")
+
+[sub_resource type="Resource" id="Resource_6x47m"]
+script = ExtResource("5_3m4jq")
+id = &"doing_raise"
+text = "Жадность, ничего личного."
+parent = &"doing"
+keyword = "надбавку"
+
+[sub_resource type="Resource" id="Resource_4be7d"]
+script = ExtResource("5_3m4jq")
+id = &"doing_letter"
+text = "Мало ли что пишет обиженный охранник."
+parent = &"doing"
+opened_by_cards = Array[ExtResource("6_rao0i")]([ExtResource("8_cacnp")])
+
+[sub_resource type="Resource" id="Resource_cc25s"]
+script = ExtResource("5_3m4jq")
+id = &"saw"
+kind = 1
+question = "Видели Кена сегодня?"
+text = "Только на разговоре в 18:30. В **раздевалку** я сегодня не заходил."
+reveals_testimony = ExtResource("12_pggdw")
+defense = "Я начальник, у меня нет времени ходить по раздевалкам."
+contradicted_by = Array[ExtResource("6_rao0i")]([ExtResource("9_p4v4u"), ExtResource("10_4y3vh")])
+contradiction_card = ExtResource("11_mi8cu")
+
+[sub_resource type="Resource" id="Resource_oiqxl"]
+script = ExtResource("5_3m4jq")
+id = &"saw_truth"
+text = "…Ну, заглянул. Проверить порядок. Я здесь начальник."
+parent = &"saw"
+opened_by_contradiction = true
+
+[sub_resource type="Resource" id="Resource_eiqhx"]
+script = ExtResource("15_0gdoi")
+id = &"d_day"
+time = "Днём"
+text = "Весь день разбирал **почту** в кабинете."
+defense = "Это правда. Спросите кого угодно."
+
+[sub_resource type="Resource" id="Resource_lq5lf"]
+script = ExtResource("15_0gdoi")
+id = &"d18b"
+time = "18:00"
+text = "Ну, заглянул в **раздевалку** проверить порядок."
+is_lie = true
+broken_by = Array[ExtResource("6_rao0i")]([ExtResource("16_80qov"), ExtResource("17_dfcrw"), ExtResource("18_d453j")])
+broken_by_his_contradictions = false
+defense = "И что? Я начальник, хожу где хочу."
+broken_line = "Пакет? Не знаю, откуда он в моей корзине."
+hint = "Что пропало из холодильника и где оно нашлось?"
+
+[sub_resource type="Resource" id="Resource_f8dmm"]
+script = ExtResource("15_0gdoi")
+id = &"d18"
+time = "18:00"
+text = "В шесть я тоже сидел у себя."
+is_lie = true
+fallback = SubResource("Resource_lq5lf")
+broken_by = Array[ExtResource("6_rao0i")]([ExtResource("9_p4v4u"), ExtResource("10_4y3vh")])
+defense = "Шонни сам бросил пост. Вы верите прогульщику?"
+broken_line = "Ну хорошо, хорошо…"
+hint = "Кто видел его около шести?"
+
+[sub_resource type="Resource" id="Resource_uihwj"]
+script = ExtResource("15_0gdoi")
+id = &"d1830b"
+time = "18:30"
+text = "Он лез в **бумаги**, я уволил его сгоряча."
+is_lie = true
+broken_by = Array[ExtResource("6_rao0i")]([ExtResource("21_rcy7j"), ExtResource("22_3hdvt")])
+broken_by_his_contradictions = false
+defense = "Сгоряча — не преступление."
+broken_line = "…"
+hint = "Было ли это решение принято сгоряча?"
+
+[sub_resource type="Resource" id="Resource_yujd2"]
+script = ExtResource("15_0gdoi")
+id = &"d1830"
+time = "18:30"
+text = "Уволил Кена за **жадность**."
+is_lie = true
+fallback = SubResource("Resource_uihwj")
+broken_by = Array[ExtResource("6_rao0i")]([ExtResource("8_cacnp"), ExtResource("19_0k8np"), ExtResource("20_bd1rd")])
+defense = "Жадных увольняют каждый день."
+broken_line = "Ладно. Он лез, куда не следует."
+hint = "Что на самом деле узнал Кен?"
+
+[sub_resource type="Resource" id="Resource_ptnsr"]
+script = ExtResource("15_0gdoi")
+id = &"d1940"
+time = "19:40"
+text = "Когда ему стало плохо, я сидел в **кабинете**."
+defense = "Позовите Иву, она скажет то же."
+
+[sub_resource type="Resource" id="Resource_fij61"]
+script = ExtResource("15_0gdoi")
+id = &"d21"
+time = "21:00"
+text = "Собирался домой, когда приехала милиция."
+irrelevant = true
+
+[resource]
+script = ExtResource("14_xf7lh")
+id = &"devi"
+display_name = "Демитрий «Деви» Вискози"
+description = "Начальник склада. Спокоен, даже слишком."
+placeholder_color = Color(0.3, 0.3, 0.35, 1)
+person_card = ExtResource("13_swlym")
+hand = Array[ExtResource("5_3m4jq")]([SubResource("Resource_n3i38"), SubResource("Resource_m44oy"), SubResource("Resource_6x47m"), SubResource("Resource_4be7d"), SubResource("Resource_cc25s"), SubResource("Resource_oiqxl")])
+dialogue = SubResource("Resource_ebahp")
+story = Array[ExtResource("15_0gdoi")]([SubResource("Resource_eiqhx"), SubResource("Resource_f8dmm"), SubResource("Resource_yujd2"), SubResource("Resource_ptnsr"), SubResource("Resource_fij61")])

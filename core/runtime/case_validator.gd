@@ -205,18 +205,74 @@ func _check_suspects() -> void:
 		if not placed.has(s.id):
 			_warn("Подозреваемый '%s' не стоит ни в одной локации (LocationData.suspects) — поговорить с ним нельзя." % s.id)
 		if s.person_card == null:
-			_warn("У подозреваемого '%s' нет карты Персоны — его нельзя будет обвинить." % s.id)
+			_warn("У подозреваемого '%s' нет карты Персоны." % s.id)
 		elif s.person_card.type != GameTypes.CardType.PERSON:
 			_err("person_card подозреваемого '%s' не типа Персона." % s.id)
 		for sc in s.hand:
 			if sc == null:
 				continue
+			if sc.text == "":
+				_warn("Ответ '%s/%s' без текста." % [s.id, sc.id])
 			if sc.is_lie() and sc.contradiction_card == null:
 				_warn("Ложь '%s/%s' не даёт карты Противоречия." % [s.id, sc.id])
 			if sc.is_lie() and sc.contradicted_by.is_empty() and sc.contradicted_by_tags.is_empty():
-				_warn("Ложь '%s/%s' ничем нельзя накрыть." % [s.id, sc.id])
-			if sc.tags.is_empty() and not sc.is_opening_statement:
-				_warn("Карта '%s/%s' без тегов — её нельзя перевернуть." % [s.id, sc.id])
+				_warn("Ложь '%s/%s' ничем нельзя оспорить." % [s.id, sc.id])
+		_check_story(s, s == _case.culprit, "Версия '%s'" % s.id)
+		_check_follow_ups(s)
+	var judge := _case.judge
+	if judge == null or judge.story.is_empty():
+		_warn("У судьи нет версии (CaseData.judge.story) — суд будет спорить заглушкой.")
+	else:
+		_check_story(judge, true, "Версия суда")
+
+
+## Версия в финале: у убийцы (и у суда, когда убийцы нет) должна быть
+## ложь, и каждую ложь должно быть чем сломать.
+func _check_story(s: SuspectData, must_have_lie: bool, what: String) -> void:
+	var ids := {}
+	var lies := 0
+	for st in s.story:
+		if st == null:
+			_err("%s: пустое звено." % what)
+			continue
+		if ids.has(st.id):
+			_err("%s: повторяется id звена '%s'." % [what, st.id])
+		ids[st.id] = true
+		_check_statement(s, st, what)
+		if st.is_lie and not st.irrelevant:
+			lies += 1
+	if must_have_lie and s.story.is_empty():
+		_warn("%s пуста — фаза спора с его версией будет пропущена." % what)
+	elif must_have_lie and lies == 0:
+		_warn("%s: нет ни одной лжи — ломать нечего." % what)
+
+
+func _check_statement(s: SuspectData, st: StoryStatementData, what: String) -> void:
+	var depth := 0
+	while st != null and depth < 10:
+		if st.is_lie and not st.irrelevant:
+			var contra := st.broken_by_his_contradictions and not s.contradiction_ids().is_empty()
+			if st.broken_by.is_empty() and st.broken_by_tags.is_empty() and not contra:
+				_err("%s: ложь '%s' нечем сломать." % [what, st.id])
+		elif st.fallback != null:
+			_warn("%s: у правдивого звена '%s' есть fallback — он не сработает." % [what, st.id])
+		st = st.fallback
+		depth += 1
+
+
+## Уточнения допроса: родитель существует, у уточнения есть способ открыться.
+func _check_follow_ups(s: SuspectData) -> void:
+	for sc in s.hand:
+		if sc == null or not sc.is_follow_up():
+			continue
+		var p := s.find_card(sc.parent)
+		if p == null:
+			_err("Уточнение '%s/%s': нет ответа-родителя '%s'." % [s.id, sc.id, sc.parent])
+			continue
+		if sc.keyword == "" and sc.opened_by_cards.is_empty() and not sc.opened_by_contradiction:
+			_warn("Уточнение '%s/%s' нечем открыть: нет ни keyword, ни opened_by_cards, ни opened_by_contradiction." % [s.id, sc.id])
+		if sc.opened_by_contradiction and not p.is_lie():
+			_warn("Уточнение '%s/%s' открывается Противоречием, но родитель '%s' — не ложь." % [s.id, sc.id, p.id])
 
 
 ## Обходим все ресурсы дела и проверяем ссылки по id в эффектах и условиях.
@@ -261,18 +317,20 @@ func _check_solution() -> void:
 		_warn("Убийца не указан: верный финал — закрыть дело без обвиняемого (суд).")
 	elif not _suspect_ids.has(_case.culprit.id):
 		_err("Убийца '%s' не входит в список подозреваемых." % _case.culprit.id)
-	for link in [GameTypes.ChainLink.MOTIVE, GameTypes.ChainLink.WEAPON, GameTypes.ChainLink.PLACE, GameTypes.ChainLink.PROOF]:
+	if _case.culprit == null:
+		return
+	for link in DuelRules.VERSION_LINKS:
 		var ans := _case.answer_for(link)
 		var name := GameTypes.chain_link_name(link)
 		if ans == null:
-			_warn("В решении нет звена «%s»." % name)
+			_warn("В решении нет пункта «%s»." % name)
 			continue
 		var ways := ans.accepted_cards.size() + ans.accepted_tags.size()
 		if ways < 2 and link != GameTypes.ChainLink.PLACE:
-			_warn("Звено «%s» доказывается меньше чем двумя путями (правило двух путей)." % name)
+			_warn("Пункт «%s» доказывается меньше чем двумя путями (правило двух путей)." % name)
 		for c in ans.accepted_cards:
 			if c != null and not DuelRules.can_place_in_link(link, c):
-				_err("Карту %s нельзя положить в звено «%s» (тип или роль в финале)." % [c.id, name])
+				_err("Карту %s нельзя положить в пункт «%s» (не тот тип карты)." % [c.id, name])
 
 
 static func _sub_resources(r: Resource) -> Array:
