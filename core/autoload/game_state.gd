@@ -89,7 +89,9 @@ func save_game(path: String = SAVE_PATH) -> bool:
 	if runtime == null:
 		return false
 	var data := {
-		"case_path": case_data.resource_path,
+		# Дело из case.json не имеет resource_path — берём путь к файлу,
+		# который CaseJson.load_file кладёт в meta source_path.
+		"case_path": case_data.resource_path if case_data.resource_path != "" else str(case_data.get_meta(&"source_path", "")),
 		"mode_path": mode.resource_path,
 		"state": runtime.state.to_dict(),
 	}
@@ -111,7 +113,11 @@ func load_game(path: String = SAVE_PATH) -> bool:
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if typeof(parsed) != TYPE_DICTIONARY:
 		return false
-	case_data = load(parsed["case_path"])
+	var case_path: String = parsed.get("case_path", "")
+	case_data = _load_json_case(case_path) if case_path.ends_with(".json") else load(case_path) as CaseData
+	if case_data == null:
+		push_error("Не удалось загрузить дело сохранения: %s" % case_path)
+		return false
 	mode = load(parsed["mode_path"])
 	runtime = CaseRuntime.new(case_data, mode, EventBus, CaseState.from_dict(parsed["state"]))
 	EventBus.case_loaded.emit(case_data)
