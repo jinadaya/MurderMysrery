@@ -26,23 +26,30 @@ static func label(text: String, size := 18, wrap := false) -> Label:
 	return l
 
 
-## Цвет **ключевых слов** в текстах.
+## Цвет **ключевых слов** в текстах на тёмном фоне.
 const KEYWORD_COLOR := "#ffcf6e"
+## То же на светлом фоне (бумага, карточки ответов): тёмно-красный,
+## чтобы жёлтое не сливалось с жёлтым.
+const KEYWORD_COLOR_LIGHT := "#9c2a10"
+## Цвет ссылок-уточнений: на тёмном фоне и на светлом.
+const LINK_COLOR := "#8fd0ff"
+const LINK_COLOR_LIGHT := "#1b4f9c"
 
 static var _bold_re: RegEx
 
 
 ## Текст автора -> BBCode: **слово** становится жирным и цветным.
 ## Так игрок видит подсказки, какие слова важны.
-static func markup(text: String) -> String:
+## light = текст на светлом фоне (другой, тёмный цвет ключевых слов).
+static func markup(text: String, light := false) -> String:
 	if _bold_re == null:
 		_bold_re = RegEx.create_from_string("\\*\\*(.+?)\\*\\*")
-	return _bold_re.sub(text, "[b][color=%s]$1[/color][/b]" % KEYWORD_COLOR, true)
+	return _bold_re.sub(text, "[b][color=%s]$1[/color][/b]" % (KEYWORD_COLOR_LIGHT if light else KEYWORD_COLOR), true)
 
 
 ## Как markup(), но **слова** из links (слово в нижнем регистре -> id)
 ## становятся ссылками [url=id]: по нажатию RichTextLabel шлёт meta_clicked(id).
-static func markup_links(text: String, links: Dictionary) -> String:
+static func markup_links(text: String, links: Dictionary, light := false) -> String:
 	if _bold_re == null:
 		markup("")
 	var out := ""
@@ -52,9 +59,9 @@ static func markup_links(text: String, links: Dictionary) -> String:
 		var word := m.get_string(1)
 		var key := word.to_lower()
 		if links.has(key):
-			out += "[url=%s][b][color=#8fd0ff][u]%s[/u][/color][/b][/url]" % [links[key], word]
+			out += "[url=%s][b][color=%s][u]%s[/u][/color][/b][/url]" % [links[key], LINK_COLOR_LIGHT if light else LINK_COLOR, word]
 		else:
-			out += "[b][color=%s]%s[/color][/b]" % [KEYWORD_COLOR, word]
+			out += "[b][color=%s]%s[/color][/b]" % [KEYWORD_COLOR_LIGHT if light else KEYWORD_COLOR, word]
 		pos = m.get_end()
 	return out + text.substr(pos)
 

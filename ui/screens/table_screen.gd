@@ -267,13 +267,13 @@ func _answer_view(sc: SuspectCardData) -> Control:
 		links[key] = String(f.id)
 		if not ("**%s**" % key) in sc.text.to_lower():
 			extra.append(f)
-	var t := UI.rich(UI.markup_links(sc.text, links))
+	var t := UI.rich(UI.markup_links(sc.text, links, true))
 	t.add_theme_color_override("default_color", Color(0.15, 0.1, 0.1))
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	t.meta_clicked.connect(_on_meta)
 	v.add_child(t)
 	for f in extra:
-		var l := UI.rich("↳ [url=%s][b][color=#2a6fa8][u]%s[/u][/color][/b][/url]" % [f.id, f.keyword])
+		var l := UI.rich("↳ [url=%s][b][color=%s][u]%s[/u][/color][/b][/url]" % [f.id, UI.LINK_COLOR_LIGHT, f.keyword])
 		l.meta_clicked.connect(_on_meta)
 		v.add_child(l)
 	_pass_mouse(p)
@@ -411,7 +411,7 @@ func _statement_view(i: int) -> Control:
 		o.add_theme_color_override("default_color", Color(1, 0.9, 0.85, 0.6) if broken else Color(0.4, 0.3, 0.25, 0.8))
 		o.custom_minimum_size = Vector2(170, 0)
 		v.add_child(o)
-	var t := UI.rich(UI.markup(st.text))
+	var t := UI.rich(UI.markup(st.text, not (broken or st.irrelevant)))
 	t.custom_minimum_size = Vector2(170, 0)
 	t.add_theme_color_override("default_color", Color(0.95, 0.9, 0.85) if (broken or st.irrelevant) else Color(0.15, 0.1, 0.1))
 	v.add_child(t)
@@ -560,7 +560,7 @@ func _after_finish() -> void:
 					if GameState.runtime.state.case_outcome == "" else "Суд не принимает несчастный случай. Дело закрыто — провал.")
 			_:
 				if a.accepts_accident():
-					_narrate("Дело закрыто как несчастный случай. Убийце всё сошло с рук.")
+					_narrate("Дело закрыто как несчастный случай.")
 				else:
 					_narrate("Обвинение провалено.")
 					if GameState.runtime.accusation_attempts_left() > 0:
@@ -580,7 +580,9 @@ func _on_card(card: CardData) -> void:
 
 
 func _leave() -> void:
-	if from_location != null:
+	if GameState.runtime.is_case_lost():
+		EventBus.screen_requested.emit(&"game_over", {})
+	elif from_location != null:
 		EventBus.screen_requested.emit(&"diorama", {"location": from_location})
 	else:
 		EventBus.screen_requested.emit(&"map", {})

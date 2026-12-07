@@ -820,7 +820,7 @@ func new_case() -> void:
 	locations.clear()
 	notes = {"truth": "", "timeline": []}
 	var T := GameTypes.CardType
-	for spec in [["act_search", "Обыскать"], ["act_examine", "Осмотреть"]]:
+	for spec in [["act_search", "Обыскать"], ["act_examine", "Изучить следы"]]:
 		case_data.action_cards.append(create_card(T.ACTION, spec[0], spec[1]))
 	for spec in [["item_lamp", "Фонарик", T.ITEM], ["item_magnifier", "Лупа", T.ITEM], ["know_medicine", "Медицина", T.KNOWLEDGE]]:
 		var c := create_card(spec[2], spec[0], spec[1])

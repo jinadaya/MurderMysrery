@@ -25,11 +25,13 @@ var _style: StyleBoxFlat
 var _title: Label
 var _type: Label
 var _footer: Label
+var _desc: Label
 var _art: TextureRect
 
 
 func _init() -> void:
 	custom_minimum_size = SIZE
+	clip_contents = true
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_build()
 
@@ -50,9 +52,19 @@ func _build() -> void:
 	_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_title = UI.label("", 16, true)
-	_title.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	# Ограничиваем число строк: длинное название не должно растягивать
+	# карту (а с ней слот и всё окно) в высоту.
+	_title.max_lines_visible = 3
+	_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	# Короткое пояснение — только у действий, чтобы их не путали
+	# («Обыскать» — внутрь, «Изучить следы» — поверхность).
+	_desc = UI.label("", 11, true)
+	_desc.max_lines_visible = 4
+	_desc.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_desc.modulate = Color(1, 1, 1, 0.75)
+	_desc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_footer = UI.label("", 12)
-	for c in [_type, _art, _title, _footer]:
+	for c in [_type, _art, _title, _desc, _footer]:
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		v.add_child(c)
 
@@ -90,11 +102,14 @@ func _refresh() -> void:
 		_title.text = "?"
 		_footer.text = ""
 		_art.texture = null
+		_desc.visible = false
 		return
 	_style.bg_color = col.darkened(0.35)
 	_style.border_color = Color(1, 0.85, 0.3) if selected else col.lightened(0.2)
 	_type.text = GameTypes.card_type_name(card.type)
 	_title.text = UI.plain(card.title)
+	_desc.text = UI.plain(card.description) if card.type == GameTypes.CardType.ACTION else ""
+	_desc.visible = _desc.text != ""
 	_footer.text = footer
 	_art.texture = card.art
 	_art.visible = card.art != null

@@ -37,6 +37,8 @@ signal custom_event(event_name: StringName, payload: Dictionary)
 signal inspectable_unlocked(inspectable_id: StringName)
 signal inspectable_locked(inspectable_id: StringName)
 signal inspectable_reopened(inspectable_id: StringName)
+## Новая карта вернула открытому объекту потраченные попытки.
+signal inspectable_attempts_restored(inspectable_id: StringName)
 signal inspect_resolved(inspectable: InspectableData, result: InspectResult)
 signal location_unlocked(location_id: StringName)
 signal location_visited(location_id: StringName)
@@ -62,6 +64,8 @@ signal hint_shown(hint: HintData)
 # --- Дело ----------------------------------------------------------------
 signal case_started(case_data: CaseData)
 signal case_loaded(case_data: CaseData)
+## Дело проиграно (reason — CaseState.fail_reason).
+signal case_lost(reason: String)
 
 # --- Интерфейс и диорама (не логика, а «просьбы» между экранами) ----------
 ## Курсор/палец над объектом диорамы (null = ни над чем).

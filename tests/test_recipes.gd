@@ -120,3 +120,15 @@ func test_cards_for_slot_split_by_type() -> void:
 	check(tools.size() == 1 and tools[0] == f.lamp, "слот «Инструмент» — только предметы")
 	var any := SlotDefinition.make(GameTypes.SlotKind.ANY)
 	check(rt.get_cards_for_slot(any).has(f.footprint), "слот «Любая карта» — и улики тоже")
+
+
+func test_new_card_restores_attempts_of_open_object() -> void:
+	# Две ошибки, объект ещё открыт; находим лопату (подходит к рецепту) —
+	# попытки возвращаются, неверная комбинация с ней не закроет объект.
+	f.fireplace.slots[1].kind = GameTypes.SlotKind.ANY
+	rt.try_inspect(f.fireplace, [f.inspect, f.lamp])
+	rt.try_inspect(f.fireplace, [f.inspect, null])
+	check_eq(rt.attempts_left(f.fireplace), f.normal.wrong_attempts_per_object - 2)
+	rt.give_card(f.shovel)
+	check_eq(rt.attempts_left(f.fireplace), f.normal.wrong_attempts_per_object, "попытки восстановлены")
+	check(not rt.is_inspectable_locked(f.fireplace), "объект открыт")

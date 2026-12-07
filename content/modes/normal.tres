@@ -13,6 +13,7 @@ vague_hints = false
 reopen_indicator = true
 item_charges_multiplier = 1.5
 item_charges_bonus = 0
+object_hints = true
 deck_slots = 10
 max_tension = 3
 silence_rule = 0

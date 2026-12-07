@@ -405,7 +405,7 @@ func _finish(s: Status) -> void:
 	elif s == Status.RETURNED:
 		result["line"] = runtime.say(accused, &"returned")
 		if runtime.mode.accusation_fail_rule == GameTypes.AccusationFailRule.CASE_CLOSED:
-			runtime.state.case_outcome = "closed"
+			runtime.lose_case("court")
 			result["case_closed"] = true
 		else:
 			# Дорасследование: попытка не тратится.
@@ -413,12 +413,17 @@ func _finish(s: Status) -> void:
 	elif accident:
 		# Дело закрыто как несчастный случай — убийца ушёл.
 		result["line"] = runtime.say(accused, &"acquitted")
-		runtime.state.case_outcome = "closed"
+		runtime.lose_case("accident")
+		result["case_closed"] = true
+	elif not no_accused and not is_correct_target():
+		# Обвинили невиновного — дело провалено сразу, без второй попытки.
+		result["line"] = runtime.say(accused, &"acquitted")
+		runtime.lose_case("wrong_accused")
 		result["case_closed"] = true
 	else:
 		result["line"] = runtime.say(accused, &"acquitted")
 		if runtime.accusation_attempts_left() <= 0:
-			runtime.state.case_outcome = "closed"
+			runtime.lose_case("not_convinced")
 			result["case_closed"] = true
 		else:
 			# Вторая попытка с потерями: карты, выложенные в вашу версию, сгорают

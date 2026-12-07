@@ -225,6 +225,9 @@ func test_innocent_cannot_be_broken() -> void:
 	for c in [f.knife, f.footprint, f.contradiction]:
 		a.attack(st, c)
 	check_eq(a.status, AccusationSession.Status.FAILED, "убедительность кончилась")
+	check_eq(rt.state.case_outcome, "closed", "обвинили невиновного — дело проиграно сразу")
+	check_eq(rt.state.fail_reason, "wrong_accused")
+	check(not CaseRuntime.fail_reason_text("wrong_accused").contains(f.cook.display_name), "причина не раскрывает убийцу")
 
 
 func test_judge_returns_case_when_there_is_a_killer() -> void:
@@ -256,3 +259,34 @@ func test_judge_hearing_wins_when_no_killer() -> void:
 	a.attack(a.current[0], f.knife)
 	check_eq(a.status, AccusationSession.Status.CONFESSION, "суд принял версию")
 	check_eq(rt.state.case_outcome, "won")
+
+
+func test_dead_end_loses_case() -> void:
+	# Всё, что можно, сделано, а улик на финал нет: дело разваливается.
+	f.case_data.solution[0].accepted_cards.clear()
+	f.case_data.solution[0].accepted_tags.assign([&"нет_такой_метки"])
+	var solver := CaseSolver.solve(f.case_data, f.normal)
+	check(not solver.solvable, "дело специально нерешаемо")
+	# Пройти всё, что можно, тем же роботом.
+	rt = CaseRuntime.new(f.case_data, f.normal, new_bus())
+	var deck: Array[CardData] = [f.lamp, f.medicine]
+	rt.start_new(deck)
+	for i in 20:
+		var before := rt.state.hand.size()
+		for loc in f.case_data.locations:
+			rt.visit_location(loc.id)
+			for insp in loc.inspectables:
+				CaseSolver._try_recipes(rt, insp, false)
+				CaseSolver._try_recipes(rt, insp, true)
+			for s in f.case_data.suspects:
+				CaseSolver._interrogate(rt, s)
+		if rt.state.hand.size() == before:
+			break
+	check(rt.check_dead_end(), "тупик распознан")
+	check_eq(rt.state.fail_reason, "dead_end")
+
+
+func test_no_dead_end_while_there_is_work() -> void:
+	var fresh := CaseRuntime.new(f.case_data, f.normal, new_bus())
+	fresh.start_new([f.lamp, f.medicine])
+	check(not fresh.check_dead_end(), "в начале дела тупика нет")

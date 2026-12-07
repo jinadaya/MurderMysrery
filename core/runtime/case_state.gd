@@ -46,6 +46,10 @@ var journal: Array[String] = []
 var accusation_attempts_used: int = 0
 ## "", "won", "failed", "closed"
 var case_outcome: String = ""
+## Почему дело проиграно (когда case_outcome = "closed"): wrong_accused,
+## not_convinced, accident, court, dead_end. Игроку показываем причину,
+## но не разгадку.
+var fail_reason: String = ""
 
 
 class InspectableState:
@@ -148,7 +152,7 @@ func to_dict() -> Dictionary:
 		"inspectables": insp, "suspects": sus,
 		"said_lines": said_lines, "journal": journal, "shown_hints": shown_hints,
 		"accusation_attempts_used": accusation_attempts_used,
-		"case_outcome": case_outcome,
+		"case_outcome": case_outcome, "fail_reason": fail_reason,
 	}
 
 
@@ -185,4 +189,5 @@ static func from_dict(d: Dictionary) -> CaseState:
 	s.journal.assign(d.get("journal", []))
 	s.accusation_attempts_used = int(d.get("accusation_attempts_used", 0))
 	s.case_outcome = d.get("case_outcome", "")
+	s.fail_reason = d.get("fail_reason", "")
 	return s
