@@ -42,9 +42,17 @@ func _build() -> void:
 	_style.set_border_width_all(3)
 	_style.set_content_margin_all(8)
 	add_theme_stylebox_override("panel", _style)
+	# Содержимое лежит в обычном Control, а не прямо в контейнере: так
+	# текст карты никогда не увеличивает её размер (и не растягивает слот,
+	# руку или окно), а лишнее просто обрезается.
+	var body := Control.new()
+	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	body.clip_contents = true
+	add_child(body)
 	var v := UI.vbox(4)
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(v)
+	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	body.add_child(v)
 	_type = UI.label("", 12)
 	_type.modulate = Color(1, 1, 1, 0.7)
 	_art = TextureRect.new()
@@ -59,7 +67,7 @@ func _build() -> void:
 	# Короткое пояснение — только у действий, чтобы их не путали
 	# («Обыскать» — внутрь, «Изучить следы» — поверхность).
 	_desc = UI.label("", 11, true)
-	_desc.max_lines_visible = 4
+	_desc.max_lines_visible = 3
 	_desc.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_desc.modulate = Color(1, 1, 1, 0.75)
 	_desc.size_flags_vertical = Control.SIZE_EXPAND_FILL
