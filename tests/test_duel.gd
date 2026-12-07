@@ -60,6 +60,7 @@ func test_contradiction() -> void:
 func _prepare_full_case() -> void:
 	var s := rt.start_interrogation(f.cook)
 	s.begin()
+	rt.give_card(f.testimony_kitchen)
 	rt.give_card(f.knife)
 	rt.give_card(f.footprint)
 	rt.give_card(f.garden_soil)
@@ -114,3 +115,30 @@ func test_innocent_defends_easily() -> void:
 	check_eq(a.status, AccusationSession.Status.FAILED)
 	check_eq(rt.state.case_outcome, "", "в Нормальном есть вторая попытка")
 	check(not rt.has_card(&"knife"), "выложенные карты сгорели")
+
+
+func test_judge_hearing_fails_when_there_is_a_killer() -> void:
+	_prepare_full_case()
+	var a := rt.start_judge_hearing()
+	a.begin()
+	check(a.no_accused)
+	check(not a.links.has(GameTypes.ChainLink.KILLER), "у суда нет звена «Убийца»")
+	var step := a.place_link(f.letter)
+	check(step.refutation != null and step.refutation.unbeatable, "суд не верит, если убийца есть")
+	check(a.visible_refutations().all(func(r): return r.id != &"auto_alibi"), "автоматическое возражение не подсказывается")
+
+
+func test_judge_hearing_wins_when_no_killer() -> void:
+	f.case_data.culprit = null
+	_prepare_full_case()
+	var a := rt.start_judge_hearing()
+	a.begin()
+	a.place_link(f.letter)
+	a.place_link(f.knife)
+	if a.pending_refutation:
+		a.counter(f.testimony_kitchen)
+	a.place_link(f.place_hall)
+	if not a.is_finished():
+		a.place_link(f.footprint)
+	check_eq(a.status, AccusationSession.Status.CONFESSION, "суд принял версию")
+	check_eq(rt.state.case_outcome, "won")

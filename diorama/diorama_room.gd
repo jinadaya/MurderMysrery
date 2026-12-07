@@ -47,6 +47,26 @@ func find_interactable(inspectable_id: StringName) -> Interactable3D:
 	return null
 
 
+func get_characters() -> Array[Character3D]:
+	var out: Array[Character3D] = []
+	_collect_characters(self, out)
+	return out
+
+
+func _collect_characters(node: Node, out: Array[Character3D]) -> void:
+	for c in node.get_children():
+		if c is Character3D:
+			out.append(c)
+		_collect_characters(c, out)
+
+
+func find_character(suspect_id: StringName) -> Character3D:
+	for c in get_characters():
+		if c.suspect != null and c.suspect.id == suspect_id:
+			return c
+	return null
+
+
 ## view_dir — горизонтальное направление от комнаты к камере.
 func update_walls(view_dir: Vector3) -> void:
 	for w in get_walls():

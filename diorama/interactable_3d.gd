@@ -1,6 +1,6 @@
 @tool
 class_name Interactable3D
-extends Area3D
+extends Pickable3D
 ## Точка интереса в диораме (камин, шкаф, тело). Ссылается на
 ## InspectableData — логика объекта живёт там, а этот узел отвечает только
 ## за 3D: форму для клика, подсветку, видимость.
@@ -12,9 +12,6 @@ extends Area3D
 ##
 ## Клик/тап обрабатывает DioramaView: он пускает луч и вызывает activate().
 
-## Слой физики для лучей диорамы.
-const PICK_LAYER := 1 << 1
-
 @export var inspectable: InspectableData:
 	set(v):
 		inspectable = v
@@ -24,16 +21,12 @@ const PICK_LAYER := 1 << 1
 ## Высота значка «снова доступен» над объектом.
 @export var marker_height: float = 1.2
 
-var _hovered := false
-var _blocked_by_wall := false
 var _marker: Label3D
 static var _highlight_mat: StandardMaterial3D
 
 
 func _ready() -> void:
-	collision_layer = PICK_LAYER
-	collision_mask = 0
-	monitoring = false
+	super()
 	if Engine.is_editor_hint():
 		return
 	_marker = Label3D.new()
@@ -58,11 +51,7 @@ func _get_configuration_warnings() -> PackedStringArray:
 	var w: PackedStringArray = []
 	if inspectable == null:
 		w.append("Не задан inspectable (InspectableData).")
-	var has_shape := false
-	for c in get_children():
-		if c is CollisionShape3D:
-			has_shape = true
-	if not has_shape:
+	if not _has_shape():
 		w.append("Добавьте CollisionShape3D, иначе по объекту нельзя кликнуть.")
 	return w
 
@@ -84,20 +73,7 @@ func refresh() -> void:
 	_marker.visible = available and st.reopened and rt.mode.reopen_indicator
 
 
-func is_pickable() -> bool:
-	return is_visible_in_tree() and input_ray_pickable and not _blocked_by_wall
-
-
-func set_blocked_by_wall(blocked: bool) -> void:
-	_blocked_by_wall = blocked
-	if blocked:
-		set_hovered(false)
-
-
-func set_hovered(on: bool) -> void:
-	if on == _hovered:
-		return
-	_hovered = on
+func _apply_highlight(on: bool) -> void:
 	if _highlight_mat == null:
 		_highlight_mat = StandardMaterial3D.new()
 		_highlight_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED

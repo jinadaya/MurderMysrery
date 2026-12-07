@@ -27,6 +27,8 @@ erDiagram
     SuspectData ||--o{ RefutationData : refutations
     SuspectData ||--o| DialogueData : dialogue
     SuspectData ||--o| CardData : person_card
+    CaseData ||--o| SuspectData : judge
+    CaseData ||--o{ HintData : hints
     SuspectCardData ||--o| CardData : "reveals_testimony, contradiction_card"
     DialogueData ||--o{ DialogueLine : lines
     ChainLinkAnswer ||--o{ CardData : accepted_cards
@@ -171,13 +173,18 @@ erDiagram
 
 | Поле | Что это |
 | --- | --- |
-| `id`, `display_name`, `description`, `portrait` | |
+| `id`, `display_name`, `description` | |
+| `sprite` | 2D-спрайт во весь рост для диорамы. Пусто — силуэт-заглушка цвета `placeholder_color`. |
+| `portrait` | Портрет за столом. Пусто — берётся `sprite`. |
 | `person_card` | Карта Персоны (выдаётся при первом допросе, нужна для звена «Убийца»). |
 | `hand` | 4–6 карт `SuspectCardData`. |
 | `max_tension` | Максимум напряжения; `-1` — из режима. |
 | `dialogue` | Реплики (`DialogueData`). |
 | `refutations` | Защиты в финале (`RefutationData`). |
 | `composure` | Самообладание в финале; `-1` — из режима. |
+
+Где персонаж стоит: в `LocationData.suspects` и узлом `Character3D` в сцене
+диорамы этой локации. Поговорить можно только кликом по спрайту в диораме.
 
 ### SuspectCardData — карта в руке подозреваемого
 
@@ -222,6 +229,13 @@ erDiagram
 При провале в Нормальном выложенные карты сгорают и есть ещё одна попытка, в
 Шерлоке дело закрыто.
 
+**Закрыть дело без обвиняемого (суд).** `runtime.start_judge_hearing()`: та же
+дуэль, но соперник — судья (`CaseData.judge`), а звена «Убийца» нет. Это верный
+финал, только если в деле нет убийцы (`CaseData.culprit` пуст: несчастный случай,
+самоубийство). Если убийца есть, суд автоматически получает непробиваемое
+возражение «Это было убийство» — так же, как невиновный получает алиби.
+Автоматические возражения игроку не подсказываются, чтобы не выдать ответ.
+
 ## DialogueData / DialogueLine — реплики
 
 Набор реплик с поводом (`trigger`): `greeting`, `revealed`, `miss`,
@@ -238,8 +252,20 @@ erDiagram
 | `action_cards` | Пул действий мини-игры. |
 | `deck_pool` | Предметы и знания для подготовки колоды. |
 | `starting_cards`, `starting_flags` | Что есть у игрока с самого начала. |
-| `culprit` | Убийца. |
+| `culprit` | Убийца. Пусто — убийцы нет, верный финал — суд. |
+| `judge` | Судья для закрытия дела без обвиняемого (`SuspectData`: реплики, возражения, `composure`). Пусто — судья по умолчанию. |
+| `is_tutorial`, `hints` | Обучающее дело и его подсказки (`HintData`). |
 | `solution` | Верные карты для звеньев (`ChainLinkAnswer`, минимум две на звено). |
+
+## HintData — подсказка обучения
+
+`core/data/tutorial/hint_data.gd`. Лежат в `CaseData.hints`. Подсказка всплывает
+один раз, когда в игре случается её **повод** (`trigger`): `inspect_opened`,
+`inspect_wrong`, `object_locked`, `card_gained:evidence`, `screen:interrogation`,
+`contradiction`, `judge_started`… Полный список — в комментарии в начале файла.
+Повод можно уточнить: `inspect_opened:fireplace` — только для камина. Есть
+`conditions`; в режиме с туманными подсказками обучение молчит, если не включить
+`show_in_vague_modes`.
 
 ## ModeSettings — режим
 

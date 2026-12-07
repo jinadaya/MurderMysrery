@@ -114,7 +114,9 @@ flowchart TB
 | `location_unlocked / visited(id)` | Локация | Карта местности |
 | `suspect_*`, `contradiction_found`, `line_spoken` | Допрос | Экран стола, звук |
 | `accusation_finished(result)` | Финал завершён | Экран концовки |
-| `interactable_hovered / activated(insp)` | Наведение / клик в диораме | Экран расследования открывает слоты |
+| `interactable_hovered / activated(insp)` | Наведение / клик по объекту в диораме | Экран расследования открывает слоты |
+| `character_activated(suspect)` | Клик по персонажу в диораме | Экран расследования начинает разговор |
+| `hint_shown(hint)` | Сработала подсказка обучения | `HintOverlay` показывает карточку |
 | `diorama_rotated(step)` | Диорама повернулась | Звук, туториал |
 | `screen_requested(screen, params)` | «Покажи экран X» | `ui/screens/main.gd` |
 

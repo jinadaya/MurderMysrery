@@ -1,5 +1,5 @@
 extends SceneTree
-## Генератор демо-дела «Камин» (заглушки).
+## Генератор обучающего дела «Нож в золе» (заглушки).
 ##
 ## ВНИМАНИЕ: запуск ПЕРЕЗАПИСЫВАЕТ файлы в res://content/cases/fireplace/.
 ## Это не способ делать дела — дела собираются в редакторе (см. docs).
@@ -22,8 +22,8 @@ func _initialize() -> void:
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(ROOT + d))
 	_make_cards()
 	var insp := _make_inspectables()
-	var scenes := _make_dioramas(insp)
 	var sus := _make_suspects()
+	var scenes := _make_dioramas(insp, sus)
 	var locs := _make_locations(insp, scenes, sus)
 	_make_case(locs, sus)
 	print("Демо-дело сгенерировано в ", ROOT)
@@ -319,7 +319,17 @@ func _set_owner(node: Node, owner_node: Node) -> void:
 		_set_owner(c, owner_node)
 
 
-func _make_dioramas(insp: Dictionary) -> Dictionary:
+## Персонаж — 2D-спрайт в диораме (заглушка-силуэт, пока нет арта).
+func _character(parent: Node, n: String, suspect: SuspectData, pos: Vector3) -> Character3D:
+	var c := Character3D.new()
+	c.name = n
+	c.suspect = suspect
+	c.position = pos
+	parent.add_child(c)
+	return c
+
+
+func _make_dioramas(insp: Dictionary, sus: Dictionary) -> Dictionary:
 	var out := {}
 	# --- Гостиная 6x6 ---
 	var r := _room("LivingRoom", Vector3(6, 3, 6), Color(0.42, 0.28, 0.2), Color(0.55, 0.5, 0.62))
@@ -338,6 +348,7 @@ func _make_dioramas(insp: Dictionary) -> Dictionary:
 	_interactable(r.room, "Body", insp.body, Vector3(1.7, 0.35, 0.6), Vector3(0.2, 0.03, -1.3), Color(0.2, 0.22, 0.35))
 	_box(r.room, "Table", Vector3(1.2, 0.75, 0.8), Vector3(-1.4, 0.375, 1.3), Color(0.45, 0.3, 0.18))
 	_box(r.room, "Armchair", Vector3(0.9, 0.9, 0.9), Vector3(1.6, 0.45, 1.2), Color(0.3, 0.45, 0.3))
+	_character(r.room, "Cook", sus.cook, Vector3(-0.4, 0, 1.4))
 	out.living_room = _pack(r.room, ROOT + "dioramas/living_room.tscn")
 
 	# --- Сарай 4x4 ---
@@ -347,6 +358,7 @@ func _make_dioramas(insp: Dictionary) -> Dictionary:
 	_box(w.north, "Shelf", Vector3(1.6, 0.08, 0.4), Vector3(0.6, 1.5, -0.3), Color(0.4, 0.28, 0.15))
 	_box(w.west, "Rake", Vector3(0.08, 1.6, 0.08), Vector3(0.5, 0.8, -0.2), Color(0.5, 0.4, 0.3))
 	_interactable(r.room, "Toolbox", insp.toolbox, Vector3(0.9, 0.45, 0.5), Vector3(0.6, 0, 0.2), Color(0.6, 0.15, 0.1))
+	_character(r.room, "Gardener", sus.gardener, Vector3(-0.7, 0, 0.6))
 	out.shed = _pack(r.room, ROOT + "dioramas/shed.tscn")
 
 	# --- Кухня 5x4 ---
@@ -432,6 +444,7 @@ func _make_suspects() -> Dictionary:
 	cook.display_name = "Повар Гровс"
 	cook.description = "Нервный, всё время вытирает руки о фартук."
 	cook.person_card = cards["p_cook"]
+	cook.placeholder_color = Color(0.88, 0.88, 0.82)
 	var lie := _scard("lie_library", SK2.LIE, "Я весь вечер был в библиотеке!", ["библиотека"], "t_library")
 	lie.is_opening_statement = true
 	lie.contradicted_by.assign([cards["ev_garden_soil"], cards["t_gardener_saw"]])
@@ -469,6 +482,7 @@ func _make_suspects() -> Dictionary:
 	gardener.display_name = "Садовник Том"
 	gardener.description = "Молчаливый старик с землёй под ногтями."
 	gardener.person_card = cards["p_gardener"]
+	gardener.placeholder_color = Color(0.35, 0.5, 0.28)
 	var g_saw := _scard("fact_saw_cook", SK2.FACT, "Около девяти видел повара у сарая. Чего он там забыл?", ["сад", "сарай", "повар"], "t_gardener_saw")
 	var g_alibi := _scard("alibi_greenhouse", SK2.ALIBI, "Весь вечер я был в оранжерее с горничной.", ["вечер", "оранжерея"], "t_gardener_alibi")
 	gardener.hand.assign([g_saw, g_alibi])
@@ -483,7 +497,86 @@ func _make_suspects() -> Dictionary:
 	])
 	gardener.dialogue = gdlg
 	_save(gardener, ROOT + "suspects/gardener.tres")
-	return {cook = load(ROOT + "suspects/cook.tres"), gardener = load(ROOT + "suspects/gardener.tres")}
+
+	# --- Судья: соперник, если закрыть дело без обвиняемого ---
+	var judge := SuspectData.new()
+	judge.id = &"judge"
+	judge.display_name = "Судья Хэллоуэй"
+	judge.description = "Суду нужна версия, а не догадки."
+	judge.placeholder_color = Color(0.12, 0.12, 0.15)
+	judge.composure = 3
+	var jdlg := DialogueData.new()
+	jdlg.lines.assign([
+		_line("accused", "Суд слушает. Вы утверждаете, что убийства не было?"),
+		_line("confess", "Что ж, суд принимает вашу версию."),
+		_line("acquitted", "Суд не убеждён. Дело остаётся открытым."),
+	])
+	judge.dialogue = jdlg
+	_save(judge, ROOT + "suspects/judge.tres")
+	return {
+		cook = load(ROOT + "suspects/cook.tres"),
+		gardener = load(ROOT + "suspects/gardener.tres"),
+		judge = load(ROOT + "suspects/judge.tres"),
+	}
+
+
+# ------------------------------------------------------------------ hints
+
+func _hint(id: String, trigger: String, title: String, text: String) -> HintData:
+	var h := HintData.new()
+	h.id = StringName(id)
+	h.trigger = StringName(trigger)
+	h.title = title
+	h.text = text
+	return h
+
+
+## Обучение: по подсказке на каждую механику. Порядок важен только для
+## подсказок с одинаковым поводом — показывается первая непоказанная.
+func _make_hints() -> Array[HintData]:
+	var out: Array[HintData] = [
+		_hint("map", "case_started", "Карта местности",
+			"Отсюда вы идёте на места происшествий. Справа — журнал находок и все ваши карты. Когда будете готовы, нажмите «Закрыть дело». Начните с гостиной."),
+		_hint("diorama", "location_entered:living_room", "Диорама",
+			"Это место преступления. Крутите комнату клавишами Q и E или кнопками внизу. Стены, оказавшиеся спереди, прячутся вместе со всем, что на них висит, — осмотрите комнату со всех сторон."),
+		_hint("rotate", "rotated", "Смотрите со всех сторон",
+			"Камин исчез вместе с северной стеной, зато открылось окно. Наведите курсор на предмет — он подсветится. Клик открывает крупный план. Клик по человеку — разговор."),
+		_hint("slots", "inspect_opened", "Крупный план",
+			"Нажмите на слот — снизу откроется колода нужного типа: действия, предметы или знания. Положите карты и нажмите «Применить». Описание предмета подсказывает, что нужно: «внутри темно» — значит, нужен свет."),
+		_hint("partial", "inspect_partial", "Почти",
+			"Частичный результат: вы на верном пути, но чего-то не хватает. Попытка не потрачена."),
+		_hint("wrong", "inspect_wrong", "Мимо",
+			"Неверная комбинация тратит попытку. Повтор уже проверенной комбинации — бесплатно. Кончатся попытки — предмет закроется."),
+		_hint("locked", "object_locked", "Предмет закрыт",
+			"Здесь пока ничего не найти. Как только у вас появится карта, подходящая к этому предмету, он снова откроется — над ним загорится «!»."),
+		_hint("reopened", "object_reopened", "Снова доступно",
+			"У вас появилась карта, которая подходит к закрытому раньше предмету. Вернитесь к нему."),
+		_hint("evidence", "card_gained:evidence", "Улика",
+			"Улики показывают на допросах и выкладывают в финальной цепочке обвинения. Все ваши карты видны на карте местности."),
+		_hint("item_found", "card_gained:item", "Находка",
+			"Предметы можно найти прямо на месте. Заряды тратятся, только когда комбинация сработала."),
+		_hint("charges", "charges_empty", "Заряды кончились",
+			"Этим предметом больше не воспользоваться. Выбирайте, на что тратить заряды."),
+		_hint("hidden", "object_unlocked", "Тайник!",
+			"Находка изменила мир: появился новый предмет. Рецепты могут открывать тайники и целые локации."),
+		_hint("place", "card_gained:place", "Карта места",
+			"Каждое посещённое место — карта. Её кладут в звено «Место» финальной цепочки."),
+		_hint("talk", "screen:interrogation", "Разговор",
+			"Разговор — это партия. Слева переписка: кто что сказал. Справа — карты собеседника. Покажите карту по теме его закрытой карты, и он раскроется. Не по теме — растёт напряжение; на максимуме он замолчит."),
+		_hint("revealed", "suspect_revealed", "Показание",
+			"Собеседник раскрылся, и вы получили Показание. Его можно показать другим и выложить в финале."),
+		_hint("contradiction", "contradiction", "Противоречие!",
+			"Улика опровергла его слова. Противоречие — самая сильная карта финала: оно бьёт возражения, построенные на лжи."),
+		_hint("silent", "suspect_silenced", "Молчит",
+			"Собеседник замолчал. Найдите новую улику — и он снова заговорит."),
+		_hint("new_location", "location_unlocked", "Новое место",
+			"Разговор открыл новую локацию. Она появилась на карте местности."),
+		_hint("accusation", "accusation_started", "Финал",
+			"Выкладывайте цепочку: мотив, орудие, место, убийца, доказательство. На звено обвиняемый может возразить — ответьте картой, которая его опровергает. Самообладание на нуле — признание."),
+		_hint("judge", "judge_started", "Суд",
+			"Если вы уверены, что убийства не было (несчастный случай, самоубийство), закройте дело без обвиняемого и убедите судью. Но если убийца есть — суд вам не поверит."),
+	]
+	return out
 
 
 # ------------------------------------------------------------------- case
@@ -500,7 +593,7 @@ func _make_case(locs: Dictionary, sus: Dictionary) -> void:
 	var c := CaseData.new()
 	c.id = &"fireplace"
 	c.title = "Нож в золе"
-	c.briefing = "Особняк Эшфордов, поздний вечер. Хозяин найден мёртвым у камина в гостиной. В доме нет электричества — гроза оборвала провода. По деревне ходят слухи, что хозяин многим давал в долг."
+	c.briefing = "Обучающее дело. Особняк Эшфордов, поздний вечер. Хозяин найден мёртвым у камина в гостиной. В доме нет электричества — гроза оборвала провода. По деревне ходят слухи, что хозяин многим давал в долг."
 	c.briefing_vague = "Особняк Эшфордов. Хозяин мёртв. Остальное — ваше дело."
 	c.locations.assign([locs.living_room, locs.shed, locs.kitchen])
 	c.suspects.assign([sus.cook, sus.gardener])
@@ -508,6 +601,9 @@ func _make_case(locs: Dictionary, sus: Dictionary) -> void:
 	c.deck_pool.assign([cards["item_lamp"], cards["item_magnifier"], cards["item_lockpick"],
 		cards["know_medicine"], cards["know_chemistry"], cards["know_gossip"]])
 	c.culprit = sus.cook
+	c.judge = sus.judge
+	c.is_tutorial = true
+	c.hints.assign(_make_hints())
 	c.solution.assign([
 		_answer(L.MOTIVE, ["ev_debt_letter", "ev_receipt", "t_cook_debt"]),
 		_answer(L.WEAPON, ["ev_ash_knife", "ev_empty_slot"]),

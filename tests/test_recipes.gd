@@ -108,3 +108,15 @@ func test_save_load_roundtrip() -> void:
 	var rt3 := CaseRuntime.new(f.case_data, f.normal, new_bus(), restored)
 	var res := rt3.try_inspect(f.fireplace, [f.search, f.lamp])
 	check_eq(res.outcome, InspectResult.Outcome.REPEAT, "после загрузки идемпотентность сохраняется")
+
+
+func test_cards_for_slot_split_by_type() -> void:
+	rt.give_card(f.footprint)
+	var action_slot := f.fireplace.slots[0]
+	var tool_slot := f.fireplace.slots[1]
+	var actions := rt.get_cards_for_slot(action_slot)
+	check(actions.all(func(c): return c.type == GameTypes.CardType.ACTION) and actions.size() == 2, "слот «Действие» — только действия")
+	var tools := rt.get_cards_for_slot(tool_slot)
+	check(tools.size() == 1 and tools[0] == f.lamp, "слот «Инструмент» — только предметы")
+	var any := SlotDefinition.make(GameTypes.SlotKind.ANY)
+	check(rt.get_cards_for_slot(any).has(f.footprint), "слот «Любая карта» — и улики тоже")

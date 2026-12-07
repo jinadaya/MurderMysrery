@@ -5,6 +5,7 @@ extends Node
 ##
 ## Запуск: godot --headless res://tests/smoke.tscn
 ## Со скриншотами (нужен экран/xvfb): godot res://tests/smoke.tscn -- --shots
+## Без подсказок обучения на скриншотах: -- --shots --clean
 
 var shots := false
 var errors := 0
@@ -30,11 +31,24 @@ func _compile_all(dir: String) -> void:
 			_compile_all(dir.path_join(d))
 
 
+func _expect(cond: bool, what: String) -> void:
+	if cond:
+		print("SMOKE: ok — ", what)
+	else:
+		printerr("SMOKE: FAIL — ", what)
+		errors += 1
+
+
 func _shot(name: String) -> void:
 	for i in 6:
 		await get_tree().process_frame
 	if not shots:
 		return
+	if "--clean" in OS.get_cmdline_user_args():
+		# Скриншоты для документации — без подсказок обучения.
+		for h in get_tree().root.find_children("*", "HintOverlay", true, false):
+			h.dismiss_all()
+		await get_tree().process_frame
 	DirAccess.make_dir_recursive_absolute("user://smoke")
 	var img := get_viewport().get_texture().get_image()
 	img.save_png("user://smoke/%s.png" % name)
@@ -71,6 +85,9 @@ func _run() -> void:
 	view.rotate_view(1)
 	await get_tree().create_timer(0.6).timeout
 	await _shot("05b_back_to_step0")
+	var hints: HintOverlay = main.find_children("*", "HintOverlay", true, false)[0]
+	_expect(GameState.runtime.state.shown_hints.has("rotate"), "подсказка о повороте показана")
+	hints.dismiss_all()
 	var node := view.room.find_interactable(&"fireplace")
 	var cam := view._rig.camera
 	var vp_pos := cam.unproject_position(node.global_position + Vector3(0, 0.7, 0))
@@ -87,18 +104,38 @@ func _run() -> void:
 	ev.position = screen
 	get_viewport().push_input(ev)
 	await _shot("06_inspect")
-	if not opened[0]:
-		printerr("SMOKE: клик по камину не открыл объект")
-		errors += 1
+	if DisplayServer.get_name() == "headless":
+		# Без рендера луч проверить нельзя — открываем объект напрямую.
+		if not opened[0]:
+			EventBus.interactable_activated.emit(c.find_inspectable(&"fireplace"))
+			await _shot("06_inspect")
 	else:
-		print("SMOKE: клик по камину открыл крупный план")
+		_expect(opened[0], "клик мышью по камину открыл крупный план")
 	var panel: InspectPanel = main.find_children("*", "InspectPanel", true, false)[0]
 	panel._on_hand_card(c.get_card(&"act_search"))
 	panel._on_hand_card(c.get_card(&"item_lamp"))
 	await _shot("07_inspect_slots")
 	panel._on_apply()
 	await _shot("08_inspect_result")
-	EventBus.screen_requested.emit(&"interrogation", {"suspect": c.find_suspect(&"cook")})
+	# Колода по типу слота: выбран слот «Инструмент» -> в руке только предметы.
+	panel.select_slot(panel._slots[1])
+	var tools_only := panel._hand._views.values().all(func(v): return v.card.type == GameTypes.CardType.ITEM)
+	_expect(tools_only and not panel._hand._views.is_empty(), "слот «Инструмент» показывает только предметы")
+	await _shot("08b_tool_deck")
+	panel.close()
+	# Разговор начинается кликом по персонажу в диораме.
+	EventBus.character_activated.emit(c.find_suspect(&"cook"))
+	await get_tree().create_timer(0.6).timeout
 	await _shot("09_interrogation")
+	var table = main.get_child(main.get_child_count() - 1)
+	_expect(table.get("interrogation") != null, "клик по персонажу открыл разговор")
+	table._on_card(c.get_card(&"know_medicine"))
+	table._on_card(c.get_card(&"ev_footprint"))
+	await _shot("09b_interrogation_chat")
+	_expect("Вы:" in table.chat_text(), "в переписке видно, что сказал игрок")
 	EventBus.screen_requested.emit(&"accusation", {"suspect": c.find_suspect(&"cook")})
 	await _shot("10_accusation")
+	EventBus.screen_requested.emit(&"accusation", {"judge": true})
+	await _shot("11_judge")
+	table = main.get_child(main.get_child_count() - 1)
+	_expect(table.accusation.no_accused and not table.accusation.links.has(GameTypes.ChainLink.KILLER), "суд без звена «Убийца»")

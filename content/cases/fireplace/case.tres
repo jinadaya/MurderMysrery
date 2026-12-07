@@ -1,63 +1,209 @@
 [gd_resource type="Resource" script_class="CaseData" format=3]
 
-[ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="1_vws5k"]
-[ext_resource type="Resource" path="res://content/cases/fireplace/cards/act_search.tres" id="2_2c5q5"]
-[ext_resource type="Resource" path="res://content/cases/fireplace/cards/act_examine.tres" id="3_sy0h0"]
-[ext_resource type="Resource" path="res://content/cases/fireplace/cards/act_force.tres" id="4_lm4vx"]
-[ext_resource type="Resource" path="res://content/cases/fireplace/cards/act_sniff.tres" id="5_o3i7g"]
-[ext_resource type="Resource" path="res://content/cases/fireplace/suspects/cook.tres" id="6_xo147"]
-[ext_resource type="Resource" path="res://content/cases/fireplace/cards/item_lamp.tres" id="7_msto5"]
-[ext_resource type="Resource" path="res://content/cases/fireplace/cards/item_magnifier.tres" id="8_6gnah"]
-[ext_resource type="Resource" path="res://content/cases/fireplace/cards/item_lockpick.tres" id="9_t81k7"]
-[ext_resource type="Resource" path="res://content/cases/fireplace/cards/know_medicine.tres" id="10_dy50l"]
-[ext_resource type="Resource" path="res://content/cases/fireplace/cards/know_chemistry.tres" id="11_emwl6"]
-[ext_resource type="Resource" path="res://content/cases/fireplace/cards/know_gossip.tres" id="12_6yjru"]
-[ext_resource type="Script" path="res://core/data/world/location_data.gd" id="13_i6a28"]
-[ext_resource type="Resource" path="res://content/cases/fireplace/locations/living_room.tres" id="14_ltqn5"]
-[ext_resource type="Resource" path="res://content/cases/fireplace/locations/shed.tres" id="15_m0486"]
-[ext_resource type="Resource" path="res://content/cases/fireplace/locations/kitchen.tres" id="16_8hsk0"]
-[ext_resource type="Script" path="res://core/data/case/case_data.gd" id="17_ap61d"]
-[ext_resource type="Script" path="res://core/data/case/chain_link_answer.gd" id="18_2unm6"]
-[ext_resource type="Resource" path="res://content/cases/fireplace/cards/ev_debt_letter.tres" id="19_ycgyd"]
-[ext_resource type="Resource" path="res://content/cases/fireplace/cards/ev_receipt.tres" id="20_lb4mb"]
-[ext_resource type="Resource" path="res://content/cases/fireplace/cards/t_cook_debt.tres" id="21_ggpd7"]
-[ext_resource type="Resource" path="res://content/cases/fireplace/cards/ev_ash_knife.tres" id="22_3qita"]
-[ext_resource type="Resource" path="res://content/cases/fireplace/cards/ev_empty_slot.tres" id="23_8cvol"]
-[ext_resource type="Resource" path="res://content/cases/fireplace/cards/pl_living_room.tres" id="24_3voc6"]
-[ext_resource type="Resource" path="res://content/cases/fireplace/cards/ev_footprint.tres" id="25_pmpkr"]
-[ext_resource type="Resource" path="res://content/cases/fireplace/cards/ev_garden_soil.tres" id="26_dtuak"]
-[ext_resource type="Resource" path="res://content/cases/fireplace/cards/t_gardener_saw.tres" id="27_dae3u"]
-[ext_resource type="Script" path="res://core/data/suspects/suspect_data.gd" id="28_k556d"]
-[ext_resource type="Resource" path="res://content/cases/fireplace/suspects/gardener.tres" id="29_6r0ag"]
+[ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="1_lm4vx"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/act_search.tres" id="2_o3i7g"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/act_examine.tres" id="3_xo147"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/act_force.tres" id="4_msto5"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/act_sniff.tres" id="5_6gnah"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/suspects/cook.tres" id="6_t81k7"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/item_lamp.tres" id="7_dy50l"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/item_magnifier.tres" id="8_emwl6"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/item_lockpick.tres" id="9_6yjru"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/know_medicine.tres" id="10_i6a28"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/know_chemistry.tres" id="11_ltqn5"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/know_gossip.tres" id="12_m0486"]
+[ext_resource type="Script" path="res://core/data/tutorial/hint_data.gd" id="13_8hsk0"]
+[ext_resource type="Script" path="res://core/data/conditions/condition_data.gd" id="14_ap61d"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/suspects/judge.tres" id="15_2unm6"]
+[ext_resource type="Script" path="res://core/data/world/location_data.gd" id="16_ycgyd"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/locations/living_room.tres" id="17_lb4mb"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/locations/shed.tres" id="18_ggpd7"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/locations/kitchen.tres" id="19_3qita"]
+[ext_resource type="Script" path="res://core/data/case/case_data.gd" id="20_8cvol"]
+[ext_resource type="Script" path="res://core/data/case/chain_link_answer.gd" id="21_3voc6"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/ev_debt_letter.tres" id="22_pmpkr"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/ev_receipt.tres" id="23_dtuak"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/t_cook_debt.tres" id="24_dae3u"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/ev_ash_knife.tres" id="25_k556d"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/ev_empty_slot.tres" id="26_6r0ag"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/pl_living_room.tres" id="27_hf4hh"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/ev_footprint.tres" id="28_x1lbv"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/ev_garden_soil.tres" id="29_4tgi4"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/t_gardener_saw.tres" id="30_atf4h"]
+[ext_resource type="Script" path="res://core/data/suspects/suspect_data.gd" id="31_0wu5v"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/suspects/gardener.tres" id="32_v4vmi"]
 
-[sub_resource type="Resource" id="Resource_hf4hh"]
-script = ExtResource("18_2unm6")
-accepted_cards = Array[ExtResource("1_vws5k")]([ExtResource("19_ycgyd"), ExtResource("20_lb4mb"), ExtResource("21_ggpd7")])
+[sub_resource type="Resource" id="Resource_m3qip"]
+script = ExtResource("13_8hsk0")
+id = &"map"
+trigger = &"case_started"
+title = "Карта местности"
+text = "Отсюда вы идёте на места происшествий. Справа — журнал находок и все ваши карты. Когда будете готовы, нажмите «Закрыть дело». Начните с гостиной."
 
-[sub_resource type="Resource" id="Resource_x1lbv"]
-script = ExtResource("18_2unm6")
+[sub_resource type="Resource" id="Resource_plewh"]
+script = ExtResource("13_8hsk0")
+id = &"diorama"
+trigger = &"location_entered:living_room"
+title = "Диорама"
+text = "Это место преступления. Крутите комнату клавишами Q и E или кнопками внизу. Стены, оказавшиеся спереди, прячутся вместе со всем, что на них висит, — осмотрите комнату со всех сторон."
+
+[sub_resource type="Resource" id="Resource_5sbud"]
+script = ExtResource("13_8hsk0")
+id = &"rotate"
+trigger = &"rotated"
+title = "Смотрите со всех сторон"
+text = "Камин исчез вместе с северной стеной, зато открылось окно. Наведите курсор на предмет — он подсветится. Клик открывает крупный план. Клик по человеку — разговор."
+
+[sub_resource type="Resource" id="Resource_31hrk"]
+script = ExtResource("13_8hsk0")
+id = &"slots"
+trigger = &"inspect_opened"
+title = "Крупный план"
+text = "Нажмите на слот — снизу откроется колода нужного типа: действия, предметы или знания. Положите карты и нажмите «Применить». Описание предмета подсказывает, что нужно: «внутри темно» — значит, нужен свет."
+
+[sub_resource type="Resource" id="Resource_m7fq6"]
+script = ExtResource("13_8hsk0")
+id = &"partial"
+trigger = &"inspect_partial"
+title = "Почти"
+text = "Частичный результат: вы на верном пути, но чего-то не хватает. Попытка не потрачена."
+
+[sub_resource type="Resource" id="Resource_2bxqa"]
+script = ExtResource("13_8hsk0")
+id = &"wrong"
+trigger = &"inspect_wrong"
+title = "Мимо"
+text = "Неверная комбинация тратит попытку. Повтор уже проверенной комбинации — бесплатно. Кончатся попытки — предмет закроется."
+
+[sub_resource type="Resource" id="Resource_s6q1j"]
+script = ExtResource("13_8hsk0")
+id = &"locked"
+trigger = &"object_locked"
+title = "Предмет закрыт"
+text = "Здесь пока ничего не найти. Как только у вас появится карта, подходящая к этому предмету, он снова откроется — над ним загорится «!»."
+
+[sub_resource type="Resource" id="Resource_sao86"]
+script = ExtResource("13_8hsk0")
+id = &"reopened"
+trigger = &"object_reopened"
+title = "Снова доступно"
+text = "У вас появилась карта, которая подходит к закрытому раньше предмету. Вернитесь к нему."
+
+[sub_resource type="Resource" id="Resource_cdagb"]
+script = ExtResource("13_8hsk0")
+id = &"evidence"
+trigger = &"card_gained:evidence"
+title = "Улика"
+text = "Улики показывают на допросах и выкладывают в финальной цепочке обвинения. Все ваши карты видны на карте местности."
+
+[sub_resource type="Resource" id="Resource_o4c5y"]
+script = ExtResource("13_8hsk0")
+id = &"item_found"
+trigger = &"card_gained:item"
+title = "Находка"
+text = "Предметы можно найти прямо на месте. Заряды тратятся, только когда комбинация сработала."
+
+[sub_resource type="Resource" id="Resource_n6brt"]
+script = ExtResource("13_8hsk0")
+id = &"charges"
+trigger = &"charges_empty"
+title = "Заряды кончились"
+text = "Этим предметом больше не воспользоваться. Выбирайте, на что тратить заряды."
+
+[sub_resource type="Resource" id="Resource_qm8gh"]
+script = ExtResource("13_8hsk0")
+id = &"hidden"
+trigger = &"object_unlocked"
+title = "Тайник!"
+text = "Находка изменила мир: появился новый предмет. Рецепты могут открывать тайники и целые локации."
+
+[sub_resource type="Resource" id="Resource_jjodv"]
+script = ExtResource("13_8hsk0")
+id = &"place"
+trigger = &"card_gained:place"
+title = "Карта места"
+text = "Каждое посещённое место — карта. Её кладут в звено «Место» финальной цепочки."
+
+[sub_resource type="Resource" id="Resource_bjery"]
+script = ExtResource("13_8hsk0")
+id = &"talk"
+trigger = &"screen:interrogation"
+title = "Разговор"
+text = "Разговор — это партия. Слева переписка: кто что сказал. Справа — карты собеседника. Покажите карту по теме его закрытой карты, и он раскроется. Не по теме — растёт напряжение; на максимуме он замолчит."
+
+[sub_resource type="Resource" id="Resource_d3bhl"]
+script = ExtResource("13_8hsk0")
+id = &"revealed"
+trigger = &"suspect_revealed"
+title = "Показание"
+text = "Собеседник раскрылся, и вы получили Показание. Его можно показать другим и выложить в финале."
+
+[sub_resource type="Resource" id="Resource_yh2v2"]
+script = ExtResource("13_8hsk0")
+id = &"contradiction"
+trigger = &"contradiction"
+title = "Противоречие!"
+text = "Улика опровергла его слова. Противоречие — самая сильная карта финала: оно бьёт возражения, построенные на лжи."
+
+[sub_resource type="Resource" id="Resource_wnkuf"]
+script = ExtResource("13_8hsk0")
+id = &"silent"
+trigger = &"suspect_silenced"
+title = "Молчит"
+text = "Собеседник замолчал. Найдите новую улику — и он снова заговорит."
+
+[sub_resource type="Resource" id="Resource_jw01j"]
+script = ExtResource("13_8hsk0")
+id = &"new_location"
+trigger = &"location_unlocked"
+title = "Новое место"
+text = "Разговор открыл новую локацию. Она появилась на карте местности."
+
+[sub_resource type="Resource" id="Resource_nt1rp"]
+script = ExtResource("13_8hsk0")
+id = &"accusation"
+trigger = &"accusation_started"
+title = "Финал"
+text = "Выкладывайте цепочку: мотив, орудие, место, убийца, доказательство. На звено обвиняемый может возразить — ответьте картой, которая его опровергает. Самообладание на нуле — признание."
+
+[sub_resource type="Resource" id="Resource_rqma4"]
+script = ExtResource("13_8hsk0")
+id = &"judge"
+trigger = &"judge_started"
+title = "Суд"
+text = "Если вы уверены, что убийства не было (несчастный случай, самоубийство), закройте дело без обвиняемого и убедите судью. Но если убийца есть — суд вам не поверит."
+
+[sub_resource type="Resource" id="Resource_wy8p4"]
+script = ExtResource("21_3voc6")
+accepted_cards = Array[ExtResource("1_lm4vx")]([ExtResource("22_pmpkr"), ExtResource("23_dtuak"), ExtResource("24_dae3u")])
+
+[sub_resource type="Resource" id="Resource_pkbuj"]
+script = ExtResource("21_3voc6")
 link = 1
-accepted_cards = Array[ExtResource("1_vws5k")]([ExtResource("22_3qita"), ExtResource("23_8cvol")])
+accepted_cards = Array[ExtResource("1_lm4vx")]([ExtResource("25_k556d"), ExtResource("26_6r0ag")])
 
-[sub_resource type="Resource" id="Resource_4tgi4"]
-script = ExtResource("18_2unm6")
+[sub_resource type="Resource" id="Resource_dkp7h"]
+script = ExtResource("21_3voc6")
 link = 2
-accepted_cards = Array[ExtResource("1_vws5k")]([ExtResource("24_3voc6")])
+accepted_cards = Array[ExtResource("1_lm4vx")]([ExtResource("27_hf4hh")])
 
-[sub_resource type="Resource" id="Resource_atf4h"]
-script = ExtResource("18_2unm6")
+[sub_resource type="Resource" id="Resource_o7ch1"]
+script = ExtResource("21_3voc6")
 link = 4
-accepted_cards = Array[ExtResource("1_vws5k")]([ExtResource("25_pmpkr"), ExtResource("26_dtuak"), ExtResource("27_dae3u")])
+accepted_cards = Array[ExtResource("1_lm4vx")]([ExtResource("28_x1lbv"), ExtResource("29_4tgi4"), ExtResource("30_atf4h")])
 
 [resource]
-script = ExtResource("17_ap61d")
+script = ExtResource("20_8cvol")
 id = &"fireplace"
 title = "Нож в золе"
-briefing = "Особняк Эшфордов, поздний вечер. Хозяин найден мёртвым у камина в гостиной. В доме нет электричества — гроза оборвала провода. По деревне ходят слухи, что хозяин многим давал в долг."
+briefing = "Обучающее дело. Особняк Эшфордов, поздний вечер. Хозяин найден мёртвым у камина в гостиной. В доме нет электричества — гроза оборвала провода. По деревне ходят слухи, что хозяин многим давал в долг."
 briefing_vague = "Особняк Эшфордов. Хозяин мёртв. Остальное — ваше дело."
-locations = Array[ExtResource("13_i6a28")]([ExtResource("14_ltqn5"), ExtResource("15_m0486"), ExtResource("16_8hsk0")])
-suspects = Array[ExtResource("28_k556d")]([ExtResource("6_xo147"), ExtResource("29_6r0ag")])
-action_cards = Array[ExtResource("1_vws5k")]([ExtResource("2_2c5q5"), ExtResource("3_sy0h0"), ExtResource("4_lm4vx"), ExtResource("5_o3i7g")])
-deck_pool = Array[ExtResource("1_vws5k")]([ExtResource("7_msto5"), ExtResource("8_6gnah"), ExtResource("9_t81k7"), ExtResource("10_dy50l"), ExtResource("11_emwl6"), ExtResource("12_6yjru")])
-culprit = ExtResource("6_xo147")
-solution = Array[ExtResource("18_2unm6")]([SubResource("Resource_hf4hh"), SubResource("Resource_x1lbv"), SubResource("Resource_4tgi4"), SubResource("Resource_atf4h")])
+locations = Array[ExtResource("16_ycgyd")]([ExtResource("17_lb4mb"), ExtResource("18_ggpd7"), ExtResource("19_3qita")])
+suspects = Array[ExtResource("31_0wu5v")]([ExtResource("6_t81k7"), ExtResource("32_v4vmi")])
+action_cards = Array[ExtResource("1_lm4vx")]([ExtResource("2_o3i7g"), ExtResource("3_xo147"), ExtResource("4_msto5"), ExtResource("5_6gnah")])
+deck_pool = Array[ExtResource("1_lm4vx")]([ExtResource("7_dy50l"), ExtResource("8_emwl6"), ExtResource("9_6yjru"), ExtResource("10_i6a28"), ExtResource("11_ltqn5"), ExtResource("12_m0486")])
+culprit = ExtResource("6_t81k7")
+judge = ExtResource("15_2unm6")
+solution = Array[ExtResource("21_3voc6")]([SubResource("Resource_wy8p4"), SubResource("Resource_pkbuj"), SubResource("Resource_dkp7h"), SubResource("Resource_o7ch1")])
+is_tutorial = true
+hints = Array[ExtResource("13_8hsk0")]([SubResource("Resource_m3qip"), SubResource("Resource_plewh"), SubResource("Resource_5sbud"), SubResource("Resource_31hrk"), SubResource("Resource_m7fq6"), SubResource("Resource_2bxqa"), SubResource("Resource_s6q1j"), SubResource("Resource_sao86"), SubResource("Resource_cdagb"), SubResource("Resource_o4c5y"), SubResource("Resource_n6brt"), SubResource("Resource_qm8gh"), SubResource("Resource_jjodv"), SubResource("Resource_bjery"), SubResource("Resource_d3bhl"), SubResource("Resource_yh2v2"), SubResource("Resource_wnkuf"), SubResource("Resource_jw01j"), SubResource("Resource_nt1rp"), SubResource("Resource_rqma4")])

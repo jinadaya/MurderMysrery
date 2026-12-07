@@ -1,14 +1,15 @@
 class_name SlotView
 extends PanelContainer
-## Слот объекта: принимает карту (тапом из руки или перетаскиванием).
-## Тап по заполненному слоту — убрать карту.
+## Слот объекта. Тап по слоту — выбрать его: снизу откроется колода карт
+## нужного типа (действия, предметы, знания). Карту можно и перетащить.
 
+signal selected(slot: SlotView)
 signal card_dropped(slot: SlotView, card: CardData)
-signal clear_requested(slot: SlotView)
 
 var definition: SlotDefinition
 var index := 0
 var card: CardData
+var is_selected := false
 
 var _label: Label
 var _holder: Control
@@ -19,8 +20,7 @@ func _init() -> void:
 	custom_minimum_size = CardView.SIZE + Vector2(16, 40)
 	_style = StyleBoxFlat.new()
 	_style.bg_color = Color(0, 0, 0, 0.35)
-	_style.border_color = Color(1, 1, 1, 0.35)
-	_style.set_border_width_all(2)
+	_style.set_border_width_all(3)
 	_style.set_corner_radius_all(10)
 	_style.set_content_margin_all(8)
 	add_theme_stylebox_override("panel", _style)
@@ -35,6 +35,7 @@ func _init() -> void:
 	_holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(_holder)
+	_update_style()
 
 
 func setup(def: SlotDefinition, i: int) -> SlotView:
@@ -52,14 +53,26 @@ func set_card(c: CardData) -> void:
 		cv.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		cv.draggable = false
 		_holder.add_child(cv)
+	else:
+		var hint := UI.label("нажмите,\nчтобы выбрать", 13)
+		hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		hint.modulate.a = 0.5
+		hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_holder.add_child(hint)
+
+
+func set_selected(v: bool) -> void:
+	is_selected = v
+	_update_style()
+
+
+func _update_style() -> void:
+	_style.border_color = Color(1, 0.85, 0.3) if is_selected else Color(1, 1, 1, 0.3)
+	_style.bg_color = Color(0.25, 0.2, 0.05, 0.5) if is_selected else Color(0, 0, 0, 0.35)
 
 
 func accepts(c: CardData) -> bool:
 	return definition != null and definition.accepts(c)
-
-
-func highlight(on: bool) -> void:
-	_style.border_color = Color(1, 0.85, 0.3) if on else Color(1, 1, 1, 0.35)
 
 
 func _can_drop_data(_at: Vector2, data: Variant) -> bool:
@@ -71,6 +84,6 @@ func _drop_data(_at: Vector2, data: Variant) -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed and card != null:
-		clear_requested.emit(self)
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		selected.emit(self)
 		accept_event()

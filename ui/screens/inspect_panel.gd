@@ -3,19 +3,27 @@ extends Control
 ## Крупный план объекта со слотами (уровень 3 расследования).
 ## Открывается, когда диорама шлёт EventBus.interactable_activated.
 ##
-## Тап по карте в руке — положить её в первый подходящий пустой слот.
-## Тап по слоту — убрать карту. Можно и перетаскивать.
+## Как играть:
+##   1. Тап по слоту — он выбирается, снизу открывается колода карт его
+##      типа: слот «Действие» → действия, «Инструмент» → предметы,
+##      «Знание» → знания, «Любая карта» → всё.
+##   2. Тап по карте — она ложится в выбранный слот, выбор переходит
+##      на следующий пустой слот.
+##   3. «Убрать» — освободить выбранный слот. Можно и перетаскивать.
 
 signal closed
 
 var inspectable: InspectableData
 var _slots: Array[SlotView] = []
+var _selected: SlotView
 
 var _title: Label
 var _status: Label
 var _desc: Label
 var _slots_row: HBoxContainer
 var _result: RichTextLabel
+var _deck_label: Label
+var _remove: Button
 var _hand: HandView
 var _apply: Button
 
@@ -57,7 +65,7 @@ func _ready() -> void:
 	var actions := UI.vbox()
 	_apply = UI.button("Применить", _on_apply, 160)
 	actions.add_child(_apply)
-	actions.add_child(UI.button("Очистить", _clear_slots, 160))
+	actions.add_child(UI.button("Очистить всё", _clear_slots, 160))
 	mid.add_child(actions)
 	_result = UI.rich()
 	_result.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -65,7 +73,13 @@ func _ready() -> void:
 	mid.add_child(_result)
 	v.add_child(mid)
 
-	v.add_child(UI.label("Карты (действия + ваша колода):", 14))
+	var deck_row := UI.hbox()
+	_deck_label = UI.label("", 16)
+	_deck_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	deck_row.add_child(_deck_label)
+	_remove = UI.button("Убрать из слота", _remove_selected, 180)
+	deck_row.add_child(_remove)
+	v.add_child(deck_row)
 	_hand = HandView.new()
 	_hand.card_pressed.connect(_on_hand_card)
 	v.add_child(_hand)
@@ -95,18 +109,27 @@ func open(insp: InspectableData) -> void:
 	_slots.clear()
 	for i in insp.slots.size():
 		var sv := SlotView.new().setup(insp.slots[i], i)
+		sv.set_card(null)
+		sv.selected.connect(select_slot)
 		sv.card_dropped.connect(_on_drop)
-		sv.clear_requested.connect(_on_slot_clear)
 		_slots_row.add_child(sv)
 		_slots.append(sv)
 	_refresh_status()
-	_refresh_hand()
+	select_slot(_slots[0] if not _slots.is_empty() else null)
 	visible = true
 
 
 func close() -> void:
 	visible = false
 	closed.emit()
+
+
+## Выбрать слот и показать колоду его типа.
+func select_slot(slot: SlotView) -> void:
+	_selected = slot
+	for s in _slots:
+		s.set_selected(s == slot)
+	_refresh_hand()
 
 
 func _refresh_status() -> void:
@@ -123,33 +146,47 @@ func _refresh_status() -> void:
 
 func _refresh_hand() -> void:
 	var rt := GameState.runtime
-	var cards := rt.get_inspect_cards()
+	if _selected == null:
+		_deck_label.text = "Выберите слот"
+		_hand.show_cards([])
+		_remove.visible = false
+		return
+	var cards := rt.get_cards_for_slot(_selected.definition)
+	_deck_label.text = "Колода: %s%s" % [_deck_name(_selected.definition.kind), "" if not cards.is_empty() else " — пусто"]
+	_remove.visible = _selected.card != null
 	_hand.show_cards(cards, func(c: CardData):
 		var n := rt.get_charges(c.id)
 		return "Заряды: %d" % n if n >= 0 else "")
-	var in_slots := _slots.map(func(s): return s.card)
-	_hand.set_disabled_fn(func(c):
-		return in_slots.has(c) or not rt.is_card_usable(c) or not _any_slot_accepts(c))
+	var in_other_slots := _slots.filter(func(s): return s != _selected).map(func(s): return s.card)
+	_hand.set_disabled_fn(func(c): return in_other_slots.has(c) or not rt.is_card_usable(c))
+	if _selected.card != null:
+		_hand.set_selected(_selected.card.id)
 
 
-func _any_slot_accepts(c: CardData) -> bool:
-	for s in _slots:
-		if s.accepts(c):
-			return true
-	return false
+static func _deck_name(kind: int) -> String:
+	match kind:
+		GameTypes.SlotKind.ACTION: return "действия"
+		GameTypes.SlotKind.TOOL: return "предметы"
+		GameTypes.SlotKind.KNOWLEDGE: return "знания"
+	return "все карты"
 
 
 func _on_hand_card(card: CardData) -> void:
+	if _selected == null:
+		return
+	_selected.set_card(card)
+	# Переходим к следующему пустому слоту, чтобы класть карты подряд.
 	for s in _slots:
-		if s.card == null and s.accepts(card):
-			s.set_card(card)
-			_refresh_hand()
+		if s.card == null:
+			select_slot(s)
 			return
-
-
-func _on_slot_clear(slot: SlotView) -> void:
-	slot.set_card(null)
 	_refresh_hand()
+
+
+func _remove_selected() -> void:
+	if _selected != null:
+		_selected.set_card(null)
+		_refresh_hand()
 
 
 func _on_drop(slot: SlotView, card: CardData) -> void:
@@ -157,13 +194,13 @@ func _on_drop(slot: SlotView, card: CardData) -> void:
 		if s.card == card:
 			s.set_card(null)
 	slot.set_card(card)
-	_refresh_hand()
+	select_slot(slot)
 
 
 func _clear_slots() -> void:
 	for s in _slots:
 		s.set_card(null)
-	_refresh_hand()
+	select_slot(_slots[0] if not _slots.is_empty() else null)
 
 
 func _on_apply() -> void:

@@ -18,6 +18,7 @@ func enter(params: Dictionary) -> void:
 	_diorama.back_pressed.connect(func(): EventBus.screen_requested.emit(&"map", {}))
 	_panel.closed.connect(_on_panel_closed)
 	EventBus.interactable_activated.connect(_on_activated)
+	EventBus.character_activated.connect(_on_character)
 	_diorama.show_location(loc)
 	GameState.runtime.visit_location(loc.id)
 
@@ -26,6 +27,14 @@ func _on_activated(insp: InspectableData) -> void:
 	_diorama.input_locked = true
 	_diorama.focus_inspectable(insp)
 	_panel.open(insp)
+
+
+## Клик по персонажу — разговор за столом; потом вернёмся в эту диораму.
+func _on_character(suspect: SuspectData) -> void:
+	_diorama.input_locked = true
+	_diorama.focus_character(suspect)
+	await get_tree().create_timer(0.3).timeout
+	EventBus.screen_requested.emit(&"interrogation", {"suspect": suspect, "location": GameState.current_location})
 
 
 func _on_panel_closed() -> void:

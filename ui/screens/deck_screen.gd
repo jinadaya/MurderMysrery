@@ -14,6 +14,9 @@ func enter(_params: Dictionary) -> void:
 	c.add_child(v)
 	v.add_child(UI.label("Брифинг", 28))
 	v.add_child(UI.label(GameState.case_data.get_briefing(GameState.mode), 18, true))
+	var help := UI.label("Выберите предметы и знания, которые возьмёте с собой. Брифинг намекает, что пригодится. Действия («Обыскать», «Осмотреть»…) брать не нужно — они всегда с вами.", 15, true)
+	help.modulate.a = 0.75
+	v.add_child(help)
 	_counter = UI.label("", 20)
 	v.add_child(_counter)
 	var scroll := ScrollContainer.new()

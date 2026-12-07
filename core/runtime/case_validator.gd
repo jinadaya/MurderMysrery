@@ -140,6 +140,15 @@ func _check_diorama(l: LocationData) -> void:
 		inst.free()
 		return
 	var room := inst as DioramaRoom
+	var chars := {}
+	for ch in room.get_characters():
+		if ch.suspect == null:
+			_warn("В диораме '%s' персонаж %s без suspect." % [l.id, ch.name])
+		else:
+			chars[ch.suspect.id] = true
+	for s in l.suspects:
+		if s != null and not chars.has(s.id):
+			_warn("Подозреваемый '%s' указан в локации '%s', но в диораме нет Character3D для него — с ним нельзя будет поговорить." % [s.id, l.id])
 	var present := {}
 	for node in room.get_interactables():
 		if node.inspectable == null:
@@ -184,9 +193,17 @@ func _check_inspectable(i: InspectableData) -> void:
 
 
 func _check_suspects() -> void:
+	var placed := {}
+	for l in _case.locations:
+		if l != null:
+			for s in l.suspects:
+				if s != null:
+					placed[s.id] = true
 	for s in _case.suspects:
 		if s == null:
 			continue
+		if not placed.has(s.id):
+			_warn("Подозреваемый '%s' не стоит ни в одной локации (LocationData.suspects) — поговорить с ним нельзя." % s.id)
 		if s.person_card == null:
 			_warn("У подозреваемого '%s' нет карты Персоны — его нельзя будет обвинить." % s.id)
 		elif s.person_card.type != GameTypes.CardType.PERSON:
@@ -241,7 +258,7 @@ func _check_hidden_cards_are_added() -> void:
 
 func _check_solution() -> void:
 	if _case.culprit == null:
-		_err("Не указан убийца (culprit).")
+		_warn("Убийца не указан: верный финал — закрыть дело без обвиняемого (суд).")
 	elif not _suspect_ids.has(_case.culprit.id):
 		_err("Убийца '%s' не входит в список подозреваемых." % _case.culprit.id)
 	for link in [GameTypes.ChainLink.MOTIVE, GameTypes.ChainLink.WEAPON, GameTypes.ChainLink.PLACE, GameTypes.ChainLink.PROOF]:
