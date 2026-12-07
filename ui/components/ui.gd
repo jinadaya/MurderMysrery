@@ -14,6 +14,7 @@ const TYPE_COLORS := {
 	GameTypes.CardType.PERSON: Color("#44617a"),
 	GameTypes.CardType.PLACE: Color("#4f6b35"),
 	GameTypes.CardType.DEDUCTION: Color("#2f7d86"),
+	GameTypes.CardType.TAROT: Color("#5a2a6e"),
 }
 
 

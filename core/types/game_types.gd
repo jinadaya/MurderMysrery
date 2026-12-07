@@ -17,6 +17,7 @@ enum CardType {
 	PERSON,        ## Персона: выдаётся при знакомстве с подозреваемым.
 	PLACE,         ## Место: выдаётся при первом посещении локации.
 	DEDUCTION,     ## Вывод: игрок связал две карты на доске выводов.
+	TAROT,         ## Аркан: карта Таро, которую злодей кампании оставил на месте (знак, нить кампании).
 }
 
 ## Звенья «вашей версии» в финале: мотив, место, время, орудие.
@@ -72,6 +73,7 @@ static func card_type_name(t: int) -> String:
 		CardType.PERSON: return "Персона"
 		CardType.PLACE: return "Место"
 		CardType.DEDUCTION: return "Вывод"
+		CardType.TAROT: return "Аркан"
 	return "?"
 
 

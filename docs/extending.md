@@ -118,6 +118,10 @@ godot res://tests/smoke.tscn -- --shots
 режиму и `CaseState.to_dict()`. Если меняете состав `CaseState`, увеличьте
 `CaseState.VERSION` и обработайте старые сохранения в `from_dict`.
 
+Кампания (сквозной сюжет с Таро) сохраняется отдельно: `GameState.save_campaign()`
+пишет `CampaignState` в `user://campaign.json` после каждого завершённого дела.
+Дымовой тест пишет её в `user://smoke/campaign.json`, чтобы не трогать прогресс.
+
 ## Генераторы дел
 
 `tools/generate_demo_case.gd` (обучение) и `tools/generate_ken_case.gd` (дело

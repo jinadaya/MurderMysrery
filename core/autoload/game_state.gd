@@ -8,6 +8,10 @@ extends Node
 ## и слушает EventBus.
 
 const SAVE_PATH := "user://save_slot_1.json"
+## Кампания (сквозной сюжет с Таро): данные и сохранение. Нет файла
+## кампании — игра работает как набор отдельных дел.
+const CAMPAIGN_PATH := CampaignData.DEFAULT_PATH
+const CAMPAIGN_SAVE_PATH := "user://campaign.json"
 
 ## Папка с делами: каждое дело — подпапка с файлом case.tres.
 const CASES_DIR := "res://content/cases/"
@@ -24,10 +28,51 @@ var mode: ModeSettings
 var case_data: CaseData
 ## Текущая локация (для экрана диорамы и допросов).
 var current_location: LocationData
+## Кампания: null, если файла кампании нет.
+var campaign: CampaignRuntime
+## Куда сохранять кампанию (тесты подменяют, чтобы не трогать прогресс игрока).
+var campaign_save_path := CAMPAIGN_SAVE_PATH
 
 
 func _ready() -> void:
 	mode = load(MODE_PRESETS[&"normal"])
+	load_campaign()
+	EventBus.accusation_finished.connect(_on_case_finished)
+
+
+# --- Кампания -------------------------------------------------------------
+
+## Загрузить кампанию и её сохранение (если есть).
+func load_campaign(data_path: String = CAMPAIGN_PATH, save_path: String = CAMPAIGN_SAVE_PATH) -> void:
+	campaign = null
+	campaign_save_path = save_path
+	if not ResourceLoader.exists(data_path):
+		return
+	var data := load(data_path) as CampaignData
+	if data == null:
+		return
+	var st := CampaignRuntime.load_state(save_path)
+	if st != null and st.campaign_id != "" and st.campaign_id != String(data.id):
+		st = null # сохранение от другой кампании
+	campaign = CampaignRuntime.new(data, EventBus, st)
+
+
+func save_campaign() -> void:
+	if campaign != null:
+		campaign.save(campaign_save_path)
+
+
+## Открыто ли дело в меню (главы кампании). Без кампании — всегда.
+func is_case_unlocked(c: CaseData) -> bool:
+	return campaign == null or c == null or campaign.is_case_unlocked(c.id)
+
+
+## Дело получило исход — кампания забирает находки и сохраняется.
+func _on_case_finished(_result: Dictionary) -> void:
+	if campaign == null or runtime == null or runtime.state.case_outcome == "":
+		return
+	campaign.record_case(runtime.state)
+	save_campaign()
 
 
 ## Все дела из CASES_DIR (папка с case.tres или case.json): сначала
@@ -82,7 +127,7 @@ func select_case(p_case: CaseData) -> void:
 ## Начать дело с выбранной колодой.
 func start_case(deck: Array[CardData]) -> void:
 	runtime = CaseRuntime.new(case_data, mode, EventBus)
-	runtime.start_new(deck)
+	runtime.start_new(deck, campaign.facts_snapshot() if campaign != null else {})
 
 
 func save_game(path: String = SAVE_PATH) -> bool:

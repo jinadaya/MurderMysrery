@@ -279,6 +279,7 @@ erDiagram
 | `questions` | Блокнот вопросов (`QuestionData`). |
 | `triggers` | Триггеры дела (`TriggerData`): «когда событие + условия — эффекты». |
 | `is_tutorial`, `hints` | Обучающее дело и его подсказки (`HintData`). |
+| `taro_hints` | Подсказки Таро (`TaroHintData`): загадки вместо прямых советов, каждая — очко Таро. См. [campaign.md](campaign.md). |
 | `solution` | Верные карты для пунктов вашей версии: Мотив, Место, Время, Орудие (`ChainLinkAnswer`, минимум две на пункт, кроме места). |
 
 ## TriggerData — триггер дела
@@ -350,6 +351,21 @@ erDiagram
 Повод можно уточнить: `inspect_opened:fireplace` — только для камина. Есть
 `conditions`; в режиме с туманными подсказками обучение молчит, если не включить
 `show_in_vague_modes`.
+
+## Сквозной сюжет: кампания «Игра Таро»
+
+Отдельный слой над делами, подробно — в [campaign.md](campaign.md).
+
+* `CardData.campaign_thread` — пометка «нить кампании»: карта — след злодея
+  Таро. Тип карты `TAROT` («Аркан») — карта Таро, оставленная на месте.
+* `TaroHintData` (в `CaseData.taro_hints`) — подсказка Таро: аркан, загадка,
+  условия.
+* `CampaignFactCondition` / `SetCampaignFactEffect` — условие и эффект дела,
+  которые читают и пишут факты кампании (`won:ken`, `thread:tower`, свои слова).
+* `CampaignData` (`content/campaign/campaign.tres`): `chapters`
+  (`CampaignChapter`), `threads` (`ThreadData`), `revelations`
+  (`RevelationData`), `letters` (`TaroLetterData`); условия —
+  `CampaignRequirement`.
 
 ## ModeSettings — режим
 
