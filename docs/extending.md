@@ -79,10 +79,11 @@ func _check(runtime: CaseRuntime) -> bool:
 | --- | --- |
 | Выбор рецепта | `core/runtime/recipe_resolver.gd` |
 | Попытки, идемпотентность, заряды, повторное открытие | `CaseRuntime.try_inspect`, `CaseRuntime._check_reopen` |
-| Как работает карта в допросе | `InterrogationSession.play_card` + `DuelRules` |
+| Вопросы, уточнения, оспаривание ответа | `InterrogationSession.ask / challenge / follow_ups` |
 | Молчание и пробуждение | `CaseRuntime._check_unsilence` |
-| Ход финала, урон, провал | `AccusationSession` + `DuelRules.link_damage` |
-| Что можно класть в звено | `DuelRules.can_place_in_link` |
+| Версия обвиняемого, отступления, суд | `AccusationSession.attack`, `DuelRules.breaks_statement` |
+| Ваша версия: 4 из 4, 3 из 4 | `AccusationSession.present`, `DuelRules.count_correct` |
+| Какие карты подходят к пункту версии | `DuelRules.link_accepts_type` |
 
 Меняя правила, сначала поправьте или добавьте тест.
 
@@ -98,9 +99,10 @@ godot --headless -s res://tests/run_tests.gd
 * `before_each()` — подготовка перед каждым тестом.
 * `check(условие, "сообщение")`, `check_eq(факт, ожидание, "сообщение")`.
 * `TestFixtures` (`tests/fixtures.gd`) — маленькое дело «Камин», собранное кодом.
-* `tests/test_demo_case.gd` — проверяет демо-дело валидатором и проходит его целиком
-  до признания. Сделайте такой же тест для каждого настоящего дела: так поломка
-  в правилах сразу покажет, какое дело стало нерешаемым.
+* `tests/test_demo_case.gd` и `tests/test_ken_case.gd` — проверяют дела
+  валидатором и проходят их целиком до признания. Сделайте такой же тест для
+  каждого настоящего дела: так поломка в правилах сразу покажет, какое дело
+  стало нерешаемым.
 
 Дымовой тест всех экранов:
 
@@ -116,15 +118,18 @@ godot res://tests/smoke.tscn -- --shots
 режиму и `CaseState.to_dict()`. Если меняете состав `CaseState`, увеличьте
 `CaseState.VERSION` и обработайте старые сохранения в `from_dict`.
 
-## Генератор демо-дела
+## Генераторы дел
 
-`tools/generate_demo_case.gd` собирает демо-дело кодом и **перезаписывает**
-`content/cases/fireplace/`. Это не способ делать дела — дела собираются в
-редакторе. Генератор оставлен как пример связей ресурсов и чтобы пересобрать
-демо после изменений классов:
+`tools/generate_demo_case.gd` (обучение) и `tools/generate_ken_case.gd` (дело
+Кена) собирают дела кодом и **перезаписывают** свои папки в `content/cases/`.
+Общие помощники — `tools/case_builder.gd`: `card()`, `inspectable()`,
+`recipe()`, `qa()` (вопрос/ответ), `stmt()` (звено версии), `suspect()`,
+`answer()`. Комнаты-заглушки строит `DioramaBuilder` (`diorama/diorama_builder.gd`) —
+им же пользуется загрузчик дел из JSON.
 
 ```bash
 godot --headless -s res://tools/generate_demo_case.gd
+godot --headless -s res://tools/generate_ken_case.gd
 ```
 
 ## Почему так, а не иначе

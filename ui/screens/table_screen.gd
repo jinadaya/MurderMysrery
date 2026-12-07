@@ -92,13 +92,13 @@ func _build() -> void:
 	var chat_panel := UI.panel(Color(0.06, 0.05, 0.08, 0.9), 8)
 	chat_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	left.add_child(chat_panel)
-	var scroll := ScrollContainer.new()
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	chat_panel.add_child(scroll)
+	# Переписка сама прокручивается к последней реплике (scroll_following).
 	_chat = UI.rich()
-	_chat.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(_chat)
-	_chat.resized.connect(func(): scroll.scroll_vertical = int(_chat.size.y))
+	_chat.fit_content = false
+	_chat.scroll_active = true
+	_chat.scroll_following = true
+	_chat.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	chat_panel.add_child(_chat)
 	left.add_child(UI.button("Уйти" if is_accusation else "Закончить разговор", _leave, 220))
 
 	# Правая колонка: стол и рука.
@@ -153,7 +153,13 @@ func chat_text() -> String:
 
 func _gained(cards: Array) -> void:
 	for c in cards:
-		_narrate("Получена карта: %s «%s»." % [GameTypes.card_type_name(c.type).to_lower(), UI.plain(c.title)])
+		_narrate("Получена карта: %s %s." % [GameTypes.card_type_name(c.type).to_lower(), _q(c)])
+
+
+## Название карты в кавычках (если их ещё нет).
+static func _q(c: CardData) -> String:
+	var t := UI.plain(c.title)
+	return t if t.begins_with("«") else "«%s»" % t
 
 
 func _refresh() -> void:
@@ -307,7 +313,7 @@ func _challenge(card: CardData) -> void:
 	if sc == null:
 		_narrate("Сначала выберите ответ, который хотите оспорить.")
 		return
-	_you("кладёте «%s» против слов «%s»." % [UI.plain(card.title), _short(UI.plain(sc.text))])
+	_you("кладёте %s против слов «%s»." % [_q(card), _short(UI.plain(sc.text))])
 	var res := interrogation.challenge(sc, card)
 	match res.kind:
 		InterrogationSession.Kind.CONTRADICTION:
@@ -334,14 +340,7 @@ func _refresh_accusation() -> void:
 	var rt := GameState.runtime
 	_meter.text = "Ваша убедительность: %s" % _dots(a.conviction, rt.mode.player_conviction)
 
-	_section("Официальная версия суда" if is_judge else "Версия обвиняемого")
-	var row := HFlowContainer.new()
-	row.add_theme_constant_override("h_separation", 8)
-	row.add_theme_constant_override("v_separation", 8)
-	for i in a.current.size():
-		row.add_child(_statement_view(i))
-	_board.add_child(row)
-
+	# Когда защита рухнула, «ваша версия» важнее — она наверху.
 	if a.phase == AccusationSession.Phase.VERSION or (a.is_finished() and not a.placed.is_empty()):
 		_section("Ваша версия")
 		var vrow := HBoxContainer.new()
@@ -349,6 +348,14 @@ func _refresh_accusation() -> void:
 		for link in a.links():
 			vrow.add_child(_link_view(link))
 		_board.add_child(vrow)
+
+	_section("Официальная версия суда" if is_judge else "Версия обвиняемого")
+	var row := HFlowContainer.new()
+	row.add_theme_constant_override("h_separation", 8)
+	row.add_theme_constant_override("v_separation", 8)
+	for i in a.current.size():
+		row.add_child(_statement_view(i))
+	_board.add_child(row)
 
 	if a.is_finished():
 		_hand.show_cards([])
@@ -393,7 +400,7 @@ func _statement_view(i: int) -> Control:
 	var sel := st == selected_statement
 	var col := Color(0.35, 0.33, 0.3) if st.irrelevant else (Color(0.55, 0.25, 0.2) if broken else (Color(0.95, 0.88, 0.65) if sel else Color(0.9, 0.86, 0.75)))
 	var p := UI.panel(col, 8)
-	p.custom_minimum_size = Vector2(190, 120)
+	p.custom_minimum_size = Vector2(180, 100)
 	var v := UI.vbox(3)
 	p.add_child(v)
 	var head := UI.label(st.time if st.time != "" else "—", 18)
@@ -401,7 +408,7 @@ func _statement_view(i: int) -> Control:
 	v.add_child(head)
 	for old in a.history[i]:
 		var o := UI.rich("[s]%s[/s]" % UI.plain(old.text))
-		o.add_theme_color_override("default_color", Color(0.4, 0.3, 0.25, 0.8))
+		o.add_theme_color_override("default_color", Color(1, 0.9, 0.85, 0.6) if broken else Color(0.4, 0.3, 0.25, 0.8))
 		o.custom_minimum_size = Vector2(170, 0)
 		v.add_child(o)
 	var t := UI.rich(UI.markup(st.text))
@@ -489,7 +496,7 @@ func _attack(card: CardData) -> void:
 	if not r.ok:
 		_narrate(r.error)
 		return
-	_you("«%s» — против «%s»." % [UI.plain(card.title), _short(UI.plain(st.text))])
+	_you("%s — против «%s»." % [_q(card), _short(UI.plain(st.text))])
 	if r.broken:
 		_speak(r.line)
 		if r.retreated:
@@ -523,7 +530,7 @@ func _present() -> void:
 	var a := accusation
 	var parts: PackedStringArray = []
 	for l in a.links():
-		parts.append("%s — «%s»" % [GameTypes.chain_link_name(l), UI.plain(a.placed[l].title)])
+		parts.append("%s — %s" % [GameTypes.chain_link_name(l), _q(a.placed[l])])
 	_you("излагаете версию: " + "; ".join(parts) + ".")
 	var r := a.present()
 	if not r.ok:
@@ -533,7 +540,7 @@ func _present() -> void:
 	if r.partial_confession and r.corrected_link >= 0:
 		var right := a.right_card_for(r.corrected_link)
 		_narrate("Он раскалывается и рассказывает, как всё было. Вы ошиблись в пункте «%s»%s." % [
-			GameTypes.chain_link_name(r.corrected_link), (": на самом деле — «%s»" % UI.plain(right.title)) if right else ""])
+			GameTypes.chain_link_name(r.corrected_link), (": на самом деле — %s" % _q(right)) if right else ""])
 	elif r.can_fix:
 		_speak(r.line)
 		_narrate("Он держится. Один пункт неверен — замените одну карту и предъявите снова.")

@@ -30,14 +30,20 @@ func _ready() -> void:
 	mode = load(MODE_PRESETS[&"normal"])
 
 
-## Все дела из CASES_DIR: сначала обучающие, потом по названию.
+## Все дела из CASES_DIR (папка с case.tres или case.json): сначала
+## обучающие, потом по названию.
 ## Новое дело появится в меню само — достаточно положить его папку.
 func list_cases() -> Array[CaseData]:
 	var out: Array[CaseData] = []
 	for d in DirAccess.get_directories_at(CASES_DIR):
 		var path := CASES_DIR.path_join(d).path_join("case.tres")
+		var json_path := CASES_DIR.path_join(d).path_join("case.json")
 		if ResourceLoader.exists(path):
 			var c := load(path) as CaseData
+			if c != null:
+				out.append(c)
+		elif FileAccess.file_exists(json_path):
+			var c := _load_json_case(json_path)
 			if c != null:
 				out.append(c)
 	out.sort_custom(func(a, b):
@@ -45,6 +51,20 @@ func list_cases() -> Array[CaseData]:
 			return a.is_tutorial
 		return a.title < b.title)
 	return out
+
+
+## Дело из case.json (формат редактора дел, core/io/case_json.gd).
+## Кодек загружается по пути, чтобы игра собиралась и без него.
+func _load_json_case(path: String) -> CaseData:
+	const CODEC := "res://core/io/case_json.gd"
+	if not ResourceLoader.exists(CODEC):
+		push_warning("Нашлось %s, но нет загрузчика JSON (%s)." % [path, CODEC])
+		return null
+	var r = load(CODEC).load_file(path)
+	if r.ok():
+		return r.case_data
+	push_error(r.report())
+	return null
 
 
 func has_case() -> bool:
