@@ -39,6 +39,9 @@ const POOLS := {
 ## Эти поля (и все перечисления) пишутся всегда, даже со значением по
 ## умолчанию: без них JSON труднее читать.
 const ALWAYS_WRITE := ["id", "trigger"]
+## Где в CaseData.meta лежат полные списки сущностей (заполняет загрузка
+## и редактор): порядок в файле сохраняется, «ничьи» карты не теряются.
+const POOL_META := [&"card_pool", &"suspect_pool", &"location_pool"]
 ## Служебные ключи объекта, которые не являются свойствами ресурса.
 const META_KEYS := ["$type", "$comment", "room"]
 
@@ -94,6 +97,13 @@ func _export(c: CaseData) -> Dictionary:
 	for pool in POOLS.values():
 		_pool_out[pool] = []
 		_pool_seen[pool] = {}
+	# Списки всех сущностей в порядке автора (редактор хранит их в meta) —
+	# чтобы не потерялись карты, на которые пока никто не ссылается.
+	for meta in POOL_META:
+		if c.has_meta(meta):
+			for r in c.get_meta(meta):
+				if r != null:
+					_encode_resource(r, &"", false)
 	var case_dict := _encode_object(c, &"CaseData")
 	while not _queue.is_empty():
 		var item: Array = _queue.pop_front()
@@ -108,8 +118,10 @@ func _export(c: CaseData) -> Dictionary:
 	var out := {
 		"format": FORMAT,
 		"version": VERSION,
-		"case": case_dict,
 	}
+	if c.has_meta(&"notes") and not (c.get_meta(&"notes") as Dictionary).is_empty():
+		out["notes"] = c.get_meta(&"notes")
+	out["case"] = case_dict
 	for pool in ["cards", "suspects", "locations"]:
 		out[pool] = _pool_out[pool]
 	return out
@@ -277,6 +289,12 @@ func _import(d: Dictionary) -> void:
 		_decode_into(p[0], p[1], p[3])
 	case_data = CaseData.new()
 	_decode_into(case_data, d["case"], "case")
+	for i in POOLS.size():
+		var pool: String = POOLS.values()[i]
+		case_data.set_meta(POOL_META[i], _refs[pool].values())
+	# "notes" — записки автора (правда, хронология). Игра их не читает.
+	if d.get("notes") is Dictionary:
+		case_data.set_meta(&"notes", d["notes"])
 	# Шаг 3: комнаты-заглушки для локаций без готовой сцены.
 	for p in pending:
 		if p[0] is LocationData:

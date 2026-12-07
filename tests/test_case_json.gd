@@ -72,3 +72,53 @@ func test_location_without_scene_gets_placeholder_room() -> void:
 	check(room.find_children("*", "Interactable3D", true, false).size() == 1, "стол в комнате")
 	check(room.find_children("*", "Character3D", true, false).size() == 1, "Боб в комнате")
 	room.free()
+
+
+func test_cases_are_solvable_in_both_modes() -> void:
+	for path in CASES:
+		var c: CaseData = load(path)
+		for m in ["normal", "sherlock"]:
+			var s := CaseSolver.solve(c, load("res://content/modes/%s.tres" % m))
+			check(s.solvable, "%s (%s):\n%s" % [path, m, s.report()])
+
+
+func test_solver_finds_unbreakable_lie() -> void:
+	var c: CaseData = CaseJson.from_dict(CaseJson.to_dict(load(CASES[0]))).case_data
+	# Ломаем дело: ложь убийцы больше нечем опровергнуть.
+	for st in c.culprit.story:
+		st.broken_by.clear()
+		st.broken_by_tags.clear()
+		st.broken_by_his_contradictions = false
+	var s := CaseSolver.solve(c, load("res://content/modes/normal.tres"))
+	check(not s.solvable, "дело должно стать нерешаемым")
+	check(s.report().contains("нечем сломать"), s.report())
+
+
+func test_editor_opens_edits_and_saves() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var ed = load("res://tools/case_editor/case_editor.tscn").instantiate()
+	tree.root.add_child(ed)
+	if ed._tree == null: # тесты идут до первого кадра — _ready ещё не звали
+		ed._ready()
+	ed.open_file(CASES[1])
+	# Каждая форма строится без ошибок.
+	var it: TreeItem = ed._tree.get_root().get_first_child()
+	var n := 0
+	while it != null:
+		ed._show_form(it.get_metadata(0))
+		n += 1
+		it = it.get_next_in_tree()
+	check(n > 50, "в дереве Кена много пунктов: %d" % n)
+	var cards_before: int = ed.cards.size()
+	ed._on_add(0) # новая улика
+	ed._on_add(20) # новый персонаж
+	ed._on_add(21) # вопрос ему
+	ed.file_path = "user://test_editor_case.json"
+	ed.save()
+	ed.open_file("user://test_editor_case.json")
+	check_eq(ed.cards.size(), cards_before + 2, "улика и карта Персоны сохранились, даже ни на что не ссылаясь")
+	check(ed._find_suspect("person") != null, "новый персонаж сохранился")
+	check_eq(ed._find_suspect("person").hand.size(), 1, "и его вопрос")
+	tree.root.remove_child(ed)
+	ed.free()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_editor_case.json"))
