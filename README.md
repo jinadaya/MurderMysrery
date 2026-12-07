@@ -33,6 +33,7 @@
 | [docs/architecture.md](docs/architecture.md) | Как устроен код: данные, состояние, системы, шина событий |
 | [docs/entities.md](docs/entities.md) | Все сущности (ресурсы) и связи между ними |
 | [docs/authoring_cases.md](docs/authoring_cases.md) | Пошагово: как написать и собрать своё дело (допросы, версии, финал) |
+| [docs/case_editor.md](docs/case_editor.md) | **Редактор дел** и формат `case.json`: новое дело целиком в одном файле, проверка решаемости |
 | [docs/dioramas.md](docs/dioramas.md) | Как сделать комнату-диораму, стены, объекты |
 | [docs/graphics_and_ui.md](docs/graphics_and_ui.md) | Как подключить графику, тему, свои экраны; мобильный порт |
 | [docs/extending.md](docs/extending.md) | Как добавить новый эффект, условие, режим, экран; тесты |
