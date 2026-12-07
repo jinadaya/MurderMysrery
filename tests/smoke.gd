@@ -276,3 +276,10 @@ func _run() -> void:
 	await _drag(tv, board._hand.get_global_rect().get_center())
 	_expect(not board.table.has_card(ken.get_card(&"ev_blister")), "карту унесли со стола в руку")
 	await _shot("17_ken_board")
+	# Проигрыш: неверно обвинили — экран провала без разгадки.
+	krt.lose_case("wrong_accused")
+	EventBus.screen_requested.emit(&"map", {})
+	await get_tree().create_timer(0.3).timeout
+	var over: Control = main.get_child(main.get_child_count() - 1)
+	_expect(over.get_script() == preload("res://ui/screens/game_over_screen.gd"), "проигрыш ведёт на экран провала")
+	await _shot("18_game_over")

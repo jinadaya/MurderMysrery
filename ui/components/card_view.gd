@@ -106,7 +106,8 @@ func _refresh() -> void:
 		return
 	_style.bg_color = col.darkened(0.35)
 	_style.border_color = Color(1, 0.85, 0.3) if selected else col.lightened(0.2)
-	_type.text = GameTypes.card_type_name(card.type)
+	# Карта может назвать свой тип сама (например, «Вопрос» на допросе).
+	_type.text = str(card.get_meta(&"type_label", GameTypes.card_type_name(card.type)))
 	_title.text = UI.plain(card.title)
 	_desc.text = UI.plain(card.description) if card.type == GameTypes.CardType.ACTION else ""
 	_desc.visible = _desc.text != ""

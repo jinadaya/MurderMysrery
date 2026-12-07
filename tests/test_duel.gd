@@ -225,7 +225,13 @@ func test_innocent_cannot_be_broken() -> void:
 	for c in [f.knife, f.footprint, f.contradiction]:
 		a.attack(st, c)
 	check_eq(a.status, AccusationSession.Status.FAILED, "убедительность кончилась")
-	check_eq(rt.state.case_outcome, "closed", "обвинили невиновного — дело проиграно сразу")
+	check_eq(rt.state.case_outcome, "", "невиновный — обычная неудачная попытка, дело не проиграно")
+	# Доводим обвинение до конца: тратим все попытки на невиновного.
+	while rt.accusation_attempts_left() > 0:
+		var again := rt.start_accusation(f.gardener)
+		again.begin()
+		again.withdraw()
+	check_eq(rt.state.case_outcome, "closed", "попытки кончились — дело проиграно")
 	check_eq(rt.state.fail_reason, "wrong_accused")
 	check(not CaseRuntime.fail_reason_text("wrong_accused").contains(f.cook.display_name), "причина не раскрывает убийцу")
 

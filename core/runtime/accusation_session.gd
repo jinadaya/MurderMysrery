@@ -415,15 +415,13 @@ func _finish(s: Status) -> void:
 		result["line"] = runtime.say(accused, &"acquitted")
 		runtime.lose_case("accident")
 		result["case_closed"] = true
-	elif not no_accused and not is_correct_target():
-		# Обвинили невиновного — дело провалено сразу, без второй попытки.
-		result["line"] = runtime.say(accused, &"acquitted")
-		runtime.lose_case("wrong_accused")
-		result["case_closed"] = true
 	else:
+		# Невиновного обвинить можно — это обычная неудачная попытка.
+		# Проигрыш — только когда обвинение доведено до конца: попыток больше нет.
 		result["line"] = runtime.say(accused, &"acquitted")
 		if runtime.accusation_attempts_left() <= 0:
-			runtime.lose_case("not_convinced")
+			var wrong := not no_accused and not is_correct_target()
+			runtime.lose_case("wrong_accused" if wrong else "not_convinced")
 			result["case_closed"] = true
 		else:
 			# Вторая попытка с потерями: карты, выложенные в вашу версию, сгорают
