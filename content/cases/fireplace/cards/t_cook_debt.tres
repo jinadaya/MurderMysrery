@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="1_e7n3s"]
+
+[resource]
+script = ExtResource("1_e7n3s")
+id = &"t_cook_debt"
+title = "«Я должен хозяину»"
+description = "Повар признаёт долг."
+type = 4
+tags = Array[StringName]([&"долги", &"повар"])
+chain_roles = Array[int]([0])

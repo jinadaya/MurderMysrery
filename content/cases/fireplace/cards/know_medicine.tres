@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="1_obg0i"]
+
+[resource]
+script = ExtResource("1_obg0i")
+id = &"know_medicine"
+title = "Медицина"
+description = "Раны, яды, время смерти."
+type = 2
+tags = Array[StringName]([&"медицина", &"кровь"])

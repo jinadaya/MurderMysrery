@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="LocationData" format=3]
+
+[ext_resource type="PackedScene" path="res://content/cases/fireplace/dioramas/kitchen.tscn" id="1_56c8x"]
+[ext_resource type="Script" path="res://core/data/world/inspectable_data.gd" id="2_beho1"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/inspectables/knife_block.tres" id="3_2q5es"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/pl_kitchen.tres" id="4_fqllc"]
+[ext_resource type="Script" path="res://core/data/world/location_data.gd" id="5_0tohe"]
+[ext_resource type="Script" path="res://core/data/suspects/suspect_data.gd" id="6_clxpn"]
+
+[resource]
+script = ExtResource("5_0tohe")
+id = &"kitchen"
+title = "Кухня"
+description = "Царство повара."
+diorama_scene = ExtResource("1_56c8x")
+inspectables = Array[ExtResource("2_beho1")]([ExtResource("3_2q5es")])
+place_card = ExtResource("4_fqllc")
+map_position = Vector2(0.3, 0.72)
+starts_locked = true

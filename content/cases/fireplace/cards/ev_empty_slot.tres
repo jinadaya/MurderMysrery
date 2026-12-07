@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="1_xh51u"]
+
+[resource]
+script = ExtResource("1_xh51u")
+id = &"ev_empty_slot"
+title = "Пустое место в подставке"
+description = "Одного ножа в подставке не хватает."
+tags = Array[StringName]([&"нож", &"кухня"])
+chain_roles = Array[int]([1])

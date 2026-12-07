@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="LocationData" format=3]
+
+[ext_resource type="PackedScene" path="res://content/cases/fireplace/dioramas/shed.tscn" id="1_d755i"]
+[ext_resource type="Script" path="res://core/data/world/inspectable_data.gd" id="2_l0hok"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/inspectables/toolbox.tres" id="3_1ruks"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/inspectables/boots.tres" id="4_vn5oa"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/pl_shed.tres" id="5_e3cwr"]
+[ext_resource type="Script" path="res://core/data/world/location_data.gd" id="6_bmd47"]
+[ext_resource type="Script" path="res://core/data/suspects/suspect_data.gd" id="7_ver3o"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/suspects/gardener.tres" id="8_3phcu"]
+
+[resource]
+script = ExtResource("6_bmd47")
+id = &"shed"
+title = "Сарай садовника"
+description = "Инструменты, мешки, старые ботинки."
+diorama_scene = ExtResource("1_d755i")
+inspectables = Array[ExtResource("2_l0hok")]([ExtResource("3_1ruks"), ExtResource("4_vn5oa")])
+suspects = Array[ExtResource("7_ver3o")]([ExtResource("8_3phcu")])
+place_card = ExtResource("5_e3cwr")
+map_position = Vector2(0.72, 0.62)

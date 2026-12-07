@@ -1,0 +1,7 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://diorama/diorama_view.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://content/cases/fireplace/dioramas/living_room.tscn" id="2"]
+
+[node name="DioramaSandbox" instance=ExtResource("1")]
+preview_room = ExtResource("2")

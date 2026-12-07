@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="InspectableData" format=3]
+
+[ext_resource type="Script" path="res://core/data/conditions/condition_data.gd" id="1_dp03t"]
+[ext_resource type="Script" path="res://core/data/recipes/recipe_data.gd" id="2_frh5p"]
+[ext_resource type="Script" path="res://core/data/effects/effect_data.gd" id="3_g2utl"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/item_shovel.tres" id="4_las1q"]
+[ext_resource type="Script" path="res://core/data/effects/give_card_effect.gd" id="5_rq2ow"]
+[ext_resource type="Script" path="res://core/data/effects/show_text_effect.gd" id="6_b70f0"]
+[ext_resource type="Script" path="res://core/data/recipes/slot_condition.gd" id="7_jhv0y"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/act_search.tres" id="8_g4d57"]
+[ext_resource type="Script" path="res://core/data/world/inspectable_data.gd" id="9_14l42"]
+[ext_resource type="Script" path="res://core/data/world/slot_definition.gd" id="10_op4w1"]
+
+[sub_resource type="Resource" id="Resource_tobsv"]
+script = ExtResource("5_rq2ow")
+card = ExtResource("4_las1q")
+
+[sub_resource type="Resource" id="Resource_c1tho"]
+script = ExtResource("6_b70f0")
+text = "Среди инструментов — садовая лопатка. Пригодится."
+
+[sub_resource type="Resource" id="Resource_20j5t"]
+script = ExtResource("7_jhv0y")
+card = ExtResource("8_g4d57")
+
+[sub_resource type="Resource" id="Resource_rmjff"]
+script = ExtResource("2_frh5p")
+id = &"search"
+slots = Array[ExtResource("7_jhv0y")]([SubResource("Resource_20j5t")])
+effects = Array[ExtResource("3_g2utl")]([SubResource("Resource_tobsv"), SubResource("Resource_c1tho")])
+
+[sub_resource type="Resource" id="Resource_q0qey"]
+script = ExtResource("10_op4w1")
+
+[resource]
+script = ExtResource("9_14l42")
+id = &"toolbox"
+title = "Ящик с инструментами"
+description = "Старый ящик садовника. Крышка приоткрыта."
+description_vague = "Ящик."
+slots = Array[ExtResource("10_op4w1")]([SubResource("Resource_q0qey")])
+recipes = Array[ExtResource("2_frh5p")]([SubResource("Resource_rmjff")])

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ModeSettings" format=3]
+
+[ext_resource type="Script" path="res://core/data/modes/mode_settings.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"normal"
+display_name = "Нормальный"
+description = "Подсказки явные, объекты подсвечиваются, у подозреваемых открытые карты."
+wrong_attempts_per_object = 3
+show_secrets_counter = true
+vague_hints = false
+reopen_indicator = true
+item_charges_multiplier = 1.5
+item_charges_bonus = 0
+deck_slots = 10
+suspect_cards_face_up = true
+max_tension = 3
+silence_rule = 0
+show_refutation_hints = true
+player_conviction = 3
+default_composure = 5
+coherence_bonus = 1
+accusation_fail_rule = 0
+accusation_attempts = 2

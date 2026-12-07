@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="1_nq0bo"]
+
+[resource]
+script = ExtResource("1_nq0bo")
+id = &"item_shovel"
+title = "Лопатка"
+description = "Садовая лопатка. Копать, ворошить."
+type = 1
+tags = Array[StringName]([&"копать"])
+charges = 2

@@ -1,0 +1,115 @@
+extends Control
+## Карта местности (уровень 1): локации, допросы, журнал, обвинение.
+## Позиции локаций — LocationData.map_position (0..1 от размера карты).
+
+var _map: Control
+var _journal: RichTextLabel
+var _hand: HandView
+var _accuse_box: Control
+
+
+func enter(_params: Dictionary) -> void:
+	var rt := GameState.runtime
+	var root := UI.margin(16)
+	add_child(UI.full_rect(root))
+	var cols := UI.hbox(16)
+	root.add_child(cols)
+
+	# --- Карта ---
+	var left := UI.vbox()
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left.size_flags_stretch_ratio = 2.0
+	cols.add_child(left)
+	var top := UI.hbox()
+	top.add_child(UI.label("Карта местности — «%s»" % rt.case_data.title, 24))
+	var sp := Control.new()
+	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(sp)
+	top.add_child(UI.button("Сохранить", func(): GameState.save_game(), 140))
+	top.add_child(UI.button("Меню", func(): EventBus.screen_requested.emit(&"menu", {}), 100))
+	left.add_child(top)
+	_map = Panel.new()
+	_map.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_map.clip_contents = true
+	left.add_child(_map)
+	if rt.case_data.map_texture:
+		var tr := TextureRect.new()
+		tr.texture = rt.case_data.map_texture
+		tr.stretch_mode = TextureRect.STRETCH_SCALE
+		_map.add_child(UI.full_rect(tr))
+	else:
+		var paper := ColorRect.new()
+		paper.color = Color(0.78, 0.7, 0.55)
+		_map.add_child(UI.full_rect(paper))
+	_map.resized.connect(_layout_markers)
+
+	var bottom := UI.hbox()
+	bottom.add_child(UI.button("⚖ Обвинить…", _toggle_accuse, 200))
+	_accuse_box = UI.hbox()
+	_accuse_box.visible = false
+	bottom.add_child(_accuse_box)
+	left.add_child(bottom)
+	for s in rt.case_data.suspects:
+		if rt.state.get_suspect(s.id).met:
+			_accuse_box.add_child(UI.button(s.display_name, func(): _accuse(s), 160))
+	if _accuse_box.get_child_count() == 0:
+		_accuse_box.add_child(UI.label("Сначала познакомьтесь с подозреваемыми.", 14))
+	if rt.accusation_attempts_left() <= 0:
+		bottom.get_child(0).disabled = true
+
+	# --- Журнал и карты ---
+	var right := UI.vbox()
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cols.add_child(right)
+	right.add_child(UI.label("Журнал", 20))
+	var js := ScrollContainer.new()
+	js.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	js.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_journal = UI.rich()
+	_journal.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	js.add_child(_journal)
+	right.add_child(js)
+	right.add_child(UI.label("Ваши карты", 20))
+	_hand = HandView.new()
+	right.add_child(_hand)
+
+	var lines: PackedStringArray = []
+	if rt.state.case_outcome != "":
+		lines.append("[b]Дело завершено: %s[/b]" % ("раскрыто" if rt.state.case_outcome == "won" else "закрыто"))
+	lines.append(rt.case_data.get_briefing(rt.mode))
+	for j in rt.state.journal:
+		lines.append("• " + j)
+	_journal.text = "\n\n".join(lines)
+	_hand.show_cards(rt.get_hand())
+	_build_markers()
+
+
+func _build_markers() -> void:
+	var rt := GameState.runtime
+	for loc in rt.case_data.locations:
+		if not rt.is_location_available(loc.id):
+			continue
+		var box := UI.vbox(4)
+		box.set_meta("location", loc)
+		var b := UI.button("📍 " + loc.title, func(): EventBus.screen_requested.emit(&"diorama", {"location": loc}))
+		box.add_child(b)
+		for s in loc.suspects:
+			var sb := UI.button("💬 " + s.display_name, func(): EventBus.screen_requested.emit(&"interrogation", {"suspect": s}))
+			box.add_child(sb)
+		_map.add_child(box)
+	_layout_markers.call_deferred()
+
+
+func _layout_markers() -> void:
+	for box in _map.get_children():
+		if box.has_meta("location"):
+			var loc: LocationData = box.get_meta("location")
+			box.position = loc.map_position * _map.size - box.size / 2.0
+
+
+func _toggle_accuse() -> void:
+	_accuse_box.visible = not _accuse_box.visible
+
+
+func _accuse(s: SuspectData) -> void:
+	EventBus.screen_requested.emit(&"accusation", {"suspect": s})

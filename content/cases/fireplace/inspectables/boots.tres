@@ -1,0 +1,70 @@
+[gd_resource type="Resource" script_class="InspectableData" format=3]
+
+[ext_resource type="Script" path="res://core/data/conditions/condition_data.gd" id="1_ny41n"]
+[ext_resource type="Script" path="res://core/data/recipes/recipe_data.gd" id="2_bxte0"]
+[ext_resource type="Script" path="res://core/data/effects/effect_data.gd" id="3_huohx"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/ev_garden_soil.tres" id="4_422kv"]
+[ext_resource type="Script" path="res://core/data/effects/give_card_effect.gd" id="5_ggysi"]
+[ext_resource type="Script" path="res://core/data/effects/show_text_effect.gd" id="6_kcgl0"]
+[ext_resource type="Script" path="res://core/data/recipes/slot_condition.gd" id="7_msohg"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/act_examine.tres" id="8_nscss"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/item_magnifier.tres" id="9_dune6"]
+[ext_resource type="Script" path="res://core/data/world/inspectable_data.gd" id="10_gwrgw"]
+[ext_resource type="Script" path="res://core/data/world/slot_definition.gd" id="11_5elma"]
+
+[sub_resource type="Resource" id="Resource_ghsgl"]
+script = ExtResource("5_ggysi")
+card = ExtResource("4_422kv")
+
+[sub_resource type="Resource" id="Resource_cv2hm"]
+script = ExtResource("6_kcgl0")
+text = "Свежая садовая земля. Внутри метка: «Гровс» — это ботинки повара."
+
+[sub_resource type="Resource" id="Resource_2pr6g"]
+script = ExtResource("7_msohg")
+card = ExtResource("8_nscss")
+
+[sub_resource type="Resource" id="Resource_lfn2w"]
+script = ExtResource("7_msohg")
+card = ExtResource("9_dune6")
+
+[sub_resource type="Resource" id="Resource_6y3kd"]
+script = ExtResource("2_bxte0")
+id = &"examine_magnifier"
+slots = Array[ExtResource("7_msohg")]([SubResource("Resource_2pr6g"), SubResource("Resource_lfn2w")])
+effects = Array[ExtResource("3_huohx")]([SubResource("Resource_ghsgl"), SubResource("Resource_cv2hm")])
+
+[sub_resource type="Resource" id="Resource_n4ayp"]
+script = ExtResource("6_kcgl0")
+text = "Подошвы грязные. Чтобы понять, чем, нужно рассмотреть поближе."
+
+[sub_resource type="Resource" id="Resource_g3chh"]
+script = ExtResource("7_msohg")
+card = ExtResource("8_nscss")
+
+[sub_resource type="Resource" id="Resource_v8jal"]
+script = ExtResource("7_msohg")
+mode = 4
+
+[sub_resource type="Resource" id="Resource_x0yii"]
+script = ExtResource("2_bxte0")
+id = &"examine_empty"
+slots = Array[ExtResource("7_msohg")]([SubResource("Resource_g3chh"), SubResource("Resource_v8jal")])
+effects = Array[ExtResource("3_huohx")]([SubResource("Resource_n4ayp")])
+partial = true
+
+[sub_resource type="Resource" id="Resource_n7nlb"]
+script = ExtResource("11_5elma")
+
+[sub_resource type="Resource" id="Resource_wqp0d"]
+script = ExtResource("11_5elma")
+kind = 1
+
+[resource]
+script = ExtResource("10_gwrgw")
+id = &"boots"
+title = "Ботинки у стены"
+description = "Пара ботинок 42 размера. Подошвы в чём-то тёмном."
+description_vague = "Ботинки."
+slots = Array[ExtResource("11_5elma")]([SubResource("Resource_n7nlb"), SubResource("Resource_wqp0d")])
+recipes = Array[ExtResource("2_bxte0")]([SubResource("Resource_6y3kd"), SubResource("Resource_x0yii")])

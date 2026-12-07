@@ -1,0 +1,60 @@
+extends Node
+## EventBus — шина событий (автозагрузка). Единственное место, через которое
+## логика сообщает миру «что-то произошло», а интерфейс/3D/звук подписываются.
+##
+## Правило низкой связности: системы ИСПУСКАЮТ сигналы, но не знают, кто их
+## слушает; интерфейс СЛУШАЕТ сигналы и вызывает методы GameState, но не
+## лезет внутрь логики.
+##
+## Пример подписки:
+##     EventBus.card_gained.connect(_on_card_gained)
+##
+## Скрипт без class_name, чтобы имя EventBus было занято автозагрузкой.
+## В тестах создаём отдельный экземпляр: load("res://core/autoload/event_bus.gd").new()
+
+# --- Карты ---------------------------------------------------------------
+signal card_gained(card: CardData)
+signal card_removed(card: CardData)
+signal card_charges_changed(card: CardData, charges_left: int)
+
+# --- Сюжет ---------------------------------------------------------------
+signal flag_changed(flag: StringName, value: bool)
+## Показать текст игроку (результат осмотра, реплика рассказчика).
+signal text_shown(text: String)
+## Произвольное событие из EmitEventEffect: анимации, звуки, катсцены.
+signal custom_event(event_name: StringName, payload: Dictionary)
+
+# --- Объекты и локации ----------------------------------------------------
+signal inspectable_unlocked(inspectable_id: StringName)
+signal inspectable_locked(inspectable_id: StringName)
+signal inspectable_reopened(inspectable_id: StringName)
+signal inspect_resolved(inspectable: InspectableData, result: InspectResult)
+signal location_unlocked(location_id: StringName)
+signal location_visited(location_id: StringName)
+
+# --- Допрос и финал -------------------------------------------------------
+signal suspect_met(suspect_id: StringName)
+signal suspect_card_revealed(suspect_id: StringName, card_id: StringName)
+signal suspect_card_added(suspect_id: StringName, card_id: StringName)
+signal suspect_tension_changed(suspect_id: StringName, tension: int, max_tension: int)
+signal suspect_silenced(suspect_id: StringName)
+signal suspect_talks_again(suspect_id: StringName)
+signal contradiction_found(suspect_id: StringName, card: CardData)
+## Реплика персонажа (DialogueLine) прозвучала.
+signal line_spoken(speaker_id: StringName, text: String)
+signal accusation_finished(result: Dictionary)
+
+# --- Дело ----------------------------------------------------------------
+signal case_started(case_data: CaseData)
+signal case_loaded(case_data: CaseData)
+
+# --- Интерфейс и диорама (не логика, а «просьбы» между экранами) ----------
+## Курсор/палец над объектом диорамы (null = ни над чем).
+signal interactable_hovered(inspectable: InspectableData)
+## Игрок выбрал объект диорамы — интерфейс откроет поле слотов.
+signal interactable_activated(inspectable: InspectableData)
+## Диорама повернулась: шаг 0..3 (по 90°).
+signal diorama_rotated(step: int)
+## Попросить главную сцену показать экран: &"menu", &"deck", &"map",
+## &"diorama", &"interrogation", &"accusation". params — что угодно.
+signal screen_requested(screen: StringName, params: Dictionary)

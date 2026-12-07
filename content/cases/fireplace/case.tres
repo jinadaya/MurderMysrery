@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="CaseData" format=3]
+
+[ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="1_vws5k"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/act_search.tres" id="2_2c5q5"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/act_examine.tres" id="3_sy0h0"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/act_force.tres" id="4_lm4vx"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/act_sniff.tres" id="5_o3i7g"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/suspects/cook.tres" id="6_xo147"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/item_lamp.tres" id="7_msto5"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/item_magnifier.tres" id="8_6gnah"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/item_lockpick.tres" id="9_t81k7"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/know_medicine.tres" id="10_dy50l"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/know_chemistry.tres" id="11_emwl6"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/know_gossip.tres" id="12_6yjru"]
+[ext_resource type="Script" path="res://core/data/world/location_data.gd" id="13_i6a28"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/locations/living_room.tres" id="14_ltqn5"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/locations/shed.tres" id="15_m0486"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/locations/kitchen.tres" id="16_8hsk0"]
+[ext_resource type="Script" path="res://core/data/case/case_data.gd" id="17_ap61d"]
+[ext_resource type="Script" path="res://core/data/case/chain_link_answer.gd" id="18_2unm6"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/ev_debt_letter.tres" id="19_ycgyd"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/ev_receipt.tres" id="20_lb4mb"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/t_cook_debt.tres" id="21_ggpd7"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/ev_ash_knife.tres" id="22_3qita"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/ev_empty_slot.tres" id="23_8cvol"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/pl_living_room.tres" id="24_3voc6"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/ev_footprint.tres" id="25_pmpkr"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/ev_garden_soil.tres" id="26_dtuak"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/t_gardener_saw.tres" id="27_dae3u"]
+[ext_resource type="Script" path="res://core/data/suspects/suspect_data.gd" id="28_k556d"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/suspects/gardener.tres" id="29_6r0ag"]
+
+[sub_resource type="Resource" id="Resource_hf4hh"]
+script = ExtResource("18_2unm6")
+accepted_cards = Array[ExtResource("1_vws5k")]([ExtResource("19_ycgyd"), ExtResource("20_lb4mb"), ExtResource("21_ggpd7")])
+
+[sub_resource type="Resource" id="Resource_x1lbv"]
+script = ExtResource("18_2unm6")
+link = 1
+accepted_cards = Array[ExtResource("1_vws5k")]([ExtResource("22_3qita"), ExtResource("23_8cvol")])
+
+[sub_resource type="Resource" id="Resource_4tgi4"]
+script = ExtResource("18_2unm6")
+link = 2
+accepted_cards = Array[ExtResource("1_vws5k")]([ExtResource("24_3voc6")])
+
+[sub_resource type="Resource" id="Resource_atf4h"]
+script = ExtResource("18_2unm6")
+link = 4
+accepted_cards = Array[ExtResource("1_vws5k")]([ExtResource("25_pmpkr"), ExtResource("26_dtuak"), ExtResource("27_dae3u")])
+
+[resource]
+script = ExtResource("17_ap61d")
+id = &"fireplace"
+title = "Нож в золе"
+briefing = "Особняк Эшфордов, поздний вечер. Хозяин найден мёртвым у камина в гостиной. В доме нет электричества — гроза оборвала провода. По деревне ходят слухи, что хозяин многим давал в долг."
+briefing_vague = "Особняк Эшфордов. Хозяин мёртв. Остальное — ваше дело."
+locations = Array[ExtResource("13_i6a28")]([ExtResource("14_ltqn5"), ExtResource("15_m0486"), ExtResource("16_8hsk0")])
+suspects = Array[ExtResource("28_k556d")]([ExtResource("6_xo147"), ExtResource("29_6r0ag")])
+action_cards = Array[ExtResource("1_vws5k")]([ExtResource("2_2c5q5"), ExtResource("3_sy0h0"), ExtResource("4_lm4vx"), ExtResource("5_o3i7g")])
+deck_pool = Array[ExtResource("1_vws5k")]([ExtResource("7_msto5"), ExtResource("8_6gnah"), ExtResource("9_t81k7"), ExtResource("10_dy50l"), ExtResource("11_emwl6"), ExtResource("12_6yjru")])
+culprit = ExtResource("6_xo147")
+solution = Array[ExtResource("18_2unm6")]([SubResource("Resource_hf4hh"), SubResource("Resource_x1lbv"), SubResource("Resource_4tgi4"), SubResource("Resource_atf4h")])

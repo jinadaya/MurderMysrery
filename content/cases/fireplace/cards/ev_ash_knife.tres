@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="1_vpcm2"]
+
+[resource]
+script = ExtResource("1_vpcm2")
+id = &"ev_ash_knife"
+title = "Нож из золы"
+description = "Кухонный нож, спрятанный в золе камина."
+tags = Array[StringName]([&"нож", &"кухня", &"кровь"])
+chain_roles = Array[int]([1, 4])

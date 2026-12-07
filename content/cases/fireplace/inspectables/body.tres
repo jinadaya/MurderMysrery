@@ -1,0 +1,115 @@
+[gd_resource type="Resource" script_class="InspectableData" format=3]
+
+[ext_resource type="Script" path="res://core/data/conditions/condition_data.gd" id="1_twaau"]
+[ext_resource type="Script" path="res://core/data/recipes/recipe_data.gd" id="2_q2brd"]
+[ext_resource type="Script" path="res://core/data/effects/effect_data.gd" id="3_acinm"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/ev_wound.tres" id="4_vrnw8"]
+[ext_resource type="Script" path="res://core/data/effects/give_card_effect.gd" id="5_vfkf8"]
+[ext_resource type="Script" path="res://core/data/effects/show_text_effect.gd" id="6_h22aa"]
+[ext_resource type="Script" path="res://core/data/recipes/slot_condition.gd" id="7_2xg3n"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/act_examine.tres" id="8_6k0wp"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/know_medicine.tres" id="9_x1tmy"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/ev_debt_letter.tres" id="10_jg18u"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/act_search.tres" id="11_8x4qg"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/act_sniff.tres" id="12_ei5r2"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/know_chemistry.tres" id="13_5pf71"]
+[ext_resource type="Script" path="res://core/data/world/inspectable_data.gd" id="14_iraj0"]
+[ext_resource type="Script" path="res://core/data/world/slot_definition.gd" id="15_amnbq"]
+
+[sub_resource type="Resource" id="Resource_gop6t"]
+script = ExtResource("5_vfkf8")
+card = ExtResource("4_vrnw8")
+
+[sub_resource type="Resource" id="Resource_8ls6n"]
+script = ExtResource("6_h22aa")
+text = "Колотая рана: узкий клинок, удар снизу. Кухонный нож подошёл бы."
+
+[sub_resource type="Resource" id="Resource_w2yie"]
+script = ExtResource("7_2xg3n")
+card = ExtResource("8_6k0wp")
+
+[sub_resource type="Resource" id="Resource_pafgb"]
+script = ExtResource("7_2xg3n")
+card = ExtResource("9_x1tmy")
+
+[sub_resource type="Resource" id="Resource_qb2ld"]
+script = ExtResource("2_q2brd")
+id = &"examine_medicine"
+slots = Array[ExtResource("7_2xg3n")]([SubResource("Resource_w2yie"), SubResource("Resource_pafgb")])
+effects = Array[ExtResource("3_acinm")]([SubResource("Resource_gop6t"), SubResource("Resource_8ls6n")])
+
+[sub_resource type="Resource" id="Resource_dkfyv"]
+script = ExtResource("5_vfkf8")
+card = ExtResource("10_jg18u")
+
+[sub_resource type="Resource" id="Resource_3377p"]
+script = ExtResource("6_h22aa")
+text = "В кармане — письмо: хозяин требует вернуть долг до пятницы."
+
+[sub_resource type="Resource" id="Resource_c4y14"]
+script = ExtResource("7_2xg3n")
+card = ExtResource("11_8x4qg")
+
+[sub_resource type="Resource" id="Resource_ibxuk"]
+script = ExtResource("7_2xg3n")
+mode = 5
+
+[sub_resource type="Resource" id="Resource_ejns3"]
+script = ExtResource("2_q2brd")
+id = &"search_pocket"
+slots = Array[ExtResource("7_2xg3n")]([SubResource("Resource_c4y14"), SubResource("Resource_ibxuk")])
+effects = Array[ExtResource("3_acinm")]([SubResource("Resource_dkfyv"), SubResource("Resource_3377p")])
+
+[sub_resource type="Resource" id="Resource_b84v6"]
+script = ExtResource("6_h22aa")
+text = "Крови немного. Чтобы понять рану, нужны медицинские знания."
+
+[sub_resource type="Resource" id="Resource_mvd4b"]
+script = ExtResource("7_2xg3n")
+card = ExtResource("8_6k0wp")
+
+[sub_resource type="Resource" id="Resource_yoo4j"]
+script = ExtResource("7_2xg3n")
+mode = 4
+
+[sub_resource type="Resource" id="Resource_1nuvy"]
+script = ExtResource("2_q2brd")
+id = &"examine_empty"
+slots = Array[ExtResource("7_2xg3n")]([SubResource("Resource_mvd4b"), SubResource("Resource_yoo4j")])
+effects = Array[ExtResource("3_acinm")]([SubResource("Resource_b84v6")])
+partial = true
+
+[sub_resource type="Resource" id="Resource_v4jyw"]
+script = ExtResource("6_h22aa")
+text = "Ни миндаля, ни горечи. Это не яд."
+
+[sub_resource type="Resource" id="Resource_tm18t"]
+script = ExtResource("7_2xg3n")
+card = ExtResource("12_ei5r2")
+
+[sub_resource type="Resource" id="Resource_ct70l"]
+script = ExtResource("7_2xg3n")
+card = ExtResource("13_5pf71")
+
+[sub_resource type="Resource" id="Resource_b52ko"]
+script = ExtResource("2_q2brd")
+id = &"sniff_chem"
+slots = Array[ExtResource("7_2xg3n")]([SubResource("Resource_tm18t"), SubResource("Resource_ct70l")])
+effects = Array[ExtResource("3_acinm")]([SubResource("Resource_v4jyw")])
+partial = true
+
+[sub_resource type="Resource" id="Resource_rl86j"]
+script = ExtResource("15_amnbq")
+
+[sub_resource type="Resource" id="Resource_x26xv"]
+script = ExtResource("15_amnbq")
+kind = 2
+
+[resource]
+script = ExtResource("14_iraj0")
+id = &"body"
+title = "Тело хозяина"
+description = "Хозяин лежит у камина. На жилете кровь. Карман оттопырен."
+description_vague = "Тело."
+slots = Array[ExtResource("15_amnbq")]([SubResource("Resource_rl86j"), SubResource("Resource_x26xv")])
+recipes = Array[ExtResource("2_q2brd")]([SubResource("Resource_qb2ld"), SubResource("Resource_ejns3"), SubResource("Resource_1nuvy"), SubResource("Resource_b52ko")])

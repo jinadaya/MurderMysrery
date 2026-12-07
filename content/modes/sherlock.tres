@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ModeSettings" format=3]
+
+[ext_resource type="Script" path="res://core/data/modes/mode_settings.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"sherlock"
+display_name = "Шерлок Баскервилльский"
+description = "Всё скрыто, попытка одна, подсказки туманные. Думайте."
+wrong_attempts_per_object = 1
+show_secrets_counter = false
+vague_hints = true
+reopen_indicator = false
+item_charges_multiplier = 1.0
+item_charges_bonus = 0
+deck_slots = 8
+suspect_cards_face_up = false
+max_tension = 3
+silence_rule = 1
+show_refutation_hints = false
+player_conviction = 3
+default_composure = 5
+coherence_bonus = 1
+accusation_fail_rule = 1
+accusation_attempts = 1

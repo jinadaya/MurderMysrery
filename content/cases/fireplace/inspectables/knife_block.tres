@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="InspectableData" format=3]
+
+[ext_resource type="Script" path="res://core/data/conditions/condition_data.gd" id="1_cbq2n"]
+[ext_resource type="Script" path="res://core/data/recipes/recipe_data.gd" id="2_3uqrd"]
+[ext_resource type="Script" path="res://core/data/effects/effect_data.gd" id="3_cuwxv"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/ev_empty_slot.tres" id="4_p0f4j"]
+[ext_resource type="Script" path="res://core/data/effects/give_card_effect.gd" id="5_dcc7b"]
+[ext_resource type="Script" path="res://core/data/effects/show_text_effect.gd" id="6_pmstk"]
+[ext_resource type="Script" path="res://core/data/recipes/slot_condition.gd" id="7_d3edv"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/act_examine.tres" id="8_p31km"]
+[ext_resource type="Script" path="res://core/data/world/inspectable_data.gd" id="9_unvff"]
+[ext_resource type="Script" path="res://core/data/world/slot_definition.gd" id="10_7xoo4"]
+
+[sub_resource type="Resource" id="Resource_wos7j"]
+script = ExtResource("5_dcc7b")
+card = ExtResource("4_p0f4j")
+
+[sub_resource type="Resource" id="Resource_x1bkb"]
+script = ExtResource("6_pmstk")
+text = "Одного ножа не хватает — самого узкого."
+
+[sub_resource type="Resource" id="Resource_lyfaq"]
+script = ExtResource("7_d3edv")
+card = ExtResource("8_p31km")
+
+[sub_resource type="Resource" id="Resource_mck0p"]
+script = ExtResource("2_3uqrd")
+id = &"examine"
+slots = Array[ExtResource("7_d3edv")]([SubResource("Resource_lyfaq")])
+effects = Array[ExtResource("3_cuwxv")]([SubResource("Resource_wos7j"), SubResource("Resource_x1bkb")])
+
+[sub_resource type="Resource" id="Resource_wgc0e"]
+script = ExtResource("10_7xoo4")
+
+[resource]
+script = ExtResource("9_unvff")
+id = &"knife_block"
+title = "Подставка для ножей"
+description = "Деревянная подставка на столешнице."
+description_vague = "Подставка."
+slots = Array[ExtResource("10_7xoo4")]([SubResource("Resource_wgc0e")])
+recipes = Array[ExtResource("2_3uqrd")]([SubResource("Resource_mck0p")])
