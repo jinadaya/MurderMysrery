@@ -56,6 +56,10 @@ var campaign_threads: Array[String] = []
 var taro_hints_drawn: Array[String] = []
 ## "", "won", "failed", "closed"
 var case_outcome: String = ""
+## Почему дело проиграно (когда case_outcome = "closed"): wrong_accused,
+## not_convinced, accident, court, dead_end. Игроку показываем причину,
+## но не разгадку.
+var fail_reason: String = ""
 
 
 class InspectableState:
@@ -158,7 +162,7 @@ func to_dict() -> Dictionary:
 		"inspectables": insp, "suspects": sus,
 		"said_lines": said_lines, "journal": journal, "shown_hints": shown_hints,
 		"accusation_attempts_used": accusation_attempts_used,
-		"case_outcome": case_outcome,
+		"case_outcome": case_outcome, "fail_reason": fail_reason,
 		"campaign_facts": campaign_facts, "campaign_facts_set": campaign_facts_set,
 		"campaign_threads": campaign_threads, "taro_hints_drawn": taro_hints_drawn,
 	}
@@ -197,6 +201,7 @@ static func from_dict(d: Dictionary) -> CaseState:
 	s.journal.assign(d.get("journal", []))
 	s.accusation_attempts_used = int(d.get("accusation_attempts_used", 0))
 	s.case_outcome = d.get("case_outcome", "")
+	s.fail_reason = d.get("fail_reason", "")
 	# Версии 1–2 не знали кампании — пустые значения подходят.
 	s.campaign_facts = d.get("campaign_facts", {})
 	s.campaign_facts_set.assign(d.get("campaign_facts_set", []))

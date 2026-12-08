@@ -22,6 +22,8 @@ var _status: Label
 var _desc: RichTextLabel
 var _slots_row: HBoxContainer
 var _result: RichTextLabel
+## Подсказки «что можно сделать с объектом» (только в режимах с явными подсказками).
+var _hints: RichTextLabel
 var _deck_label: Label
 var _remove: Button
 var _hand: HandView
@@ -70,10 +72,22 @@ func _ready() -> void:
 	actions.add_child(_apply)
 	actions.add_child(UI.button("Очистить всё", _clear_slots, 160))
 	mid.add_child(actions)
+	# Результат в прокрутке высотой со слот: длинный текст находки не
+	# растягивает окно, а прокручивается.
+	var rs := ScrollContainer.new()
+	rs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rs.custom_minimum_size = Vector2(240, CardView.SIZE.y + 40)
+	rs.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	mid.add_child(rs)
+	var rv := UI.vbox(6)
+	rv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rs.add_child(rv)
+	_hints = UI.rich()
+	_hints.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rv.add_child(_hints)
 	_result = UI.rich()
 	_result.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_result.custom_minimum_size = Vector2(240, 0)
-	mid.add_child(_result)
+	rv.add_child(_result)
 	v.add_child(mid)
 
 	var deck_row := UI.hbox()
@@ -145,6 +159,27 @@ func _refresh_status() -> void:
 	if rt.mode.show_secrets_counter:
 		parts.append("Секретов: %d" % rt.secrets_left(inspectable))
 	_status.text = "   ".join(parts)
+	_refresh_hints()
+
+
+## Что можно сделать с объектом (в «Нормальном»; в «Шерлоке» — молчим).
+func _refresh_hints() -> void:
+	var rt := GameState.runtime
+	_hints.visible = rt.mode.object_hints
+	if not rt.mode.object_hints:
+		return
+	var h := rt.inspect_hints(inspectable)
+	var lines: PackedStringArray = []
+	if h.left == 0:
+		lines.append("[color=#9fe39f]✔ Здесь вы нашли всё, что можно найти сейчас.[/color]")
+	else:
+		if not h.actions.is_empty():
+			lines.append("💡 Стоит попробовать: " + ", ".join(h.actions.map(func(c): return "[b]«%s»[/b]" % UI.plain(c.title))))
+		if h.ready:
+			lines.append("[color=#ffcf6e]У вас уже есть карты, чтобы найти здесь что-то ещё.[/color]")
+		else:
+			lines.append("[color=#9a9a9a]Похоже, нужна карта, которой у вас пока нет. Вернитесь с новой находкой.[/color]")
+	_hints.text = "\n".join(lines)
 
 
 func _refresh_hand() -> void:
@@ -157,9 +192,12 @@ func _refresh_hand() -> void:
 	var cards := rt.get_cards_for_slot(_selected.definition)
 	_deck_label.text = "Колода: %s%s" % [_deck_name(_selected.definition.kind), "" if not cards.is_empty() else " — пусто"]
 	_remove.visible = _selected.card != null
+	var useful: Array = rt.inspect_hints(inspectable).actions if rt.mode.object_hints else []
 	_hand.show_cards(cards, func(c: CardData):
 		var n := rt.get_charges(c.id)
-		return "Заряды: %d" % n if n >= 0 else "")
+		if n >= 0:
+			return "Заряды: %d" % n
+		return "💡 стоит попробовать" if useful.has(c) else "")
 	var in_other_slots := _slots.filter(func(s): return s != _selected).map(func(s): return s.card)
 	_hand.set_disabled_fn(func(c): return in_other_slots.has(c) or not rt.is_card_usable(c))
 	if _selected.card != null:

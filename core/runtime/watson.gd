@@ -49,6 +49,13 @@ static func _new_location(rt: CaseRuntime, c: CaseData) -> Advice:
 
 
 static func _object(rt: CaseRuntime, c: CaseData) -> Advice:
+	# Сначала настоящие секреты, потом частичные рецепты (они тоже бывают
+	# нужны: «почти верная» комбинация может что-то дать).
+	var a := _object_pass(rt, c, false)
+	return a if a != null else _object_pass(rt, c, true)
+
+
+static func _object_pass(rt: CaseRuntime, c: CaseData, partial: bool) -> Advice:
 	for loc in c.locations:
 		if loc == null or not rt.is_location_available(loc.id):
 			continue
@@ -57,7 +64,7 @@ static func _object(rt: CaseRuntime, c: CaseData) -> Advice:
 				continue
 			var done: Array = rt.state.get_inspectable(insp.id).completed
 			for r in insp.recipes:
-				if r == null or r.partial or r.counts_as_wrong_attempt or done.has(String(r.id)):
+				if r == null or r.partial != partial or r.counts_as_wrong_attempt or done.has(String(r.id)):
 					continue
 				if not ConditionData.all_met(r.requirements, rt):
 					continue

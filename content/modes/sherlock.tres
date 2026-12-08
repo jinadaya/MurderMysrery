@@ -15,6 +15,7 @@ item_charges_multiplier = 1.0
 item_charges_bonus = 0
 deduction_close_hint = false
 watson_hints = 2
+object_hints = false
 deck_slots = 8
 max_tension = 3
 silence_rule = 1

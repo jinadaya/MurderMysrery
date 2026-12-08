@@ -15,6 +15,10 @@ var _taro_btn: Button
 
 func enter(_params: Dictionary) -> void:
 	var rt := GameState.runtime
+	# Проигрыш (или тупик, найденный только что) — сразу на экран итога.
+	if rt.is_case_lost() or rt.check_dead_end():
+		_go_game_over.call_deferred()
+		return
 	var root := UI.margin(16)
 	add_child(UI.full_rect(root))
 	var cols := UI.hbox(16)
@@ -183,6 +187,10 @@ func _refresh_watson_button() -> void:
 	var left := GameState.runtime.watson_left()
 	_watson_btn.text = "🔎 Спросить Ватсона" + ("" if left < 0 else " (%d)" % left)
 	_watson_btn.disabled = left == 0
+
+
+func _go_game_over() -> void:
+	EventBus.screen_requested.emit(&"game_over", {})
 
 
 func _toggle_accuse() -> void:

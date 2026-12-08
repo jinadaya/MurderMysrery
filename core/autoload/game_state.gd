@@ -38,6 +38,8 @@ func _ready() -> void:
 	mode = load(MODE_PRESETS[&"normal"])
 	load_campaign()
 	EventBus.accusation_finished.connect(_on_case_finished)
+	# Тупик проигрывает дело без финала — кампания тоже должна это узнать.
+	EventBus.case_lost.connect(func(_reason): _on_case_finished({}))
 
 
 # --- Кампания -------------------------------------------------------------

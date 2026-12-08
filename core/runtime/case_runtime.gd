@@ -603,6 +603,29 @@ func secrets_left(insp: InspectableData) -> int:
 	return n
 
 
+## Подсказки к объекту для крупного плана (ModeSettings.object_hints).
+## Ничего не меняет. Возвращает:
+##   actions — действия, которые участвуют в ещё не найденных секретах;
+##   ready   — у игрока уже есть карты хотя бы на один секрет;
+##   left    — сколько секретов не найдено (с учётом условий рецептов).
+## Какие именно предметы нужны, подсказка не говорит.
+func inspect_hints(insp: InspectableData) -> Dictionary:
+	var out := {actions = [] as Array[CardData], ready = false, left = 0}
+	var s := state.get_inspectable(insp.id)
+	for r in insp.secret_recipes():
+		if s.completed.has(String(r.id)) or not ConditionData.all_met(r.requirements, self):
+			continue
+		out.left += 1
+		for i in r.slots.size():
+			var sc: SlotCondition = r.slots[i]
+			if sc != null and sc.mode == SlotCondition.Mode.SPECIFIC_CARD and sc.card != null \
+					and sc.card.type == GameTypes.CardType.ACTION and not out.actions.has(sc.card):
+				out.actions.append(sc.card)
+		if not out.ready and not CaseSolver._find_combo(self, insp, r).is_empty():
+			out.ready = true
+	return out
+
+
 ## Главное действие мини-игры: игрок нажал «Применить».
 ## slot_cards — по одной карте (или null) на каждый слот объекта.
 func try_inspect(insp: InspectableData, slot_cards: Array) -> InspectResult:
@@ -712,8 +735,10 @@ func _finish_inspect(insp: InspectableData, res: InspectResult) -> InspectResult
 	return res
 
 
-## Повторное открытие: закрытый объект снова доступен, когда у игрока
-## появилась карта, подходящая к его непройденному рецепту (раздел 5).
+## Новая карта, подходящая к непройденному рецепту объекта, возвращает
+## объекту все попытки (раздел 5): закрытый объект снова открывается, а у
+## открытого восстанавливается счётчик — иначе игрок, потративший попытки
+## до находки, мог бы «сжечь» объект неверной комбинацией с новой картой.
 func _check_reopen(new_card: CardData) -> void:
 	for loc in case_data.locations:
 		if loc == null:
@@ -722,14 +747,18 @@ func _check_reopen(new_card: CardData) -> void:
 			if insp == null:
 				continue
 			var s := state.get_inspectable(insp.id)
-			if not s.locked:
+			if not s.locked and s.wrong_attempts == 0:
 				continue
 			for r in insp.secret_recipes():
 				if not s.completed.has(String(r.id)) and r.uses_card(new_card):
+					var was_locked := s.locked
 					s.locked = false
 					s.wrong_attempts = 0
-					s.reopened = true
-					bus.inspectable_reopened.emit(insp.id)
+					if was_locked:
+						s.reopened = true
+						bus.inspectable_reopened.emit(insp.id)
+					else:
+						bus.inspectable_attempts_restored.emit(insp.id)
 					break
 
 
@@ -812,6 +841,44 @@ func start_interrogation(suspect: SuspectData) -> InterrogationSession:
 # =========================================================================
 #  Финал
 # =========================================================================
+
+## Дело проиграно (неверное обвинение, провал финала, тупик).
+func is_case_lost() -> bool:
+	return state.case_outcome == "closed"
+
+
+## Проиграть дело. reason — см. CaseState.fail_reason.
+func lose_case(reason: String) -> void:
+	if state.case_outcome != "":
+		return
+	state.case_outcome = "closed"
+	state.fail_reason = reason
+	bus.case_lost.emit(reason)
+
+
+## Тупик: Ватсон не видит ни одного шага, а для финала не хватает карт.
+## Тогда дело разваливается. Возвращает true, если дело проиграно сейчас.
+## Вызывает экран карты местности (а не каждое действие), чтобы игрок
+## успел увидеть результат своего последнего хода.
+func check_dead_end() -> bool:
+	if state.case_outcome != "":
+		return false
+	if Watson.advise(self).key != "stuck":
+		return false
+	lose_case("dead_end")
+	return true
+
+
+## Текст причины проигрыша — без разгадки, чтобы дело можно было перепройти.
+static func fail_reason_text(reason: String) -> String:
+	match reason:
+		"wrong_accused": return "Вы обвинили не того человека. Настоящий виновный на свободе — а кто он, вам ещё предстоит понять."
+		"not_convinced": return "Обвинение не убедило: доводов не хватило, а попытки закончились."
+		"accident": return "Дело закрыто как несчастный случай. Вы согласились с официальной версией."
+		"court": return "Суд не принял вашу позицию, дело закрыто."
+		"dead_end": return "Расследование зашло в тупик: идти больше некуда, а улик для обвинения не хватает."
+	return "Дело закрыто, но не раскрыто."
+
 
 func accusation_attempts_left() -> int:
 	if state.case_outcome != "":

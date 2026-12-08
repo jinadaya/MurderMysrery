@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_w0dsy")
 id = &"act_examine"
-title = "Осмотреть"
-description = "Внимательно рассмотреть."
+title = "Изучить следы"
+description = "Рассмотреть поверхность: пятна, следы, раны, отпечатки."
 type = 0
 tags = Array[StringName]([&"осмотр"])

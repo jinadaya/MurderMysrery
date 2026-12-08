@@ -6,6 +6,6 @@
 script = ExtResource("1_xc1y0")
 id = &"act_search"
 title = "Обыскать"
-description = "Перерыть всё внутри."
+description = "Заглянуть внутрь: ящики, карманы, сумки, тайники."
 type = 0
 tags = Array[StringName]([&"обыск"])
