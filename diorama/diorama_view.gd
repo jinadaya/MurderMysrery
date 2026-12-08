@@ -72,6 +72,9 @@ var _closeup_tween: Tween
 var _swoop := {}
 var _hidden_nodes: Array[Node3D] = []
 var _blockers_hidden := false
+## Солнце диорамы и его исходная дальность теней (на время пролёта меняем).
+var _sun: DirectionalLight3D
+var _sun_max_distance := 100.0
 
 
 func _ready() -> void:
@@ -185,7 +188,7 @@ func enter_closeup(insp: InspectableData, slot_count: int) -> InspectMat:
 	var cam := _rig.camera
 	# Узкий объектив издалека почти не отличается от изометрии — поэтому
 	# первый кадр пролёта совпадает с видом диорамы.
-	var fov0 := 1.5
+	var fov0 := 5.0
 	_swoop = {
 		basis0 = cam.global_basis.orthonormalized(), target0 = _rig.global_position,
 		h0 = _rig.ortho_size, fov0 = fov0,
@@ -195,6 +198,9 @@ func enter_closeup(insp: InspectableData, slot_count: int) -> InspectMat:
 		h1 = 2.0 * pose.camera.origin.distance_to(pose.target) * tan(deg_to_rad(closeup_fov) / 2.0),
 	}
 	closeup_camera.far = (_swoop.h0 / 2.0) / tan(deg_to_rad(fov0) / 2.0) + 60.0
+	_sun = _rig.get_node_or_null("Sun") as DirectionalLight3D
+	if _sun:
+		_sun_max_distance = _sun.directional_shadow_max_distance
 	_apply_swoop(0.0)
 	closeup_camera.current = true
 	_run_swoop(0.0, 1.0, func():
@@ -234,6 +240,9 @@ func _finish_closeup_now() -> void:
 		_crisp_cam = null
 	_set_blockers_hidden(false)
 	_hidden_nodes.clear()
+	if _sun:
+		_sun.directional_shadow_max_distance = _sun_max_distance
+		_sun = null
 	_rig.camera.current = true
 	in_closeup = false
 	_swoop = {}
@@ -447,6 +456,13 @@ func _apply_swoop(t: float) -> void:
 		var dir: Vector3 = _swoop.dir0.slerp(_swoop.dir1, clamp(t * 1.4 - 0.2, 0.0, 1.0))
 		room.update_walls(dir)
 	_set_blockers_hidden(t > 0.5)
+	# Тени: у направленного света они рисуются только до max_distance от
+	# камеры. В начале пролёта камера далеко — тени пропадали и «мигали».
+	# Держим дальность ровно такой, чтобы вся комната всегда была в тени.
+	if _sun and room:
+		var reach := room.room_size.length()
+		var to_room := closeup_camera.global_position.distance_to(room.get_focus_point())
+		_sun.directional_shadow_max_distance = to_room + reach
 
 
 func _set_blockers_hidden(v: bool) -> void:
