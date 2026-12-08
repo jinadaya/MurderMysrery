@@ -168,6 +168,10 @@ func _run() -> void:
 	panel._on_apply()
 	await _shot("08_inspect_result")
 	_expect(not panel._last_result.is_empty(), "результат лёг в слот «Результат»")
+	_expect(panel._to_take.size() == 1, "находка лежит в «Результате», пока её не забрали")
+	panel.take_found()
+	await get_tree().create_timer(0.7).timeout
+	_expect(panel._to_take.is_empty() and GameState.runtime.has_card(&"ev_footprint"), "находку забрали в колоду")
 	# Колода по типу слота: выбран слот «Предмет» -> в руке только предметы.
 	panel.select_slot(panel._slots[1])
 	var tools_only := panel._hand._views.values().all(func(v): return v.card.type == GameTypes.CardType.ITEM)
