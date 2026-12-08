@@ -338,12 +338,16 @@ func _check_solution() -> void:
 		if ans == null:
 			_warn("В решении нет пункта «%s»." % name)
 			continue
-		var ways := ans.accepted_cards.size() + ans.accepted_tags.size()
-		if ways < 2 and link != GameTypes.ChainLink.PLACE:
+		var ways := ans.accepted_cards.size() + ans.accepted_tags.size() + ans.fallback_cards.size() + ans.fallback_tags.size()
+		# Место и время — один точный ответ, правило двух путей к ним не применяется.
+		if ways < 2 and link != GameTypes.ChainLink.PLACE and link != GameTypes.ChainLink.TIME:
 			_warn("Пункт «%s» доказывается меньше чем двумя путями (правило двух путей)." % name)
-		for c in ans.accepted_cards:
+		for c in ans.accepted_cards + ans.fallback_cards:
 			if c != null and not DuelRules.can_place_in_link(link, c):
-				_err("Карту %s нельзя положить в пункт «%s» (не тот тип карты)." % [c.id, name])
+				var why := " Во «Время» кладутся только карты времени («18:00»)." if link == GameTypes.ChainLink.TIME else ""
+				_err("Карту %s нельзя положить в пункт «%s» (не тот тип карты).%s" % [c.id, name, why])
+		if ans.has_fallback() and ans.accepted_cards.is_empty() and ans.accepted_tags.is_empty():
+			_warn("Пункт «%s»: есть только запасные карты, а главной (самого предмета) нет." % name)
 
 
 static func _sub_resources(r: Resource) -> Array:

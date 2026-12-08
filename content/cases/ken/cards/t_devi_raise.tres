@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="CardData" format=3]
 
 [ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="1_y57c8"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/time_1830.tres" id="2_0nqgn"]
 
 [resource]
 script = ExtResource("1_y57c8")
@@ -9,3 +10,4 @@ title = "«Уволил его за жадность»"
 description = "Деви: Кен требовал **надбавку**."
 type = 4
 tags = Array[StringName]([&"деви"])
+reveals = Array[ExtResource("1_y57c8")]([ExtResource("2_0nqgn")])

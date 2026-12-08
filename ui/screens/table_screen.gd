@@ -379,7 +379,7 @@ func _refresh_accusation() -> void:
 		if selected_link < 0 or not a.can_change(selected_link):
 			selected_link = _first_free_link()
 		if selected_link >= 0:
-			_hand_label.text = "Пункт «%s»: выберите карту." % GameTypes.chain_link_name(selected_link)
+			_hand_label.text = _link_prompt(selected_link)
 			_hand.show_cards(a.cards_for_link(selected_link))
 			if a.placed.has(selected_link):
 				_hand.set_selected(a.placed[selected_link].id)
@@ -448,6 +448,16 @@ func _link_view(link: int) -> Control:
 		_clickable(empty, select_link.bind(link))
 		box.add_child(empty)
 	return box
+
+
+## Что класть в пункт вашей версии.
+static func _link_prompt(link: int) -> String:
+	match link:
+		GameTypes.ChainLink.TIME:
+			return "Пункт «Время»: когда преступник сделал своё дело? Положите карту времени."
+		GameTypes.ChainLink.WEAPON:
+			return "Пункт «Орудие»: чем убили? Нашли сам предмет — кладите его, не нашли — улику, которая на него указывает."
+	return "Пункт «%s»: выберите карту." % GameTypes.chain_link_name(link)
 
 
 func _first_free_link() -> int:

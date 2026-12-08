@@ -1,190 +1,196 @@
 [gd_resource type="Resource" script_class="SuspectData" format=3]
 
-[ext_resource type="Script" path="res://core/data/dialogue/dialogue_line.gd" id="1_gux0b"]
-[ext_resource type="Script" path="res://core/data/conditions/condition_data.gd" id="2_1k1cp"]
-[ext_resource type="Script" path="res://core/data/effects/effect_data.gd" id="3_fykvg"]
-[ext_resource type="Script" path="res://core/data/dialogue/dialogue_data.gd" id="4_wm6va"]
-[ext_resource type="Script" path="res://core/data/suspects/suspect_card_data.gd" id="5_htubt"]
-[ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="6_55f7p"]
-[ext_resource type="Resource" path="res://content/cases/ken/cards/t_devi_office.tres" id="7_j3hgw"]
-[ext_resource type="Resource" path="res://content/cases/ken/cards/c_devi_locker.tres" id="8_ry6lh"]
-[ext_resource type="Script" path="res://core/data/conditions/has_card_condition.gd" id="9_hrqp2"]
-[ext_resource type="Resource" path="res://content/cases/ken/cards/t_shonny_saw_devi.tres" id="10_x1bsw"]
-[ext_resource type="Script" path="res://core/data/conditions/any_of_condition.gd" id="11_dplpu"]
-[ext_resource type="Resource" path="res://content/cases/ken/cards/t_iva_saw_devi.tres" id="12_r523y"]
-[ext_resource type="Resource" path="res://content/cases/ken/cards/ev_tax_letter.tres" id="13_m0i36"]
-[ext_resource type="Resource" path="res://content/cases/ken/cards/ev_double_invoices.tres" id="14_kec11"]
-[ext_resource type="Resource" path="res://content/cases/ken/cards/c_iva_invoices.tres" id="15_ief7u"]
-[ext_resource type="Resource" path="res://content/cases/ken/cards/t_iva_docs.tres" id="16_mreyv"]
-[ext_resource type="Resource" path="res://content/cases/ken/cards/t_iva_ken_asked.tres" id="17_tc4cx"]
-[ext_resource type="Resource" path="res://content/cases/ken/cards/know_customs.tres" id="18_wb5if"]
-[ext_resource type="Script" path="res://core/data/effects/give_card_effect.gd" id="19_yai04"]
-[ext_resource type="Resource" path="res://content/cases/ken/cards/ev_blister.tres" id="20_u4q0s"]
-[ext_resource type="Resource" path="res://content/cases/ken/cards/ev_leaflet_devi.tres" id="21_xhwew"]
-[ext_resource type="Resource" path="res://content/cases/ken/cards/ev_leaflet_ken.tres" id="22_bqmlq"]
-[ext_resource type="Resource" path="res://content/cases/ken/cards/t_iva_pills.tres" id="23_3shjy"]
-[ext_resource type="Resource" path="res://content/cases/ken/cards/p_iva.tres" id="24_bk7k2"]
-[ext_resource type="Script" path="res://core/data/suspects/suspect_data.gd" id="25_3kp4f"]
-[ext_resource type="Script" path="res://core/data/suspects/story_statement_data.gd" id="26_vuuhu"]
+[ext_resource type="Script" path="res://core/data/dialogue/dialogue_line.gd" id="1_1k1cp"]
+[ext_resource type="Script" path="res://core/data/conditions/condition_data.gd" id="2_fykvg"]
+[ext_resource type="Script" path="res://core/data/effects/effect_data.gd" id="3_wm6va"]
+[ext_resource type="Script" path="res://core/data/dialogue/dialogue_data.gd" id="4_htubt"]
+[ext_resource type="Script" path="res://core/data/suspects/suspect_card_data.gd" id="5_55f7p"]
+[ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="6_j3hgw"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/t_devi_office.tres" id="7_ry6lh"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/c_devi_locker.tres" id="8_hrqp2"]
+[ext_resource type="Script" path="res://core/data/conditions/has_card_condition.gd" id="9_x1bsw"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/t_shonny_saw_devi.tres" id="10_dplpu"]
+[ext_resource type="Script" path="res://core/data/conditions/any_of_condition.gd" id="11_r523y"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/t_iva_saw_devi.tres" id="12_m0i36"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/ev_tax_letter.tres" id="13_kec11"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/ev_double_invoices.tres" id="14_ief7u"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/c_iva_invoices.tres" id="15_mreyv"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/t_iva_docs.tres" id="16_tc4cx"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/t_iva_ken_asked.tres" id="17_wb5if"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/know_customs.tres" id="18_yai04"]
+[ext_resource type="Script" path="res://core/data/effects/give_card_effect.gd" id="19_u4q0s"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/time_1830.tres" id="20_xhwew"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/ev_blister.tres" id="21_bqmlq"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/ev_leaflet_devi.tres" id="22_3shjy"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/ev_leaflet_ken.tres" id="23_bk7k2"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/t_iva_pills.tres" id="24_3kp4f"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/p_iva.tres" id="25_vuuhu"]
+[ext_resource type="Script" path="res://core/data/suspects/suspect_data.gd" id="26_6186c"]
+[ext_resource type="Script" path="res://core/data/suspects/story_statement_data.gd" id="27_4wt67"]
 
-[sub_resource type="Resource" id="Resource_6186c"]
-script = ExtResource("1_gux0b")
+[sub_resource type="Resource" id="Resource_byrb4"]
+script = ExtResource("1_1k1cp")
 text = "У меня приёмка, давайте быстрее."
 
-[sub_resource type="Resource" id="Resource_4wt67"]
-script = ExtResource("1_gux0b")
+[sub_resource type="Resource" id="Resource_6egm7"]
+script = ExtResource("1_1k1cp")
 trigger = &"miss"
 text = "Не понимаю, при чём тут это."
 
-[sub_resource type="Resource" id="Resource_byrb4"]
-script = ExtResource("1_gux0b")
+[sub_resource type="Resource" id="Resource_gstkf"]
+script = ExtResource("1_1k1cp")
 trigger = &"repeat"
 text = "Я уже сказала."
 
-[sub_resource type="Resource" id="Resource_6egm7"]
-script = ExtResource("1_gux0b")
+[sub_resource type="Resource" id="Resource_lt1gb"]
+script = ExtResource("1_1k1cp")
 trigger = &"silent"
 text = "Мне нужно работать. Всё."
 
-[sub_resource type="Resource" id="Resource_gstkf"]
-script = ExtResource("1_gux0b")
+[sub_resource type="Resource" id="Resource_6uyk7"]
+script = ExtResource("1_1k1cp")
 trigger = &"contradiction"
 text = "Ладно… Только не говорите Деви, что это я сказала."
 
-[sub_resource type="Resource" id="Resource_lt1gb"]
-script = ExtResource("1_gux0b")
+[sub_resource type="Resource" id="Resource_e7vu8"]
+script = ExtResource("1_1k1cp")
 trigger = &"accused"
 text = "Я?! Я весь вечер сидела у себя!"
 
-[sub_resource type="Resource" id="Resource_6uyk7"]
-script = ExtResource("1_gux0b")
+[sub_resource type="Resource" id="Resource_q35nu"]
+script = ExtResource("1_1k1cp")
 trigger = &"deflect"
 text = "Это правда."
 
-[sub_resource type="Resource" id="Resource_e7vu8"]
-script = ExtResource("1_gux0b")
+[sub_resource type="Resource" id="Resource_ub2bc"]
+script = ExtResource("1_1k1cp")
 trigger = &"acquitted"
 text = "Я же говорила."
 
-[sub_resource type="Resource" id="Resource_q35nu"]
-script = ExtResource("4_wm6va")
-lines = Array[ExtResource("1_gux0b")]([SubResource("Resource_6186c"), SubResource("Resource_4wt67"), SubResource("Resource_byrb4"), SubResource("Resource_6egm7"), SubResource("Resource_gstkf"), SubResource("Resource_lt1gb"), SubResource("Resource_6uyk7"), SubResource("Resource_e7vu8")])
+[sub_resource type="Resource" id="Resource_mkyri"]
+script = ExtResource("4_htubt")
+lines = Array[ExtResource("1_1k1cp")]([SubResource("Resource_byrb4"), SubResource("Resource_6egm7"), SubResource("Resource_gstkf"), SubResource("Resource_lt1gb"), SubResource("Resource_6uyk7"), SubResource("Resource_e7vu8"), SubResource("Resource_q35nu"), SubResource("Resource_ub2bc")])
 
-[sub_resource type="Resource" id="Resource_ub2bc"]
-script = ExtResource("5_htubt")
+[sub_resource type="Resource" id="Resource_vpark"]
+script = ExtResource("5_55f7p")
 id = &"where"
 question = "Где вы были около 19:40?"
 text = "В **приёмной** у кабинета Деви, весь вечер."
 
-[sub_resource type="Resource" id="Resource_mkyri"]
-script = ExtResource("5_htubt")
+[sub_resource type="Resource" id="Resource_7pxpl"]
+script = ExtResource("5_55f7p")
 id = &"where_office"
 text = "После ссоры Деви не выходил. Дверь его кабинета — напротив моего стола."
-reveals_testimony = ExtResource("7_j3hgw")
+reveals_testimony = ExtResource("7_ry6lh")
 parent = &"where"
 keyword = "приёмной"
 
-[sub_resource type="Resource" id="Resource_vpark"]
-script = ExtResource("9_hrqp2")
-card = ExtResource("8_ry6lh")
-
-[sub_resource type="Resource" id="Resource_7pxpl"]
-script = ExtResource("9_hrqp2")
-card = ExtResource("10_x1bsw")
-
 [sub_resource type="Resource" id="Resource_qkb64"]
-script = ExtResource("11_dplpu")
-conditions = Array[ExtResource("2_1k1cp")]([SubResource("Resource_vpark"), SubResource("Resource_7pxpl")])
+script = ExtResource("9_x1bsw")
+card = ExtResource("8_hrqp2")
 
 [sub_resource type="Resource" id="Resource_ktgmh"]
-script = ExtResource("5_htubt")
-id = &"where_six"
-text = "В шесть? Я ходила на склад ругаться с уборщицей. Когда возвращалась, Деви шёл со стороны **раздевалки** и нёс какой-то **пакет**."
-reveals_testimony = ExtResource("12_r523y")
-parent = &"where"
-keyword = "шесть часов"
-conditions = Array[ExtResource("2_1k1cp")]([SubResource("Resource_qkb64")])
+script = ExtResource("9_x1bsw")
+card = ExtResource("10_dplpu")
 
 [sub_resource type="Resource" id="Resource_7ra3l"]
-script = ExtResource("5_htubt")
+script = ExtResource("11_r523y")
+conditions = Array[ExtResource("2_fykvg")]([SubResource("Resource_qkb64"), SubResource("Resource_ktgmh")])
+
+[sub_resource type="Resource" id="Resource_55nyg"]
+script = ExtResource("5_55f7p")
+id = &"where_six"
+text = "В шесть? Я ходила на склад ругаться с уборщицей. Когда возвращалась, Деви шёл со стороны **раздевалки** и нёс какой-то **пакет**."
+reveals_testimony = ExtResource("12_m0i36")
+parent = &"where"
+keyword = "шесть часов"
+conditions = Array[ExtResource("2_fykvg")]([SubResource("Resource_7ra3l")])
+
+[sub_resource type="Resource" id="Resource_hju0t"]
+script = ExtResource("5_55f7p")
 id = &"doing"
 kind = 1
 question = "Что вы делали сегодня вечером?"
 text = "Сверяла **накладные**. У нас всё строго по документам."
-reveals_testimony = ExtResource("16_mreyv")
+reveals_testimony = ExtResource("16_tc4cx")
 defense = "Я свою работу знаю."
-contradicted_by = Array[ExtResource("6_55f7p")]([ExtResource("13_m0i36"), ExtResource("14_kec11")])
-contradiction_card = ExtResource("15_ief7u")
+contradicted_by = Array[ExtResource("6_j3hgw")]([ExtResource("13_kec11"), ExtResource("14_ief7u")])
+contradiction_card = ExtResource("15_mreyv")
 
-[sub_resource type="Resource" id="Resource_55nyg"]
-script = ExtResource("5_htubt")
+[sub_resource type="Resource" id="Resource_vonhw"]
+script = ExtResource("5_55f7p")
 id = &"doing_truth"
 text = "Да, подписывала двойные. Деви велел, я боялась. Кен расспрашивал меня про них… и про **пометки** на ящиках."
-reveals_testimony = ExtResource("17_tc4cx")
+reveals_testimony = ExtResource("17_wb5if")
 parent = &"doing"
 opened_by_contradiction = true
 
-[sub_resource type="Resource" id="Resource_hju0t"]
-script = ExtResource("19_yai04")
-card = ExtResource("18_wb5if")
+[sub_resource type="Resource" id="Resource_arrjj"]
+script = ExtResource("19_u4q0s")
+card = ExtResource("18_yai04")
 
-[sub_resource type="Resource" id="Resource_vonhw"]
-script = ExtResource("5_htubt")
+[sub_resource type="Resource" id="Resource_hnj70"]
+script = ExtResource("5_55f7p")
 id = &"doing_marks"
 text = "Синяя пометка — по документам. Красная — мимо таможни. Вот, смотрите, как их читать."
 parent = &"doing_truth"
 keyword = "пометки"
-on_reveal_effects = Array[ExtResource("3_fykvg")]([SubResource("Resource_hju0t")])
+on_reveal_effects = Array[ExtResource("3_wm6va")]([SubResource("Resource_arrjj")])
 
-[sub_resource type="Resource" id="Resource_arrjj"]
-script = ExtResource("5_htubt")
+[sub_resource type="Resource" id="Resource_k20xo"]
+script = ExtResource("5_55f7p")
 id = &"saw"
 question = "Видели Кена сегодня?"
 text = "Слышала, как они с Деви **ругались**."
 
-[sub_resource type="Resource" id="Resource_hnj70"]
-script = ExtResource("5_htubt")
+[sub_resource type="Resource" id="Resource_50dcy"]
+script = ExtResource("19_u4q0s")
+card = ExtResource("20_xhwew")
+
+[sub_resource type="Resource" id="Resource_2a4p6"]
+script = ExtResource("5_55f7p")
 id = &"saw_fight"
-text = "Деви кричал, что Кен лезет не в своё дело."
+text = "В **18:30**. Деви кричал, что Кен лезет не в своё дело."
 parent = &"saw"
 keyword = "ругались"
+on_reveal_effects = Array[ExtResource("3_wm6va")]([SubResource("Resource_50dcy")])
 
-[sub_resource type="Resource" id="Resource_k20xo"]
-script = ExtResource("5_htubt")
+[sub_resource type="Resource" id="Resource_txt10"]
+script = ExtResource("5_55f7p")
 id = &"saw_pills"
 text = "Таблетки… Вчера Деви спрашивал меня, чем **лечится** Кен. Я и сказала — от давления."
-reveals_testimony = ExtResource("23_3shjy")
+reveals_testimony = ExtResource("24_3kp4f")
 parent = &"saw"
-opened_by_cards = Array[ExtResource("6_55f7p")]([ExtResource("20_u4q0s"), ExtResource("21_xhwew"), ExtResource("22_bqmlq")])
+opened_by_cards = Array[ExtResource("6_j3hgw")]([ExtResource("21_bqmlq"), ExtResource("22_3shjy"), ExtResource("23_bk7k2")])
 
-[sub_resource type="Resource" id="Resource_50dcy"]
-script = ExtResource("26_vuuhu")
+[sub_resource type="Resource" id="Resource_0olrm"]
+script = ExtResource("27_4wt67")
 id = &"i1830"
 time = "18:30"
 text = "Я слышала ссору из **приёмной**."
 defense = "Кричали так, что дрожало стекло."
 
-[sub_resource type="Resource" id="Resource_2a4p6"]
-script = ExtResource("26_vuuhu")
+[sub_resource type="Resource" id="Resource_7r2nv"]
+script = ExtResource("27_4wt67")
 id = &"i_evening"
 time = "18:45–19:40"
 text = "Весь вечер я сидела в приёмной, Деви не выходил."
 defense = "Дверь кабинета напротив моего стола, я бы увидела."
 
-[sub_resource type="Resource" id="Resource_txt10"]
-script = ExtResource("26_vuuhu")
+[sub_resource type="Resource" id="Resource_ibq0s"]
+script = ExtResource("27_4wt67")
 id = &"i_docs"
 time = "—"
 text = "**Накладные** я подписывала, потому что велел Деви."
 defense = "Да, подписывала и боялась. Но к Кену в раздевалку я не ходила."
 
 [resource]
-script = ExtResource("25_3kp4f")
+script = ExtResource("26_6186c")
 id = &"iva"
 display_name = "Ива Росс"
 description = "Кладовщица. Прижимает к груди папку с накладными."
 placeholder_color = Color(0.8, 0.7, 0.35, 1)
-person_card = ExtResource("24_bk7k2")
-hand = Array[ExtResource("5_htubt")]([SubResource("Resource_ub2bc"), SubResource("Resource_mkyri"), SubResource("Resource_ktgmh"), SubResource("Resource_7ra3l"), SubResource("Resource_55nyg"), SubResource("Resource_vonhw"), SubResource("Resource_arrjj"), SubResource("Resource_hnj70"), SubResource("Resource_k20xo")])
-dialogue = SubResource("Resource_q35nu")
-story = Array[ExtResource("26_vuuhu")]([SubResource("Resource_50dcy"), SubResource("Resource_2a4p6"), SubResource("Resource_txt10")])
+person_card = ExtResource("25_vuuhu")
+hand = Array[ExtResource("5_55f7p")]([SubResource("Resource_vpark"), SubResource("Resource_7pxpl"), SubResource("Resource_55nyg"), SubResource("Resource_hju0t"), SubResource("Resource_vonhw"), SubResource("Resource_hnj70"), SubResource("Resource_k20xo"), SubResource("Resource_2a4p6"), SubResource("Resource_txt10")])
+dialogue = SubResource("Resource_mkyri")
+story = Array[ExtResource("27_4wt67")]([SubResource("Resource_0olrm"), SubResource("Resource_7r2nv"), SubResource("Resource_ibq0s")])

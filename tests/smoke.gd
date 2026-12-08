@@ -212,7 +212,7 @@ func _run() -> void:
 	await _shot("10b_accusation_selected")
 	_expect(table.accusation.phase == AccusationSession.Phase.STORY, "финал начинается с версии обвиняемого")
 	var rt := GameState.runtime
-	for id in ["c_cook_lied", "ev_footprint", "ev_receipt", "pl_living_room", "ev_ash_knife"]:
+	for id in ["c_cook_lied", "ev_footprint", "ev_receipt", "pl_living_room", "ev_ash_knife", "time_2000"]:
 		rt.give_card(c.get_card(id))
 	table._on_card(c.get_card(&"c_cook_lied"))
 	await _shot("10c_accusation_retreat")
@@ -221,10 +221,13 @@ func _run() -> void:
 	await _shot("10d_version_phase")
 	_expect(table.accusation.phase == AccusationSession.Phase.VERSION, "защита рухнула — ваша версия")
 	for pair in [[GameTypes.ChainLink.MOTIVE, "ev_receipt"], [GameTypes.ChainLink.PLACE, "pl_living_room"],
-			[GameTypes.ChainLink.TIME, "c_cook_lied"], [GameTypes.ChainLink.WEAPON, "ev_ash_knife"]]:
+			[GameTypes.ChainLink.TIME, "time_2000"], [GameTypes.ChainLink.WEAPON, "ev_ash_knife"]]:
 		table.select_link(pair[0])
 		table._on_card(c.get_card(pair[1]))
 	await _shot("10e_version_filled")
+	table.select_link(GameTypes.ChainLink.TIME)
+	_expect(table.accusation.cards_for_link(GameTypes.ChainLink.TIME).all(func(x): return x.type == GameTypes.CardType.TIME), "во «Время» предлагаются только карты времени")
+	await _shot("10e_version_time")
 	table._present()
 	await _shot("10f_confession")
 	_expect(table.accusation.status == AccusationSession.Status.CONFESSION, "признание через интерфейс")

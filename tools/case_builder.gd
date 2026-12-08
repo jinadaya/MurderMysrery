@@ -49,6 +49,30 @@ func card(id: String, title: String, type: CT, desc: String, tags: Array, charge
 	return cards[id]
 
 
+## Карта времени («18:00»): только её можно положить в пункт «Время».
+func time_card(time: String, desc: String) -> CardData:
+	return card("time_" + time.replace(":", ""), time, CT.TIME, desc, ["время"])
+
+
+## Карта id приносит с собой эти карты (обычно карты времени).
+## Вызывайте после того, как созданы и та, и другие.
+func reveals(id: String, ids: Array) -> void:
+	var c: CardData = cards[id]
+	c.reveals.clear()
+	for x in ids:
+		c.reveals.append(cards[x])
+	cards[id] = _save(c, c.resource_path)
+
+
+## Ответ для орудия: main — сам предмет, fallback — карты, которые
+## засчитываются, если предмет не найден («Колотая рана»).
+func weapon_answer(main: Array, fallback: Array) -> ChainLinkAnswer:
+	var a := answer(L.WEAPON, main)
+	for id in fallback:
+		a.fallback_cards.append(cards[id])
+	return a
+
+
 func give(id: String) -> GiveCardEffect:
 	var e := GiveCardEffect.new()
 	e.card = cards[id]

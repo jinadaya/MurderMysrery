@@ -135,6 +135,9 @@ func give_card(card: CardData) -> void:
 	if card.is_campaign_thread():
 		bus.taro_thread_found.emit(card.campaign_thread, card)
 		notify_event(TriggerData.Event.TARO_THREAD_FOUND, card.campaign_thread)
+	# Карты, которые приходят вместе с этой (например, «18:00» к показанию).
+	for extra in card.reveals:
+		give_card(extra)
 
 
 func remove_card(card_id: StringName) -> void:
@@ -274,11 +277,12 @@ func trigger_hint(trigger: StringName) -> HintData:
 #  Доска выводов
 # =========================================================================
 
-## Карты, которые можно класть на доску: всё, кроме действий.
+## Карты, которые можно класть на доску: всё, кроме действий и карт времени
+## (время нужно только для вашей версии в финале).
 func get_board_cards() -> Array[CardData]:
 	var out: Array[CardData] = []
 	for c in get_hand():
-		if c.type != GameTypes.CardType.ACTION:
+		if c.type != GameTypes.CardType.ACTION and c.type != GameTypes.CardType.TIME:
 			out.append(c)
 	return out
 

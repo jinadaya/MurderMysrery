@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="CardData" format=3]
 
 [ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="1_wo08q"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/time_2000.tres" id="2_xe8wc"]
 
 [resource]
 script = ExtResource("1_wo08q")
@@ -9,3 +10,4 @@ title = "Повар солгал про кухню"
 description = "В **восемь** он был не на кухне, а в **саду**."
 type = 5
 tags = Array[StringName]([&"ложь", &"повар"])
+reveals = Array[ExtResource("1_wo08q")]([ExtResource("2_xe8wc")])

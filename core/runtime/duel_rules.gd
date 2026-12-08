@@ -38,7 +38,8 @@ static func link_accepts_type(link: GameTypes.ChainLink, card_type: GameTypes.Ca
 		GameTypes.ChainLink.PLACE:
 			return card_type in [GameTypes.CardType.PLACE, GameTypes.CardType.TESTIMONY, GameTypes.CardType.CONTRADICTION, GameTypes.CardType.DEDUCTION]
 		GameTypes.ChainLink.TIME:
-			return card_type in [GameTypes.CardType.EVIDENCE, GameTypes.CardType.TESTIMONY, GameTypes.CardType.CONTRADICTION, GameTypes.CardType.DEDUCTION]
+			# Время выкладывают точно: только карта времени («18:00»).
+			return card_type == GameTypes.CardType.TIME
 		GameTypes.ChainLink.WEAPON:
 			return card_type in [GameTypes.CardType.EVIDENCE, GameTypes.CardType.ITEM, GameTypes.CardType.TESTIMONY, GameTypes.CardType.DEDUCTION]
 	return false
@@ -49,10 +50,22 @@ static func can_place_in_link(link: GameTypes.ChainLink, card: CardData) -> bool
 
 
 ## Сколько пунктов версии совпали с решением дела. placed: link -> CardData.
-static func count_correct(case_data: CaseData, placed: Dictionary) -> int:
+## hand — карты игрока: если предмет убийства не найден, в «Орудие»
+## засчитывается и запасная карта (ChainLinkAnswer.fallback_cards).
+static func count_correct(case_data: CaseData, placed: Dictionary, hand: Array = []) -> int:
 	var n := 0
 	for link in placed:
 		var ans := case_data.answer_for(link)
-		if ans != null and ans.accepts(placed[link]):
+		if ans != null and ans.accepts(placed[link], _with_placed(hand, placed)):
 			n += 1
 	return n
+
+
+## Выложенные в версию карты тоже считаются «в руке» (на случай, если
+## интерфейс убирает их из руки).
+static func _with_placed(hand: Array, placed: Dictionary) -> Array:
+	var out := hand.duplicate()
+	for l in placed:
+		if not out.has(placed[l]):
+			out.append(placed[l])
+	return out

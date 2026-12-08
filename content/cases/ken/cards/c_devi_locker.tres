@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="CardData" format=3]
 
 [ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="1_oii4r"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/time_1800.tres" id="2_mmtr4"]
 
 [resource]
 script = ExtResource("1_oii4r")
@@ -9,3 +10,4 @@ title = "Деви был у раздевалки в 18:00"
 description = "Деви соврал: в **шесть** он был у **раздевалки**."
 type = 5
 tags = Array[StringName]([&"деви", &"раздевалка", &"деви_в_шесть"])
+reveals = Array[ExtResource("1_oii4r")]([ExtResource("2_mmtr4")])
