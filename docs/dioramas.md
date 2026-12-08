@@ -57,7 +57,9 @@ DioramaView (Control, diorama/diorama_view.tscn)
 5. **Персонажи.** Узел `Character3D` с полем `suspect` (см. ниже).
 6. **Объекты со слотами.** Добавьте узел `Interactable3D` (можно дочерним стене), в поле
    `inspectable` перетащите `.tres` объекта. Внутрь положите модель и обязательно
-   `CollisionShape3D` — по нему ловится клик.
+   `CollisionShape3D` — по нему ловится клик. При клике камера подойдёт к объекту
+   и положит перед ним коврик с картами; откуда подходить, если не от стены,
+   задаёт поле `closeup_direction` (подробнее — в graphics_and_ui.md).
 7. Сохраните сцену в `content/cases/<дело>/dioramas/` и укажите её в `LocationData.diorama_scene`.
 
 Быстро посмотреть комнату без дела: откройте `diorama/diorama_sandbox.tscn`,

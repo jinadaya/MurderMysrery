@@ -117,7 +117,7 @@ func test_cards_for_slot_split_by_type() -> void:
 	var actions := rt.get_cards_for_slot(action_slot)
 	check(actions.all(func(c): return c.type == GameTypes.CardType.ACTION) and actions.size() == 2, "слот «Действие» — только действия")
 	var tools := rt.get_cards_for_slot(tool_slot)
-	check(tools.size() == 1 and tools[0] == f.lamp, "слот «Инструмент» — только предметы")
+	check(tools.size() == 1 and tools[0] == f.lamp, "слот «Предмет» — только предметы")
 	var any := SlotDefinition.make(GameTypes.SlotKind.ANY)
 	check(rt.get_cards_for_slot(any).has(f.footprint), "слот «Любая карта» — и улики тоже")
 

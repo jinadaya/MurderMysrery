@@ -66,7 +66,7 @@ content/cases/<id_дела>/
 Файл `InspectableData` в `inspectables/`.
 
 1. Заполните `id`, `title`, `description` (с подсказкой на верную карту!).
-2. **Slots**: добавьте `SlotDefinition` на каждый слот. Камин: `[Действие, Инструмент]`.
+2. **Slots**: добавьте `SlotDefinition` на каждый слот. Камин: `[Действие, Предмет]`.
 3. **Recipes**: добавьте `RecipeData`. В нём:
    * `id` — например `search_lamp`;
    * `slots` — по `SlotCondition` на каждый слот объекта (по порядку);

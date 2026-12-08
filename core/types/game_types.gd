@@ -91,7 +91,7 @@ static func chain_link_name(l: int) -> String:
 static func slot_kind_name(k: int) -> String:
 	match k:
 		SlotKind.ACTION: return "Действие"
-		SlotKind.TOOL: return "Инструмент"
+		SlotKind.TOOL: return "Предмет"
 		SlotKind.KNOWLEDGE: return "Знание"
 		SlotKind.ANY: return "Любая карта"
 	return "?"

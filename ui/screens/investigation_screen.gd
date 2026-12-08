@@ -14,6 +14,7 @@ func enter(params: Dictionary) -> void:
 	_diorama = DIORAMA.instantiate()
 	add_child(_diorama)
 	_panel = InspectPanel.new()
+	_panel.diorama = _diorama
 	add_child(_panel)
 	_diorama.back_pressed.connect(func(): EventBus.screen_requested.emit(&"map", {}))
 	_panel.closed.connect(_on_panel_closed)
@@ -24,8 +25,9 @@ func enter(params: Dictionary) -> void:
 
 
 func _on_activated(insp: InspectableData) -> void:
+	if _panel.visible:
+		return
 	_diorama.input_locked = true
-	_diorama.focus_inspectable(insp)
 	_panel.open(insp)
 
 
@@ -39,7 +41,6 @@ func _on_character(suspect: SuspectData) -> void:
 
 func _on_panel_closed() -> void:
 	_diorama.input_locked = false
-	_diorama.reset_focus()
 
 
 func _unhandled_input(event: InputEvent) -> void:
