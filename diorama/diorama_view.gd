@@ -60,7 +60,7 @@ signal closeup_left
 ## Зазор между объектом и дальним краем коврика (по полу).
 @export var closeup_mat_gap := 0.25
 ## Длительность пролёта камеры.
-@export var closeup_duration := 0.7
+@export var closeup_duration := 0.8
 
 ## Открыт ли сейчас крупный план (или камера летит к нему/от него).
 var in_closeup := false
@@ -71,6 +71,7 @@ var _crisp_cam: Camera3D
 var _closeup_tween: Tween
 var _swoop := {}
 var _hidden_nodes: Array[Node3D] = []
+var _blockers_hidden := false
 
 
 func _ready() -> void:
@@ -170,8 +171,6 @@ func enter_closeup(insp: InspectableData, slot_count: int) -> InspectMat:
 	for f in mat.all_faces() + [mat.rug]:
 		f.set_alpha(0.0)
 
-	if room:
-		room.update_walls(pose.forward)
 	_hide_blockers(pose, node)
 
 	closeup_camera = Camera3D.new()
@@ -184,12 +183,15 @@ func enter_closeup(insp: InspectableData, slot_count: int) -> InspectMat:
 	_crisp_cam.global_transform = pose.mat_camera
 
 	var cam := _rig.camera
-	var fov0 := 10.0
+	# Узкий объектив издалека почти не отличается от изометрии — поэтому
+	# первый кадр пролёта совпадает с видом диорамы.
+	var fov0 := 1.5
 	_swoop = {
 		basis0 = cam.global_basis.orthonormalized(), target0 = _rig.global_position,
 		h0 = _rig.ortho_size, fov0 = fov0,
 		basis1 = pose.camera.basis, target1 = pose.target,
 		fov1 = closeup_fov,
+		dir0 = _rig.view_dir(), dir1 = pose.forward,
 		h1 = 2.0 * pose.camera.origin.distance_to(pose.target) * tan(deg_to_rad(closeup_fov) / 2.0),
 	}
 	closeup_camera.far = (_swoop.h0 / 2.0) / tan(deg_to_rad(fov0) / 2.0) + 60.0
@@ -211,7 +213,9 @@ func exit_closeup() -> void:
 		return
 	if mat:
 		for f in mat.all_faces() + [mat.rug]:
-			f.set_alpha(0.0)
+			var tw := create_tween()
+			tw.tween_method(f.set_alpha, f.get_alpha(), 0.0, 0.15)
+	_set_overlay_visible(true)
 	_run_swoop(1.0, 0.0, _finish_closeup_now)
 
 
@@ -228,17 +232,11 @@ func _finish_closeup_now() -> void:
 		_crisp_box.queue_free()
 		_crisp_box = null
 		_crisp_cam = null
-	for n in _hidden_nodes:
-		if not is_instance_valid(n):
-			continue
-		if n is Interactable3D:
-			n.hidden_for_closeup = false
-		else:
-			n.visible = true
+	_set_blockers_hidden(false)
 	_hidden_nodes.clear()
 	_rig.camera.current = true
 	in_closeup = false
-	_set_overlay_visible(true)
+	_swoop = {}
 	_update_walls()
 	closeup_left.emit()
 
@@ -363,8 +361,8 @@ func _visual_aabb(node: Node3D) -> AABB:
 	return out
 
 
-## Прячем персонажей и другие предметы, которые стоят на коврике или
-## между ним и камерой (иначе тело на полу закроет карты).
+## Находим персонажей и предметы между камерой и объектом. Прячутся они
+## посреди пролёта (_set_blockers_hidden), а не в первом кадре — без рывка.
 func _hide_blockers(pose: Dictionary, keep: Node) -> void:
 	if room == null:
 		return
@@ -386,10 +384,6 @@ func _hide_blockers(pose: Dictionary, keep: Node) -> void:
 		if box.size != Vector3.ZERO:
 			r += max(box.size.x, box.size.z) / 2.0
 		if seg.distance_to(p) < r and p.distance_to(b) > 0.3:
-			if n is Interactable3D:
-				n.hidden_for_closeup = true
-			else:
-				n.visible = false
 			_hidden_nodes.append(n)
 
 
@@ -443,16 +437,44 @@ func _apply_swoop(t: float) -> void:
 	var h: float = lerp(_swoop.h0, _swoop.h1, e)
 	var d := (h / 2.0) / tan(deg_to_rad(fov) / 2.0)
 	closeup_camera.fov = fov
-	closeup_camera.global_transform = Transform3D(basis, target + basis.z * d)
+	# Посреди пути камера чуть приподнимается — пролетает над мебелью.
+	var lift := Vector3.UP * sin(PI * t) * 0.8
+	closeup_camera.global_transform = Transform3D(basis, target + basis.z * d + lift)
+	# Стены и загораживающие предметы меняются по ходу движения, а не
+	# скачком в начале или в конце: стены — по направлению взгляда,
+	# которое плавно поворачивается от изометрии к объекту.
+	if room:
+		var dir: Vector3 = _swoop.dir0.slerp(_swoop.dir1, clamp(t * 1.4 - 0.2, 0.0, 1.0))
+		room.update_walls(dir)
+	_set_blockers_hidden(t > 0.5)
 
 
+func _set_blockers_hidden(v: bool) -> void:
+	if v == _blockers_hidden:
+		return
+	_blockers_hidden = v
+	for n in _hidden_nodes:
+		if not is_instance_valid(n):
+			continue
+		if n is Interactable3D:
+			n.hidden_for_closeup = v
+		else:
+			n.visible = not v
+
+
+## Кнопки и подписи диорамы плавно гаснут/проявляются вместе с пролётом.
 func _set_overlay_visible(v: bool) -> void:
 	for n in [_title, _hover_label, _rotate_left, _rotate_right, _back]:
-		n.visible = v
+		if v:
+			n.visible = true
+		var tw: Tween = n.create_tween()
+		tw.tween_property(n, "modulate:a", 1.0 if v else 0.0, 0.25)
+		if not v:
+			tw.tween_callback(n.hide)
 
 
 func _update_walls() -> void:
-	if room != null:
+	if room != null and not in_closeup:
 		room.update_walls(_rig.view_dir())
 
 

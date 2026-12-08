@@ -14,7 +14,10 @@ extends Control
 ##      на коврик, выбор переходит на следующий пустой слот.
 ##   3. Тап по стрелке — проверить. Находка появляется в слоте
 ##      «Результат», точки под стрелкой — оставшиеся попытки.
-##   4. Тап по занятому выбранному слоту (или «Убрать») — снять карту.
+##   4. Находка лежит в «Результате», пока её не заберёте: тап по ней
+##      (или «Забрать») — карта летит в руку. Ушли, не забрав, — она
+##      всё равно ваша (забирается сама).
+##   5. Тап по занятому выбранному слоту (или «Убрать») — снять карту.
 ##
 ## Открывается, когда диорама шлёт EventBus.interactable_activated.
 ## 3D-часть (камера, коврик) — в DioramaView.enter_closeup / InspectMat;
@@ -101,6 +104,9 @@ var _desc: RichTextLabel
 var _hints: RichTextLabel
 var _result: RichTextLabel
 var _result_note: PanelContainer
+var _take_btn: Button
+## Найденные карты, которые ещё лежат в «Результате» (не забраны).
+var _to_take: Array[CardData] = []
 var _deck_label: Label
 var _remove: Button
 var _hand: HandView
@@ -131,9 +137,14 @@ func _ready() -> void:
 	_result_note.rotation_degrees = 1.0
 	_result_note.visible = false
 	_ui.add_child(_result_note)
+	var rv := UI.vbox(8)
+	_result_note.add_child(rv)
 	_result = _paper_rich(14)
 	_result.custom_minimum_size.x = 316
-	_result_note.add_child(_result)
+	rv.add_child(_result)
+	_take_btn = UI.button("✋ Забрать в колоду", take_found, 0)
+	_take_btn.size_flags_horizontal = Control.SIZE_SHRINK_END
+	rv.add_child(_take_btn)
 
 	# Низ: колода выбранного слота.
 	var bottom := UI.panel(Color(0.05, 0.04, 0.05, 0.72), 0)
@@ -241,7 +252,7 @@ func open(insp: InspectableData) -> void:
 		_add_zone(s.face, func(): _on_slot_tapped(s), func(d): return _can_drop(s, d), func(d): _on_drop(s, d.card))
 	if mat:
 		_arrow_zone = _add_zone(mat.arrow_face, _on_apply, Callable(), Callable())
-		_add_zone(mat.result_face, func(): pass, Callable(), Callable())
+		_add_zone(mat.result_face, take_found, Callable(), Callable())
 
 	_refresh_status()
 	select_slot(_slots[0] if not _slots.is_empty() else null)
@@ -257,6 +268,7 @@ func open(insp: InspectableData) -> void:
 func close() -> void:
 	if not visible:
 		return
+	_to_take.clear() # карты уже в колоде — просто не показываем полёт
 	visible = false
 	for z in _zones:
 		z.queue_free()
@@ -328,6 +340,8 @@ func _put(slot: MatSlot, card: CardData) -> void:
 		if s != slot and s.card == card:
 			s.card = null
 	slot.card = card
+	if not _to_take.is_empty():
+		take_found()
 	_last_result = {}
 	_bounce(slot.face)
 
@@ -392,6 +406,7 @@ func _on_apply() -> void:
 			header = "Закрыто"
 			color = Color("#8a1c12")
 	_last_result = {header = header, color = color, cards = res.gained}
+	_to_take.assign(res.gained)
 	var lines: PackedStringArray = []
 	if header != "":
 		lines.append("[b][color=#%s]%s[/color][/b]" % [color.to_html(false), header])
@@ -421,6 +436,7 @@ func _show_result(text: String) -> void:
 		_result_note.modulate.a = 0.0
 		create_tween().tween_property(_result_note, "modulate:a", 1.0, 0.2)
 		# Высоту пересчитаем по новому тексту.
+		_take_btn.visible = not _to_take.is_empty()
 		_result_note.reset_size()
 		_result_note.position = Vector2(_ui.size.x - 16 - _result_note.size.x, 12)
 
@@ -478,6 +494,11 @@ func _refresh_hand() -> void:
 	_hand.set_disabled_fn(func(c): return in_other_slots.has(c) or not rt.is_card_usable(c))
 	if _selected.card != null:
 		_hand.set_selected(_selected.card.id)
+	# Находка ещё лежит на коврике — в руке её пока нет.
+	for c in _to_take:
+		var v := _hand.get_view(c.id)
+		if v:
+			v.modulate.a = 0.0
 
 
 static func _deck_name(kind: int) -> String:
@@ -601,11 +622,69 @@ func _draw_result() -> void:
 	if _last_result.is_empty():
 		_hint_text(face, "?", Color(INK_SOFT, 0.5), 48)
 		return
-	var cards: Array = _last_result.cards
-	if not cards.is_empty():
-		_place_card(face, cards[0], "+ ещё %d" % (cards.size() - 1) if cards.size() > 1 else "")
+	if not _to_take.is_empty():
+		var more := " (+ ещё %d)" % (_to_take.size() - 1) if _to_take.size() > 1 else ""
+		_place_card(face, _to_take[0], "✋ забрать" + more)
+	elif not _last_result.cards.is_empty():
+		_hint_text(face, "✔ В колоде", Color("#1f5a24"), 18)
 	else:
 		_hint_text(face, _last_result.header, _last_result.color, 20)
+
+
+## Забрать находку из «Результата»: карта летит в руку.
+func take_found() -> void:
+	if _to_take.is_empty():
+		return
+	var cards := _to_take.duplicate()
+	_to_take.clear()
+	_take_btn.visible = false
+	_result_note.reset_size()
+	var from := Vector2(size.x * 0.7, size.y * 0.5)
+	if mat:
+		for z in _zones:
+			if z.get_meta(&"face") == mat.result_face:
+				from = z.position + z.size / 2.0
+	for i in cards.size():
+		_fly_to_hand(cards[i], from, i * 0.12)
+	if mat:
+		_draw_result()
+		_bounce(mat.result_face)
+
+
+## Карта взлетает с коврика и опускается в руку (или к подписи колоды,
+## если в руке сейчас карты другого типа).
+func _fly_to_hand(card: CardData, from: Vector2, delay: float) -> void:
+	var cv := CardView.new().setup(card)
+	cv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cv.draggable = false
+	cv.pivot_offset = CardView.SIZE / 2.0
+	cv.position = from - CardView.SIZE / 2.0
+	cv.scale = Vector2(0.9, 0.9)
+	_ui.add_child(cv)
+	var target := _deck_label.get_global_rect().position + Vector2(40, 0)
+	var in_hand := _hand.get_view(card.id)
+	if in_hand:
+		target = in_hand.get_global_rect().get_center()
+		in_hand.modulate.a = 0.0
+	target = get_global_transform_with_canvas().affine_inverse() * target
+	var end := target - CardView.SIZE / 2.0
+	var p0 := cv.position
+	var mid := (p0 + end) / 2.0 + Vector2(0, -120)
+	var tw := cv.create_tween()
+	tw.tween_interval(delay)
+	tw.tween_property(cv, "scale", Vector2(1.1, 1.1), 0.12)
+	# Дуга: вверх с коврика и вниз в руку.
+	tw.tween_method(func(t: float): cv.position = p0.lerp(mid, t).lerp(mid.lerp(end, t), t),
+		0.0, 1.0, 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.parallel().tween_property(cv, "scale", Vector2(_hand.card_scale, _hand.card_scale), 0.45)
+	tw.tween_callback(func():
+		var v := _hand.get_view(card.id)
+		if v:
+			v.modulate.a = 1.0
+			var b := v.create_tween()
+			v.modulate = Color(1.6, 1.5, 1.0)
+			b.tween_property(v, "modulate", Color.WHITE, 0.3)
+		cv.queue_free())
 
 
 ## Грань чуть «подпрыгивает», когда на неё легла карта.
