@@ -127,7 +127,9 @@ func test_full_playthrough() -> void:
 	check(r.defense_collapsed, "защита рухнула")
 	a.place(L.MOTIVE, card("ev_tax_letter"))
 	a.place(L.PLACE, card("pl_locker_room"))
-	a.place(L.TIME, card("t_iva_saw_devi"))
+	check(rt.has_card(&"time_1800") and rt.has_card(&"time_1830") and rt.has_card(&"time_1940"), "три карты времени")
+	check(not a.place(L.TIME, card("t_iva_saw_devi")).ok, "во «Время» — только карта времени")
+	a.place(L.TIME, card("time_1800"))
 	a.place(L.WEAPON, card("ev_juice_bottle"))
 	r = a.present()
 	check_eq(r.correct, 4)
@@ -139,9 +141,36 @@ func test_time_trap_gives_three_of_four() -> void:
 	rt.start_new([])
 	for id in ["ev_tax_letter", "pl_locker_room", "t_devi_office", "ev_juice_bottle"]:
 		rt.give_card(card(id))
+	check(rt.has_card(&"time_1940"), "«В 19:40 Деви сидел в кабинете» приносит карту 19:40")
 	var placed := {L.MOTIVE: card("ev_tax_letter"), L.PLACE: card("pl_locker_room"),
-		L.TIME: card("t_devi_office"), L.WEAPON: card("ev_juice_bottle")}
-	check_eq(DuelRules.count_correct(c, placed), 3, "19:40 — ловушка, 3 из 4")
+		L.TIME: card("time_1940"), L.WEAPON: card("ev_juice_bottle")}
+	check_eq(DuelRules.count_correct(c, placed, rt.get_hand()), 3, "19:40 — ловушка, 3 из 4")
+	placed[L.TIME] = card("time_1830")
+	check_eq(DuelRules.count_correct(c, placed, rt.get_hand()), 3, "18:30 (ссора) — тоже ловушка")
+	placed[L.TIME] = card("time_1800")
+	check_eq(DuelRules.count_correct(c, placed, rt.get_hand()), 4, "18:00 — верно")
+
+
+func test_weapon_without_bottle_accepts_juice_cards() -> void:
+	rt.start_new([])
+	var ans := c.answer_for(L.WEAPON)
+	for id in ["ev_juice_pack", "t_barbara_juice", "ev_fridge_shelves", "ded_juice_poison"]:
+		check(ans.accepts(card(id), rt.get_hand()), "бутылки нет — %s подходит" % id)
+	check(not ans.accepts(card("ev_heart"), rt.get_hand()), "сердце — не орудие")
+	rt.give_card(card("ev_juice_bottle"))
+	check(ans.accepts(card("ev_juice_bottle"), rt.get_hand()))
+	check(not ans.accepts(card("ev_juice_pack"), rt.get_hand()), "бутылка найдена — класть надо её")
+
+
+func test_juice_deduction_without_bottle() -> void:
+	rt.start_new([])
+	rt.give_card(card("ev_leaflet_ken"))
+	rt.give_card(card("ev_fridge_shelves"))
+	rt.try_deduce(card("ev_leaflet_ken"), card("ev_fridge_shelves"))
+	check(rt.has_card(&"ded_juice_poison"), "вывод про сок без бутылки")
+	rt.give_card(card("t_shonny_saw_devi"))
+	rt.try_deduce(card("ded_juice_poison"), card("t_shonny_saw_devi"))
+	check(rt.has_card(&"ded_swap_time") and rt.has_card(&"time_1800"), "вывод о времени даёт 18:00")
 
 
 func test_judge_returns_case_if_anything_found() -> void:

@@ -1,11 +1,13 @@
 [gd_resource type="Resource" script_class="CardData" format=3]
 
 [ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="1_01q83"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/time_1800.tres" id="2_qi0o0"]
 
 [resource]
 script = ExtResource("1_01q83")
 id = &"ded_swap_time"
-title = "Сок подменили около шести"
-description = "Деви был у раздевалки в **18:00**, за час до смерти Кена — ровно столько нужно, чтобы сок подействовал."
+title = "Сок подменили в шесть"
+description = "Таблетки Кен запил после ссоры, и через **час** сердце не выдержало. Но сок в его бутылку налили раньше: в **18:00** Деви видели у раздевалки с пакетом."
 type = 8
 tags = Array[StringName]([&"деви", &"раздевалка", &"вывод"])
+reveals = Array[ExtResource("1_01q83")]([ExtResource("2_qi0o0")])

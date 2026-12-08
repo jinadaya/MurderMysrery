@@ -69,7 +69,11 @@ func test_invalid_pairs() -> void:
 func test_deduction_card_is_attack_and_version_card() -> void:
 	check(DuelRules.ATTACK_TYPES.has(GameTypes.CardType.DEDUCTION), "выводом можно возражать")
 	for link in DuelRules.VERSION_LINKS:
-		check(DuelRules.link_accepts_type(link, GameTypes.CardType.DEDUCTION), "вывод подходит к пункту версии")
+		if link == GameTypes.ChainLink.TIME:
+			check(not DuelRules.link_accepts_type(link, GameTypes.CardType.DEDUCTION), "во «Время» — только карты времени")
+			check(DuelRules.link_accepts_type(link, GameTypes.CardType.TIME))
+		else:
+			check(DuelRules.link_accepts_type(link, GameTypes.CardType.DEDUCTION), "вывод подходит к пункту версии")
 
 
 func test_deduction_fires_trigger_and_saves() -> void:

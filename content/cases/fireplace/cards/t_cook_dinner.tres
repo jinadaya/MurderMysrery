@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="CardData" format=3]
 
 [ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="1_nb62c"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/time_1930.tres" id="2_0ak5p"]
 
 [resource]
 script = ExtResource("1_nb62c")
@@ -9,3 +10,4 @@ title = "«В половине восьмого подал ужин»"
 description = "Повар: в **19:30** хозяин был жив."
 type = 4
 tags = Array[StringName]([&"вечер", &"ужин"])
+reveals = Array[ExtResource("1_nb62c")]([ExtResource("2_0ak5p")])

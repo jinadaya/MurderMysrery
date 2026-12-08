@@ -92,7 +92,7 @@ func _collect(r: Dictionary, c: CaseData) -> void:
 	# Что в деле есть, но получить нельзя.
 	var unreachable: PackedStringArray = []
 	for card in c.all_cards():
-		if card.type in [GameTypes.CardType.EVIDENCE, GameTypes.CardType.TESTIMONY, GameTypes.CardType.CONTRADICTION, GameTypes.CardType.DEDUCTION, GameTypes.CardType.TAROT] \
+		if card.type in [GameTypes.CardType.EVIDENCE, GameTypes.CardType.TESTIMONY, GameTypes.CardType.CONTRADICTION, GameTypes.CardType.DEDUCTION, GameTypes.CardType.TAROT, GameTypes.CardType.TIME] \
 				and not obtained.has(String(card.id)):
 			unreachable.append("%s (%s)" % [card.title, card.id])
 	if not unreachable.is_empty():
@@ -301,11 +301,13 @@ static func _check_finale(c: CaseData, rt: CaseRuntime, res: Dictionary) -> void
 			continue
 		var ok: Array = []
 		for card in hand:
-			if ans.accepts(card):
+			if ans.accepts(card, hand):
 				ok.append(card.title)
 		if ok.is_empty():
 			res.problems.append("Нет ни одной полученной карты на «%s»." % LINK_NAMES[link])
-		elif ok.size() == 1:
+		elif ok.size() == 1 and link != GameTypes.ChainLink.PLACE and link != GameTypes.ChainLink.TIME and not ans.has_fallback():
+			# Место и время — один точный ответ; у орудия с запасными картами
+			# одна карта — это и есть найденный предмет.
 			res.notes.append("На «%s» есть только одна карта (%s)." % [LINK_NAMES[link], ok[0]])
 
 

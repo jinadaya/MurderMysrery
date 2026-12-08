@@ -8,7 +8,9 @@ extends RefCounted
 ##    попытка стоит 1 убедительности, обвиняемый защищается репликой.
 ##    Сломана вся ложь — защита рухнула.
 ## 2. ВАША ВЕРСИЯ. Игрок выкладывает мотив, место, время и орудие и
-##    предъявляет обвинение:
+##    предъявляет обвинение. Время — только карта времени («18:00»).
+##    Орудие — сам предмет, а если его не нашли — любая карта, которая на
+##    него указывает (ChainLinkAnswer.fallback_cards: «Колотая рана»):
 ##      4 из 4 — признание;
 ##      3 из 4 — с шансом mode.partial_confession_chance он раскалывается
 ##               и сам рассказывает, как было (неверный пункт исправляется);
@@ -327,7 +329,7 @@ func is_version_complete() -> bool:
 
 
 func correct_links() -> int:
-	return DuelRules.count_correct(runtime.case_data, placed)
+	return DuelRules.count_correct(runtime.case_data, placed, runtime.get_hand())
 
 
 ## Предъявить вашу версию.
@@ -365,7 +367,7 @@ func present() -> StepResult:
 func _wrong_link() -> int:
 	for l in links():
 		var ans := runtime.case_data.answer_for(l)
-		if ans != null and not ans.accepts(placed.get(l)):
+		if ans != null and not ans.accepts(placed.get(l), runtime.get_hand()):
 			return l
 	return -1
 
@@ -425,10 +427,10 @@ func _finish(s: Status) -> void:
 			result["case_closed"] = true
 		else:
 			# Вторая попытка с потерями: карты, выложенные в вашу версию, сгорают
-			# (места остаются — их не потерять).
+			# (места и время остаются — их не потерять).
 			for link in placed:
 				var c: CardData = placed[link]
-				if c.type != GameTypes.CardType.PLACE:
+				if c.type != GameTypes.CardType.PLACE and c.type != GameTypes.CardType.TIME:
 					runtime.remove_card(c.id)
 	final_line = result["line"]
 	runtime.bus.accusation_finished.emit(result)

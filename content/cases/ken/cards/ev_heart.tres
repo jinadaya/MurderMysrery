@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="CardData" format=3]
 
 [ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="1_h88ks"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/time_1940.tres" id="2_lbaq0"]
 
 [resource]
 script = ExtResource("1_h88ks")
@@ -8,3 +9,4 @@ id = &"ev_heart"
 title = "Сердечный приступ, а не удар"
 description = "Губы синие, рука прижата к груди. Кен умер от **сердца**, а рана на голове — от падения."
 tags = Array[StringName]([&"сердце"])
+reveals = Array[ExtResource("1_h88ks")]([ExtResource("2_lbaq0")])

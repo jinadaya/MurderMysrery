@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="CardData" format=3]
 
 [ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="1_ak01v"]
+[ext_resource type="Resource" path="res://content/cases/ken/cards/time_1940.tres" id="2_3o6lm"]
 
 [resource]
 script = ExtResource("1_ak01v")
@@ -8,3 +9,4 @@ id = &"ev_bench_blood"
 title = "Кровь на углу скамейки"
 description = "Падая, Кен ударился головой о **скамейку**."
 tags = Array[StringName]([&"скамейка"])
+reveals = Array[ExtResource("1_ak01v")]([ExtResource("2_3o6lm")])

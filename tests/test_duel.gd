@@ -138,7 +138,8 @@ func test_accusation_story_then_version_win() -> void:
 	check(not a.place(L.PLACE, f.knife).ok, "нож — не место")
 	check(a.place(L.MOTIVE, f.letter).ok)
 	check(a.place(L.PLACE, f.place_hall).ok)
-	check(a.place(L.TIME, f.garden_soil).ok)
+	check(not a.place(L.TIME, f.garden_soil).ok, "во «Время» кладут только карту времени")
+	check(a.place(L.TIME, f.time_eight).ok)
 	check(a.place(L.WEAPON, f.knife).ok)
 	var r := a.present()
 	check_eq(r.correct, 4)
@@ -169,7 +170,7 @@ func test_three_of_four_lucky_confesses() -> void:
 	var L := GameTypes.ChainLink
 	a.place(L.MOTIVE, f.letter)
 	a.place(L.PLACE, f.place_hall)
-	a.place(L.TIME, f.testimony_kitchen) # неверно
+	a.place(L.TIME, f.time_dinner) # неверно
 	a.place(L.WEAPON, f.knife)
 	var r := a.present()
 	check_eq(r.correct, 3)
@@ -188,11 +189,11 @@ func test_three_of_four_unlucky_can_fix_one() -> void:
 	var L := GameTypes.ChainLink
 	a.place(L.MOTIVE, f.letter)
 	a.place(L.PLACE, f.place_hall)
-	a.place(L.TIME, f.testimony_kitchen)
+	a.place(L.TIME, f.time_dinner)
 	a.place(L.WEAPON, f.knife)
 	var r := a.present()
 	check(r.can_fix and not a.is_finished(), "держится, можно заменить пункт")
-	check(a.place(L.TIME, f.footprint).ok, "меняем время")
+	check(a.place(L.TIME, f.time_eight).ok, "меняем время")
 	check(not a.can_change(L.MOTIVE), "второй пункт уже не поменять")
 	r = a.present()
 	check_eq(r.correct, 4)
@@ -206,13 +207,14 @@ func test_two_of_four_fails_and_burns_cards() -> void:
 	var L := GameTypes.ChainLink
 	a.place(L.MOTIVE, f.testimony_kitchen)
 	a.place(L.PLACE, f.place_hall)
-	a.place(L.TIME, f.testimony_library if rt.has_card(&"t_library") else f.footprint)
+	a.place(L.TIME, f.time_dinner)
 	a.place(L.WEAPON, f.garden_soil)
 	a.present()
 	check_eq(a.status, AccusationSession.Status.FAILED)
 	check_eq(rt.state.case_outcome, "", "в Нормальном есть вторая попытка")
 	check(not rt.has_card(&"t_kitchen"), "выложенные карты сгорели")
 	check(rt.has_card(&"place_hall"), "места не сгорают")
+	check(rt.has_card(&"time_1930"), "карты времени не сгорают")
 
 
 func test_innocent_cannot_be_broken() -> void:
@@ -296,3 +298,40 @@ func test_no_dead_end_while_there_is_work() -> void:
 	var fresh := CaseRuntime.new(f.case_data, f.normal, new_bus())
 	fresh.start_new([f.lamp, f.medicine])
 	check(not fresh.check_dead_end(), "в начале дела тупика нет")
+
+
+func test_time_cards_come_with_clues() -> void:
+	check(not rt.has_card(&"time_2000"))
+	rt.give_card(f.footprint)
+	check(rt.has_card(&"time_2000"), "след приносит карту «20:00»")
+	rt.give_card(f.testimony_kitchen)
+	check(rt.has_card(&"time_1930"), "показание приносит карту «19:30»")
+	check(not rt.get_board_cards().has(f.time_eight), "время на доску выводов не кладут")
+
+
+func test_weapon_fallback_only_without_weapon() -> void:
+	var ans := f.case_data.answer_for(GameTypes.ChainLink.WEAPON)
+	check(ans.accepts(f.knife, []), "сам нож верен всегда")
+	check(ans.accepts(f.wound, [f.wound]), "ножа нет — рана подходит")
+	check(not ans.accepts(f.wound, [f.wound, f.knife]), "нож найден — класть надо нож")
+	check(not ans.accepts(f.footprint, [f.footprint]), "неподходящая улика не засчитывается")
+
+
+func test_accusation_wins_with_wound_when_knife_not_found() -> void:
+	var s := rt.start_interrogation(f.cook)
+	s.begin()
+	rt.give_card(f.testimony_kitchen)
+	rt.give_card(f.footprint)
+	rt.give_card(f.garden_soil)
+	rt.give_card(f.wound)
+	s.challenge(f.cook.find_card(&"lie_library"), f.garden_soil)
+	rt.visit_location(&"hall")
+	var a := rt.start_accusation(f.cook)
+	_to_version(a)
+	check_eq(a.phase, AccusationSession.Phase.VERSION)
+	var L := GameTypes.ChainLink
+	a.place(L.MOTIVE, f.letter)
+	a.place(L.PLACE, f.place_hall)
+	a.place(L.TIME, f.time_eight)
+	check(a.place(L.WEAPON, f.wound).ok)
+	check_eq(a.present().correct, 4, "нож не найден — «Колотая рана» засчитана")

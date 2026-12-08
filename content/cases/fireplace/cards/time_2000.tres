@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="1_6yenn"]
+
+[resource]
+script = ExtResource("1_6yenn")
+id = &"time_2000"
+title = "20:00"
+description = "Повара видели у сарая, хотя он говорил, что мыл посуду."
+type = 10
+tags = Array[StringName]([&"время"])

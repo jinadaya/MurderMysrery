@@ -79,7 +79,20 @@ func _make_cards() -> void:
 	# Выводы (доска выводов): их собирает сам игрок, связывая две карты.
 	card("ded_juice_poison", "Кена убил сок, а не сердце", CT.DEDUCTION, "Кен запил таблетки от давления **грейпфрутовым соком**, который ему налили вместо молока. Приступ — через **час**.", ["сок", "таблетки", "вывод"])
 	card("ded_motive", "Кен собирался донести на Деви", CT.DEDUCTION, "Кен узнал про **двойные накладные** и писал в налоговую. Деви это грозило тюрьмой.", ["налоги", "деви", "вывод"])
-	card("ded_swap_time", "Сок подменили около шести", CT.DEDUCTION, "Деви был у раздевалки в **18:00**, за час до смерти Кена — ровно столько нужно, чтобы сок подействовал.", ["деви", "раздевалка", "вывод"])
+	card("ded_swap_time", "Сок подменили в шесть", CT.DEDUCTION, "Таблетки Кен запил после ссоры, и через **час** сердце не выдержало. Но сок в его бутылку налили раньше: в **18:00** Деви видели у раздевалки с пакетом.", ["деви", "раздевалка", "вывод"])
+	# Время: в пункт «Время» вашей версии кладётся только карта времени.
+	# Карты приходят вместе с уликами и показаниями, где названо время.
+	# Верное — 18:00 (когда Деви подменил сок). 18:30 и 19:40 — ловушки:
+	# ссора и смерть Кена.
+	time_card("18:00", "Деви видели у раздевалки с пакетом. Шонни в это время ушёл с поста.")
+	time_card("18:30", "Ссора Кена и Деви. Кена уволили.")
+	time_card("19:40", "Кену стало плохо, он умер. Деви в это время сидел в кабинете.")
+	for id in ["t_shonny_saw_devi", "t_iva_saw_devi", "c_devi_locker", "ev_forged_log", "c_shonny_left", "ded_swap_time"]:
+		reveals(id, ["time_1800"])
+	for id in ["t_devi_raise", "t_devi_not_locker"]:
+		reveals(id, ["time_1830"])
+	for id in ["ev_heart", "ev_bench_blood", "t_devi_office"]:
+		reveals(id, ["time_1940"])
 	# Персоны и места
 	card("p_barbara", "Барбара", CT.PERSON, "Уборщица.", ["барбара"])
 	card("p_shonny", "Шонни Ди", CT.PERSON, "Сменщик Кена.", ["шонни"])
@@ -243,7 +256,7 @@ func _make_suspects() -> Dictionary:
 		qa("where_smoke", "", "Шёл мимо раздевалки — оттуда выходил **Деви**. Быстро так, по сторонам глядел.", {
 			parent = "where_truth", keyword = "покурить", testimony = "t_shonny_saw_devi"}),
 		qa("doing", DOING, "Обходы, журнал. Кен ушёл раньше, после **ссоры** с начальником."),
-		qa("doing_fight", "", "Орали так, что на складе было слышно.", {parent = "doing", keyword = "ссоры"}),
+		qa("doing_fight", "", "В **половине седьмого** орали так, что на складе было слышно.", {parent = "doing", keyword = "ссоры", effects = [give("time_1830")]}),
 		qa("saw", SAW, "Он в последнее время хвастался, что скоро **разбогатеет**.", {testimony = "t_shonny_rich"}),
 		qa("saw_rich", "", "Говорил, что знает про начальника **кое-что**. Что — не сказал.", {parent = "saw", keyword = "разбогатеет"}),
 	], [
@@ -279,7 +292,7 @@ func _make_suspects() -> Dictionary:
 		qa("doing_marks", "", "Синяя пометка — по документам. Красная — мимо таможни. Вот, смотрите, как их читать.", {
 			parent = "doing_truth", keyword = "пометки", effects = [give("know_customs")]}),
 		qa("saw", SAW, "Слышала, как они с Деви **ругались**."),
-		qa("saw_fight", "", "Деви кричал, что Кен лезет не в своё дело.", {parent = "saw", keyword = "ругались"}),
+		qa("saw_fight", "", "В **18:30**. Деви кричал, что Кен лезет не в своё дело.", {parent = "saw", keyword = "ругались", effects = [give("time_1830")]}),
 		qa("saw_pills", "", "Таблетки… Вчера Деви спрашивал меня, чем **лечится** Кен. Я и сказала — от давления.", {
 			parent = "saw", by_cards = ["ev_blister", "ev_leaflet_devi", "ev_leaflet_ken"], testimony = "t_iva_pills"}),
 	], [
@@ -431,7 +444,7 @@ func _make_case(locs: Dictionary, sus: Dictionary) -> void:
 	var c := CaseData.new()
 	c.id = &"ken"
 	c.title = "Дело 1. Кен Ситхи"
-	c.briefing = "Склад компании «Логистица», вечер. В раздевалке охраны нашли мёртвым охранника **Кена Ситхи**. Уборщица Барбара вызвала милицию в **19:42**. Сегодня Кена уволили. Вы приехали в 20:10."
+	c.briefing = "Склад компании «Логистица», вечер. В раздевалке охраны нашли мёртвым охранника **Кена Ситхи**. Уборщица Барбара вызвала милицию в **19:42**. Сегодня Кена уволили. Вы приехали в 20:10.\n\nВ финале время выкладывается точной картой времени: их приносят улики и показания. Важно не когда Кен умер, а когда убийца сделал своё дело."
 	c.briefing_vague = "Склад «Логистица». Мёртвый охранник. Остальное — ваше дело."
 	c.locations.assign([locs.locker_room, locs.warehouse, locs.office])
 	c.suspects.assign([sus.barbara, sus.shonny, sus.iva, sus.devi])
@@ -445,8 +458,11 @@ func _make_case(locs: Dictionary, sus: Dictionary) -> void:
 	c.solution.assign([
 		answer(L.MOTIVE, ["ev_double_invoices", "ev_tax_letter", "t_iva_ken_asked", "ded_motive"]),
 		answer(L.PLACE, ["pl_locker_room", "c_devi_locker"]),
-		answer(L.TIME, ["t_shonny_saw_devi", "t_iva_saw_devi", "c_devi_locker", "ded_swap_time"]),
-		answer(L.WEAPON, ["ev_juice_bottle", "ev_juice_pack", "t_barbara_juice", "ev_fridge_shelves", "ded_juice_poison"]),
+		# Время — точно: сок подменили в 18:00. 18:30 (ссора) и 19:40 (смерть) — ловушки.
+		answer(L.TIME, ["time_1800"]),
+		# Орудие — бутылка с соком. Не нашли бутылку (подсобка Барбары) —
+		# подойдёт любая карта, которая указывает на сок.
+		weapon_answer(["ev_juice_bottle"], ["ev_juice_pack", "t_barbara_juice", "ev_fridge_shelves", "ded_juice_poison"]),
 	])
 	_save(c, case_root + "case.tres")
 
@@ -455,14 +471,16 @@ func _make_case(locs: Dictionary, sus: Dictionary) -> void:
 
 func _make_deductions() -> Array:
 	return [
-		deduction("d_juice_poison", "ev_leaflet_ken", "ev_juice_bottle", "ded_juice_poison",
-			"Вот оно! «Не запивать **грейпфрутовым** соком» — а в бутылке Кена был именно он. Кто-то знал про его **таблетки**.",
+		# Вторая карта — любая про сок: бутылка, полки, пакет или слова Барбары.
+		# Так вывод делается, даже если бутылку не нашли.
+		deduction("d_juice_poison", "ev_leaflet_ken", "#сок", "ded_juice_poison",
+			"Вот оно! «Не запивать **грейпфрутовым** соком» — а Кену вместо молока подсунули именно его. Кто-то знал про его **таблетки**.",
 			"Таблетки и сок. Связь очевидна."),
 		deduction("d_motive", "ev_tax_letter", "ev_double_invoices", "ded_motive",
 			"Кен писал про **двойные накладные** — и вот они, с подписью. Если письмо дойдёт, начальнику склада конец.",
 			"Письмо и накладные. Кому это выгодно?"),
 		deduction("d_swap_time", "ded_juice_poison", "#деви_в_шесть", "ded_swap_time",
-			"Сок действует через **час**. Кен умер в 19:40 — значит, сок подменили около **шести**. Как раз тогда Деви видели у раздевалки.",
+			"Кен запил таблетки после ссоры и через **час** умер. Но сок в бутылку налили раньше — в **18:00**, когда Деви видели у раздевалки с пакетом. Вот когда он сделал своё дело.",
 			"Час до смерти. Кто был рядом?"),
 	]
 
@@ -475,8 +493,10 @@ func _make_questions() -> Array:
 			[has_card("t_barbara_bottle")], "Барбара унесла её помыть к себе в подсобку."),
 		question("q_heart", "Почему сердце Кена не выдержало?", [has_card("ev_heart")],
 			[has_card("ded_juice_poison")], "Грейпфрутовый сок вместе с таблетками от давления."),
-		question("q_juice", "Кто налил Кену **сок** вместо молока?", [has_card("ev_juice_bottle")],
+		question("q_juice", "Кто налил Кену **сок** вместо молока?", [any_of([has_card("ev_juice_bottle"), has_card("ded_juice_poison")])],
 			[has_card("ev_juice_pack"), has_card("ev_leaflet_devi")], "Пакет сока и вкладыш с подчёркнутой строкой нашлись у Деви."),
+		question("q_time", "**Когда** Кену подсунули сок?", [has_card("ded_juice_poison")],
+			[has_card("ded_swap_time")], "В 18:00: Деви видели у раздевалки с пакетом. Не в 19:40 — тогда Кен уже умирал."),
 		question("q_letter", "О чём Кен писал в **налоговую**?", [has_card("ev_tax_letter")],
 			[has_card("ev_double_invoices")], "О двойных накладных, которые подписывает Ива по указке Деви."),
 		question("q_log", "Кто подделал запись в **журнале** поста?", [has_card("ev_forged_log")],

@@ -18,6 +18,11 @@ var garden_soil: CardData
 var person_cook: CardData
 var place_hall: CardData
 var letter: CardData
+## Карты времени: «20:00» (верно) приходит со следом и землёй, «19:30» — с показанием.
+var time_eight: CardData
+var time_dinner: CardData
+## Запасная карта на орудие: засчитывается, если ножа нет.
+var wound: CardData
 
 var fireplace: InspectableData
 var shed_box: InspectableData
@@ -78,6 +83,12 @@ func _init() -> void:
 	contradiction = card("contra_cook", CT.CONTRADICTION, ["ложь", "библиотека"])
 	person_cook = card("person_cook", CT.PERSON, ["повар"])
 	place_hall = card("place_hall", CT.PLACE, ["гостиная"])
+	time_eight = card("time_2000", CT.TIME, ["время"])
+	time_dinner = card("time_1930", CT.TIME, ["время"])
+	wound = card("wound", CT.EVIDENCE, ["нож", "рана"])
+	footprint.reveals.assign([time_eight])
+	garden_soil.reveals.assign([time_eight])
+	testimony_kitchen.reveals.assign([time_dinner])
 
 	fireplace = InspectableData.new()
 	fireplace.id = &"fireplace"
@@ -186,12 +197,13 @@ func _init() -> void:
 	var a_weapon := ChainLinkAnswer.new()
 	a_weapon.link = L.WEAPON
 	a_weapon.accepted_cards.assign([knife])
+	a_weapon.fallback_cards.assign([wound])
 	var a_place := ChainLinkAnswer.new()
 	a_place.link = L.PLACE
 	a_place.accepted_cards.assign([place_hall])
 	var a_time := ChainLinkAnswer.new()
 	a_time.link = L.TIME
-	a_time.accepted_cards.assign([footprint, garden_soil])
+	a_time.accepted_cards.assign([time_eight])
 	case_data.solution.assign([a_motive, a_weapon, a_place, a_time])
 	# Письмо нигде не выдаётся — кладём в стартовые карты.
 	case_data.starting_cards.assign([letter])

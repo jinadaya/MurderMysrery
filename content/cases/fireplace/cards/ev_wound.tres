@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="CardData" format=3]
 
 [ext_resource type="Script" path="res://core/data/cards/card_data.gd" id="1_dd4f3"]
+[ext_resource type="Resource" path="res://content/cases/fireplace/cards/time_2100.tres" id="2_ucbo0"]
 
 [resource]
 script = ExtResource("1_dd4f3")
@@ -8,3 +9,4 @@ id = &"ev_wound"
 title = "Колотая рана"
 description = "Узкий клинок, удар снизу. Хозяин не упал — его **ударили**."
 tags = Array[StringName]([&"нож", &"кровь"])
+reveals = Array[ExtResource("1_dd4f3")]([ExtResource("2_ucbo0")])
