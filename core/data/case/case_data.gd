@@ -155,6 +155,9 @@ func _collect(res: Resource, seen: Dictionary) -> void:
 			if _card_index.has(c.id) and _card_index[c.id] != c:
 				push_warning("CaseData: две разные карты с одинаковым id '%s'" % c.id)
 			_card_index[c.id] = c
+		# Карты, которые приходят вместе с этой (карты времени), — тоже карты дела.
+		for extra in c.reveals:
+			_collect(extra, seen)
 		return
 	if res is PackedScene or res is Texture or res is Script:
 		return
