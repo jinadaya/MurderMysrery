@@ -181,3 +181,15 @@ func test_judge_returns_case_if_anything_found() -> void:
 	check_eq(a.current.size(), 3)
 	check(a.attack(a.current[0], card("ev_fridge_shelves")).broken)
 	check_eq(a.status, AccusationSession.Status.RETURNED)
+
+
+func test_revealed_time_cards_are_case_cards() -> void:
+	# Карты времени нигде не упоминаются, кроме reveals: дело должно их знать,
+	# иначе результат осмотра получает null вместо карты.
+	for id in ["time_1800", "time_1830", "time_1940"]:
+		check(c.get_card(StringName(id)) != null, "дело знает карту %s" % id)
+	rt.start_new([card("know_medicine")])
+	rt.visit_location(&"locker_room")
+	var res := _do("body", "act_examine", "know_medicine")
+	check(not res.gained.has(null), "в найденном нет пустых карт")
+	check(res.gained.has(card("time_1940")), "вместе с сердцем пришло 19:40")
