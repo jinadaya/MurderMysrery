@@ -18,8 +18,18 @@ extends Pickable3D
 		update_configuration_warnings()
 ## Цвет подсветки при наведении.
 @export var highlight_color: Color = Color(1.0, 0.85, 0.3, 0.35)
+## Откуда подходить в крупном плане (в осях объекта, по полу). Пусто —
+## сам: у предмета на стене — от стены в комнату, у предмета посреди
+## комнаты — с той стороны, откуда игрок смотрел.
+@export var closeup_direction: Vector3 = Vector3.ZERO
 ## Высота значка «снова доступен» над объектом.
 @export var marker_height: float = 1.2
+
+## Спрятан на время крупного плана другого объекта (стоит на коврике).
+var hidden_for_closeup := false:
+	set(v):
+		hidden_for_closeup = v
+		refresh()
 
 var _marker: Label3D
 static var _highlight_mat: StandardMaterial3D
@@ -64,10 +74,10 @@ func _on_state_changed(_a = null, _b = null) -> void:
 func refresh() -> void:
 	var rt := Services.runtime()
 	if rt == null or inspectable == null:
-		visible = true
+		visible = not hidden_for_closeup
 		return
 	var available := rt.is_inspectable_available(inspectable)
-	visible = available
+	visible = available and not hidden_for_closeup
 	input_ray_pickable = available and not _blocked_by_wall
 	var st := rt.state.get_inspectable(inspectable.id)
 	_marker.visible = available and st.reopened and rt.mode.reopen_indicator

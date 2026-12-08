@@ -153,17 +153,29 @@ func _run() -> void:
 	else:
 		_expect(opened[0], "клик мышью по камину открыл крупный план")
 	var panel: InspectPanel = main.find_children("*", "InspectPanel", true, false)[0]
+	# Камера слетает к объекту, на полу — коврик со слотами.
+	await get_tree().create_timer(1.2).timeout
+	_expect(view.in_closeup and view.mat != null, "осмотр: камера у объекта, коврик на полу")
+	_expect(view.mat.slot_faces.size() == panel._slots.size(), "на коврике столько слотов, сколько у объекта")
 	panel._on_hand_card(c.get_card(&"act_search"))
-	panel._on_hand_card(c.get_card(&"item_lamp"))
+	if DisplayServer.get_name() != "headless":
+		# Перетаскиваем фонарик из руки прямо на слот на коврике.
+		await _drag(panel._hand.get_view(&"item_lamp"), panel._zones[1].get_global_rect().get_center())
+		_expect(panel._slots[1].card == c.get_card(&"item_lamp"), "карту перетащили на слот коврика")
+	else:
+		panel._on_hand_card(c.get_card(&"item_lamp"))
 	await _shot("07_inspect_slots")
 	panel._on_apply()
 	await _shot("08_inspect_result")
-	# Колода по типу слота: выбран слот «Инструмент» -> в руке только предметы.
+	_expect(not panel._last_result.is_empty(), "результат лёг в слот «Результат»")
+	# Колода по типу слота: выбран слот «Предмет» -> в руке только предметы.
 	panel.select_slot(panel._slots[1])
 	var tools_only := panel._hand._views.values().all(func(v): return v.card.type == GameTypes.CardType.ITEM)
-	_expect(tools_only and not panel._hand._views.is_empty(), "слот «Инструмент» показывает только предметы")
+	_expect(tools_only and not panel._hand._views.is_empty(), "слот «Предмет» показывает только предметы")
 	await _shot("08b_tool_deck")
 	panel.close()
+	await get_tree().create_timer(1.0).timeout
+	_expect(not view.in_closeup and view.mat == null, "после осмотра камера вернулась в изометрию")
 	# Разговор начинается кликом по персонажу в диораме.
 	EventBus.character_activated.emit(c.find_suspect(&"cook"))
 	await get_tree().create_timer(0.6).timeout

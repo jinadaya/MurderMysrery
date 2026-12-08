@@ -8,6 +8,12 @@ signal card_returned(card: CardData)
 
 ## Принимать карты, брошенные со стола (доска выводов).
 var accept_returns := false
+## Масштаб карт в руке (1 — обычный размер). Меньше — когда руке нужно
+## уступить место (осмотр предмета: коврик с картами на полу).
+var card_scale := 1.0:
+	set(v):
+		card_scale = v
+		custom_minimum_size = Vector2(0, CardView.SIZE.y * v + 16)
 
 var _row: HBoxContainer
 var _views: Dictionary = {} # id -> CardView
@@ -31,7 +37,15 @@ func show_cards(cards: Array, footer_fn: Callable = Callable()) -> void:
 		cv.pressed.connect(func(card): card_pressed.emit(card))
 		# Карту со стола можно бросить прямо на карты руки.
 		cv.set_drag_forwarding(Callable(), _can_drop_data, _drop_data)
-		_row.add_child(cv)
+		if is_equal_approx(card_scale, 1.0):
+			_row.add_child(cv)
+		else:
+			var holder := Control.new()
+			holder.custom_minimum_size = CardView.SIZE * card_scale
+			holder.mouse_filter = Control.MOUSE_FILTER_PASS
+			cv.scale = Vector2(card_scale, card_scale)
+			holder.add_child(cv)
+			_row.add_child(holder)
 		_views[c.id] = cv
 
 
